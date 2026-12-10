@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stay in control of your work with AI</title>
+<meta name="claude:search" content="Landing page and first working version of an AI career resilience program for employees worried about the future of their job. It explains the problem, a seven dimension AI literacy framework, offers an eleven question persona quiz with sign-up before results, then a personalised learning path of modules with videos, live sessions and Q&A, where module one is free. Demo checkout, no real payments.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE warm, exact, reassuring; for workers worried about their job who want to be prepared
+   IDEA a team photo board pinned on a map: five colleagues by AI use and own judgment, you get pinned too
+   PICTURE the persona map with illustrated faces in the hero; after the quiz, your dot today and an arrow to 2032
+   COLOUR white, ink #101418, one colour per persona, yellow slab for the key words and the free module
+   TYPE Manrope 800 + Manrope
+   LAYOUT sticky nav, hero with map, ink band for the problem, framework, quiz column, gate form, results, modules, FAQ, footer */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#e9ecef);--soft:light-dark(#5b6670,#9aa5af);--line:light-dark(#dfe3e6,#2a3138);--panel:light-dark(#f4f6f7,#171d23);--y:#ffd84a;--noor:light-dark(#1d3fd8,#7b93ff);--daan:light-dark(#d4542a,#f07a4f);--pieter:light-dark(#0f766e,#3cc1b2);--eva:light-dark(#7a5c99,#b79bd6);--sam:light-dark(#c2185b,#f06292)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5.2vw,54px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h3{font-size:18px;margin:0 0 4px;font-weight:800}
+p{margin:0 0 12px;max-width:70ch}
+.lede{font-size:18px;max-width:58ch}
+.note{font-size:13px;color:var(--soft)}
+.key{background:var(--y);color:#101418;padding:1px 6px;font-weight:800;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.ph{display:inline-block;font-size:13px;font-weight:700;border:1.5px dashed currentColor;border-radius:6px;padding:0 6px;color:var(--daan);white-space:nowrap}
+a{color:var(--noor)}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.logo{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);margin-right:auto}
+.logo i{width:22px;height:22px;border-radius:50%;background:var(--y);border:4px solid var(--ink)}
+.top nav{display:flex;gap:16px;flex-wrap:wrap;font-weight:700;font-size:15px}
+.top nav a{color:var(--ink);text-decoration:none}
+.btn{font:inherit;font-weight:800;border-radius:10px;padding:12px 18px;min-height:44px;cursor:pointer;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);text-decoration:none;display:inline-block;text-align:center}
+.btn.ghost{background:none;color:var(--ink)}
+.btn.yel{background:var(--y);color:#101418;border-color:var(--y)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:focus-visible,.opt:focus-visible,.pin:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,4vw,52px);align-items:center}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
+.map{position:relative;aspect-ratio:1.35;border:1px solid var(--line);border-radius:14px;background:linear-gradient(var(--line),var(--line)) 50% 0/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat,var(--panel);overflow:hidden}
+.map .ql{position:absolute;font-size:13px;font-weight:700;color:var(--soft);padding:10px 12px}
+.map .pin{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0}
+.map .pin svg{width:clamp(44px,8vw,72px);height:clamp(44px,8vw,72px);border-radius:50%;box-shadow:0 0 0 3px var(--bg)}
+.map .pin span{font-size:13px;font-weight:800;background:var(--bg);padding:0 6px;border-radius:4px;white-space:nowrap}
+.map .ax{position:absolute;font-size:13px;font-weight:700;color:var(--soft)}
+.map .you{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;border:4px solid var(--ink);background:var(--y);z-index:3}
+.map .you.f{background:var(--ink)}
+.map .yl{position:absolute;transform:translate(-50%,-150%);font-size:13px;font-weight:800;background:var(--y);color:#101418;padding:0 6px;border-radius:4px;z-index:4;white-space:nowrap}
+.map svg.arr{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.dark{background:#101418;color:#e9ecef;--soft:#9aa5af;--line:#2a3138}
+.dark a{color:#9fb1ff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;margin:26px 0;border-top:1px solid var(--line)}
+.stats div{padding:18px 18px 18px 0;border-bottom:1px solid var(--line)}
+.stats b{display:block;font-size:clamp(36px,4.6vw,52px);line-height:1;font-weight:800;color:var(--y);font-variant-numeric:tabular-nums}
+.stats span{font-size:15px}
+.ab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:18px}
+.ab div{border:1px solid var(--line);border-radius:12px;padding:16px;border-top:6px solid var(--c)}
+.def{font-size:clamp(20px,2.4vw,26px);font-weight:700;line-height:1.35;max-width:46ch;margin:8px 0 18px;border-left:6px solid var(--y);padding-left:18px}
+.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin:18px 0 28px}
+.four div{background:var(--panel);border-radius:12px;padding:16px}
+.four b{display:block;font-size:17px}
+.dims{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;counter-reset:d;list-style:none;padding:0;margin:0}
+.dims li{position:relative;border:1px solid var(--line);border-radius:12px;padding:14px 14px 14px 56px}
+.dims li::before{counter-increment:d;content:counter(d);position:absolute;left:14px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;display:grid;place-items:center;font-size:14px}
+.dims b{display:block}
+.dims span{font-size:15px;color:var(--soft)}
+.levels{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center;font-size:15px}
+.levels span{border:1.5px solid var(--line);border-radius:99px;padding:4px 12px;font-weight:700}
+.levels span.t{background:var(--y);color:#101418;border-color:var(--y)}
+.faces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin-top:18px}
+.faces article{border:1px solid var(--line);border-radius:14px;padding:16px;border-top:8px solid var(--c);background:var(--bg)}
+.faces svg{width:64px;height:64px;border-radius:50%}
+.faces .nick{color:var(--c);font-weight:800;font-size:14px}
+.faces q{display:block;font-style:italic;font-size:15px;margin-top:8px}
+.col{max-width:760px;margin:0 auto}
+.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 18px}
+.prog i{display:block;height:100%;background:var(--ink);transition:width .3s}
+.qn{font-size:13px;font-weight:700;color:var(--soft)}
+.qt{font-size:clamp(20px,2.6vw,26px);font-weight:800;line-height:1.2;margin:4px 0 16px;text-wrap:balance}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px;cursor:pointer;min-height:52px}
+.opt:hover{border-color:var(--ink)}
+.opt.sel{border-color:var(--ink);background:var(--panel);font-weight:700}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:8px;flex-wrap:wrap}
+form .f{margin-bottom:14px}
+label{display:block;font-weight:700;margin-bottom:4px}
+input[type=text],input[type=email],select{width:100%;font:inherit;font-size:16px;padding:12px 14px;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.chk{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;font-weight:500;font-size:15px;margin-bottom:12px}
+.chk input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--ink)}
+.err{color:var(--daan);font-size:14px;font-weight:700;min-height:1.2em}
+.gate{background:var(--panel);border-radius:16px;padding:clamp(18px,3vw,32px)}
+.teaser{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.teaser svg{width:56px;height:56px;border-radius:50%;filter:blur(5px)}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,44px);align-items:start}
+.verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.verdict div.go{border:2px solid var(--noor);border-top:6px solid var(--noor);box-shadow:6px 6px 0 var(--y)}
+.verdict p{font-size:14px;text-align:left;margin:10px 0 0;line-height:1.45}
+.meter .t s{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;border-radius:2px;background:var(--noor)}
+.map .you.g{background:var(--noor);border-color:var(--noor);box-shadow:0 0 0 3px var(--y)}
+.map .yl.g{background:var(--noor);color:#fff;transform:translate(-50%,60%)}
+.res{grid-template-columns:minmax(0,1fr)!important}.res .mapbox{max-width:760px}
+.verdict div{border:1px solid var(--line);border-radius:12px;padding:12px;border-top:6px solid var(--c);text-align:center;background:var(--bg)}
+.verdict svg{width:72px;height:72px;border-radius:50%}
+.verdict b{display:block;font-size:13px;color:var(--soft)}
+.verdict strong{display:block;font-size:18px}
+.meter{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px;margin-bottom:6px}
+.meter .t{height:12px;background:var(--line);border-radius:99px;position:relative}
+.meter .t i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--ink)}
+.meter .t i.f{background:none;border:2px dashed var(--soft)}
+.meter em{font-style:normal;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-top:20px}
+.mod{position:relative;border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.mod.free{border:2px solid var(--ink);box-shadow:8px 8px 0 var(--y)}
+.mod.rec{border-color:var(--ink)}
+.mod .no{font-size:13px;font-weight:800;color:var(--soft)}
+.mod .tag{position:absolute;right:14px;top:14px;font-size:13px;font-weight:800;border-radius:99px;padding:2px 10px;background:var(--panel)}
+.mod.free .tag{background:var(--y);color:#101418}
+.mod .tag.r{background:var(--ink);color:var(--bg)}
+.mod h3{padding-right:90px}
+.mod .dim{font-size:13px;font-weight:700;color:var(--soft)}
+.mod ul{margin:4px 0 8px;padding-left:18px;font-size:15px}
+.mod .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line)}
+.fmt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin:20px 0}
+.fmt div{border-radius:12px;padding:16px;background:var(--panel)}
+.fmt svg{width:34px;height:34px;margin-bottom:6px}
+.price{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:18px}
+.price div{border:1px solid var(--line);border-radius:14px;padding:18px}
+.price .hl{border:2px solid var(--ink)}
+.price b{display:block;font-size:30px;font-weight:800;margin:6px 0}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{font-weight:800;cursor:pointer;font-size:17px;min-height:28px}
+details p{margin:8px 0 0}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(720px,94vw);width:100%;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(16,20,24,.6)}
+dialog .in{padding:clamp(18px,3vw,30px)}
+.video{aspect-ratio:16/9;border-radius:12px;background:linear-gradient(135deg,#101418,#1d3fd8);color:#fff;display:grid;place-items:center;text-align:center;padding:16px;margin:10px 0}
+.video svg{width:56px;height:56px}
+.lesson{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lesson input{width:22px;height:22px;accent-color:var(--ink)}
+.lesson span:last-child{color:var(--soft);font-size:13px;white-space:nowrap}
+.demo{background:var(--y);color:#101418;font-size:14px;font-weight:700;padding:8px max(5vw,16px);text-align:center}
+footer{border-top:1px solid var(--line)}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px;font-size:15px}
+@media(max-width:860px){.hero,.res{grid-template-columns:minmax(0,1fr)}.top nav{display:none}}
+@media(max-width:760px){.verdict{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.map{aspect-ratio:.95}.ab{grid-template-columns:minmax(0,1fr)}.meter{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3em}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.prog i{transition:none}}
+</style>
+</head>
+<body>
+<div class="demo">Demo version. Nothing you type is sent anywhere: sign-up and payments are simulated and stored only in this browser.</div>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#top"><i></i>In Control <span class="ph" title="Working name, to be decided">working name</span></a>
+  <nav><a href="#problem">The problem</a><a href="#framework">Framework</a><a href="#program">Learning path</a><a href="#faq">FAQ</a></nav>
+  <a class="btn" href="#quiz">Take the quiz</a>
+</div></header>
+
+<section class="band" id="top"><div class="wrap hero">
+  <div>
+    <h1>AI is changing your job. Make sure you stay the one in control.</h1>
+    <p class="lede">By 2032 almost everyone works with AI. The people who thrive won't be the fastest prompters. They'll be the ones who <span class="key">know what to achieve, what to delegate, what to challenge and what to stay accountable for.</span></p>
+    <div class="cta"><a class="btn yel" href="#quiz">Find your AI persona, 3 minutes</a><a class="btn ghost" href="#program">See the learning path</a></div>
+    <p class="note">Free quiz. Your personal result and Module 1 are free.</p>
+  </div>
+  <div class="map" id="map" role="figure" aria-label="Map of five personas by AI use and own judgment"></div>
+</div></section>
+
+<section class="band dark" id="problem"><div class="wrap">
+  <h2>The real risk isn't that AI takes your job. It's that it quietly takes your judgment.</h2>
+  <p class="lede">Employers now rank AI literacy as the most important skill for the next five years. But most training teaches tools. Almost none of it protects the thinking that makes you valuable.</p>
+  <div class="stats">
+    <div><b>79%</b><span>of roles will include some AI by 2032</span></div>
+    <div><b>#1</b><span>AI literacy is the top core skill employers look for, named by 53%</span></div>
+    <div><b>53%</b><span>of employers see skills eroding as AI takes over tasks</span></div>
+    <div><b>29%</b><span>are doing anything about that erosion</span></div>
+  </div>
+  <div class="ab">
+    <div style="--c:var(--daan)"><h3>AI-dependent</h3><p>AI replaces your thinking. You look productive, but you slowly lose the ability to spot when it's wrong. People who let AI judge first repeated misleading advice 47% of the time.</p></div>
+    <div style="--c:var(--noor)"><h3>AI-augmented</h3><p>AI extends your thinking. You decide first, then use AI to go further. People who formed their own view first repeated misleading advice only 26% of the time.</p></div>
+  </div>
+  <p class="note" style="margin-top:14px">Sources: World Economic Forum, Future of Jobs Report 2027 (survey of 1,500+ employers). Yan 2026, Frontiers in Psychology, n=218.</p>
+</div></section>
+
+<section class="band" id="framework"><div class="wrap">
+  <h2>What being AI literate will mean in 2032</h2>
+  <p class="def">AI literacy is the ability to understand purpose, exercise independent judgment, orchestrate artificial intelligence responsibly and continuously develop the human capabilities necessary to remain in control.</p>
+  <div class="four">
+    <div><b>Understand purpose</b>Know what is worth achieving and why it matters.</div>
+    <div><b>Exercise judgment</b>Know what to challenge, and when AI is convincingly wrong.</div>
+    <div><b>Orchestrate responsibly</b>Know what to delegate to AI, and what not.</div>
+    <div><b>Stay in control</b>Keep the skills to understand, evaluate and step in.</div>
+  </div>
+  <h3>Seven dimensions you can practise</h3>
+  <p>Our learning path is built on seven dimensions. You don't need to master every task AI does. You need enough understanding to evaluate it and intervene.</p>
+  <ol class="dims" id="dims"></ol>
+  <div class="levels"><b>Four levels:</b><span>Aware</span><span>Practising</span><span class="t">Proficient, the 2032 target</span><span>Leading</span></div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h2>Five ways to work with AI. Which one are you becoming?</h2>
+  <p>Each one is recognisable in most teams today. Only one is a safe bet for 2032. Characters are illustrative.</p>
+  <div class="faces" id="faces"></div>
+</div></section>
+
+<section class="band" id="quiz"><div class="col" id="qz"></div></section>
+<section class="band" id="gate" hidden><div class="col gate" id="gt"></div></section>
+<section class="band" id="result" hidden style="background:var(--panel)"><div class="wrap" id="rs"></div></section>
+
+<section class="band" id="program"><div class="wrap">
+  <h2>The learning path: seven modules, one for each dimension</h2>
+  <p class="lede">Learn at your own pace, then practise with others. Every module combines three formats, so you don't just watch, you change how you work.</p>
+  <div class="fmt">
+    <div><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="6" width="30" height="22" rx="5" fill="var(--noor)"/><path d="M14 12l9 5-9 5z" fill="#fff"/></svg><h3>Online videos</h3>Short lessons of 5 to 10 minutes, each with a practice task you do in your own job that week.</div>
+    <div><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="11" cy="12" r="5" fill="var(--daan)"/><circle cx="23" cy="12" r="5" fill="var(--pieter)"/><path d="M2 30c0-7 4-10 9-10s9 3 9 10M14 30c0-7 4-10 9-10s9 3 9 10" fill="var(--eva)"/></svg><h3>Live sessions</h3>A 90 minute online workshop per module in a small group, working on real cases from participants.</div>
+    <div><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 5h28v18H14l-7 6v-6H3z" fill="var(--sam)"/><text x="17" y="19" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Manrope,sans-serif">?</text></svg><h3>Live Q&amp;A</h3>A monthly open Q&amp;A with the trainer. Bring your own situation and get a straight answer.</div>
+  </div>
+  <div class="mods" id="mods"></div>
+  <h3 style="margin-top:36px">Pricing</h3>
+  <p class="note">All prices are placeholders until pricing is decided.</p>
+  <div class="price">
+    <div><span>Module 1</span><b>Free</b>Videos and worksheet. Join the next open Q&amp;A.</div>
+    <div><span>Single module</span><b><span class="ph">€ price</span></b>Videos, one live session, Q&amp;A access for that month.</div>
+    <div class="hl"><span>Full path, modules 2 to 7</span><b><span class="ph">€ bundle price</span></b>Everything, plus a retake of the assessment at the end to see your progress.</div>
+  </div>
+</div></section>
+
+<section class="band" id="faq" style="background:var(--panel)"><div class="col">
+  <h2>Questions</h2>
+  <details><summary>Is this for me if I'm not technical?</summary><p>Yes. This is not a course in building AI tools. It's about how you think and decide when AI is part of your work. Any job, any level.</p></details>
+  <details><summary>How accurate is the quiz?</summary><p>It's a rough indication from eleven questions about your habits, not a validated psychological assessment. It's meant to start a conversation with yourself, not to label you.</p></details>
+  <details><summary>How much time does it take?</summary><p>Plan about one hour of videos and practice per module, plus the live session. <span class="ph">to confirm</span></p></details>
+  <details><summary>Can my employer pay for it?</summary><p>Often, yes. Under the EU AI Act employers must take measures to build AI literacy among staff. We can provide an invoice. <span class="ph">to confirm</span></p></details>
+  <details><summary>What happens with my data?</summary><p>We use your name, email and country only to show and send your result and give you access to Module 1. Optional updates only if you tick the box. You can ask us to delete your data at any time. See the privacy notice in the footer.</p></details>
+  <details><summary>Can I get my money back?</summary><p>Under EU law you have 14 days to withdraw from an online purchase. For digital content that right ends once you start a module, and you'll be asked to agree to that at checkout. <span class="ph">refund policy to confirm</span></p></details>
+</div></section>
+
+<footer class="band"><div class="wrap cols">
+  <div><a class="logo" href="#top"><i></i>In Control</a><p class="note" style="margin-top:8px">AI career resilience for people who want to stay valuable in 2032.</p></div>
+  <div><h3>Privacy notice (draft)</h3><p class="note">Controller: <span class="ph">company name and address</span>. We process your name, email and country to deliver your quiz result and Module 1 (performance of a contract, GDPR art. 6(1)(b)), and send updates only with your consent (art. 6(1)(a)), which you can withdraw at any time. Data stored with <span class="ph">email provider</span>, kept until you unsubscribe or ask for deletion. Contact <span class="ph">privacy email</span>.</p></div>
+  <div><h3>Demo status</h3><p class="note">Not connected yet: email tool, payment provider, video hosting, live session booking, domain. <button class="btn ghost" id="wipe" style="margin-top:8px">Clear my demo data</button></p></div>
+</div></footer>
+
+<dialog id="dlg"><div class="in" id="dlgIn"></div></dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const P={
+ noor:{n:"Noor",nick:"The Navigator",c:"--noor",role:"Finance business partner",u:.85,j:.85,look:{bg:"#c9d3ff",skin:"#a86b4c",hair:"#1b1210",style:"long",shirt:"#1d3fd8",mouth:"smile"},q:"I write down what I think before I ask. Then I let the AI try to prove me wrong."},
+ daan:{n:"Daan",nick:"The Passenger",c:"--daan",role:"Finance business partner",u:.88,j:.22,look:{bg:"#ffd3c2",skin:"#f0c5a8",hair:"#c58b3c",style:"short",shirt:"#d4542a",mouth:"smile"},q:"Why spend an hour on something the model does in a minute?"},
+ pieter:{n:"Pieter",nick:"The Holdout",c:"--pieter",role:"Senior supply planner",u:.18,j:.82,look:{bg:"#bfe6df",skin:"#e8b996",hair:"#b9b9b9",style:"bald",shirt:"#0f766e",mouth:"flat",glasses:1,beard:1},q:"I've seen three hypes come and go. I'll trust it when it's right as often as I am."},
+ eva:{n:"Eva",nick:"The Bystander",c:"--eva",role:"HR advisor",u:.2,j:.25,look:{bg:"#e2d6ee",skin:"#d9a47e",hair:"#3a2a22",style:"bun",shirt:"#7a5c99",mouth:"flat"},q:"Nobody has really shown me what it's for in my job. I'll wait until it's required."},
+ sam:{n:"Sam",nick:"The Automator",c:"--sam",role:"Marketing operations lead",u:.95,j:.58,look:{bg:"#ffcfe0",skin:"#7a4a33",hair:"#0e0e0e",style:"curly",shirt:"#c2185b",mouth:"smile",glasses:1},q:"I built six agents last quarter. If it can be automated, it should be."}
+};
+const order=["noor","daan","pieter","eva","sam"];
+const face=k=>{const L=P[k].look,id="c"+k+Math.random().toString(36).slice(2,6);let back="",front="";
+ if(L.style==="long"){back=`<path d="M29 42Q29 17 50 17Q71 17 71 42L74 78Q50 84 26 78Z" fill="${L.hair}"/>`;front=`<path d="M33 40Q35 22 50 22Q65 22 67 40Q58 30 50 31Q41 30 33 40Z" fill="${L.hair}"/>`}
+ if(L.style==="short")front=`<path d="M32 43C29 22 42 17 52 18C65 18 72 28 68 43C66 33 59 29 50 29C42 29 35 33 32 43Z" fill="${L.hair}"/>`;
+ if(L.style==="bun"){back=`<circle cx="50" cy="15" r="9" fill="${L.hair}"/>`;front=`<path d="M32 42Q33 21 50 21Q67 21 68 42Q62 29 50 29Q38 29 32 42Z" fill="${L.hair}"/>`}
+ if(L.style==="bald")front=`<path d="M33 46Q31 33 37 28L39 44Z M67 46Q69 33 63 28L61 44Z" fill="${L.hair}"/>`;
+ if(L.style==="curly")front=[[36,30],[43,24],[51,22],[59,24],[65,30],[33,38],[68,38]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="${L.hair}"/>`).join("");
+ const m=L.mouth==="smile"?`<path d="M44 55Q50 60 56 55" stroke="#3a2418" stroke-width="2" fill="none" stroke-linecap="round"/>`:`<path d="M45 56L55 56" stroke="#3a2418" stroke-width="2" stroke-linecap="round"/>`;
+ const g=L.glasses?`<g fill="none" stroke="#1a1a1a" stroke-width="1.6"><circle cx="43" cy="45" r="5.5"/><circle cx="57" cy="45" r="5.5"/><path d="M48.5 45h3"/></g>`:"";
+ const b=L.beard?`<path d="M34 49Q36 66 50 67Q64 66 66 49Q61 60 50 60Q39 60 34 49Z" fill="${L.hair}"/>`:"";
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id})"><rect width="100" height="100" fill="${L.bg}"/>${back}<path d="M8 110C10 82 30 73 50 73C70 73 90 82 92 110Z" fill="${L.shirt}"/><path d="M42 72L50 82L58 72Z" fill="#fff" opacity=".5"/><rect x="43" y="58" width="14" height="16" rx="4" fill="${L.skin}"/><ellipse cx="50" cy="44" rx="17" ry="20" fill="${L.skin}"/><ellipse cx="32.5" cy="46" rx="3" ry="4" fill="${L.skin}"/><ellipse cx="67.5" cy="46" rx="3" ry="4" fill="${L.skin}"/>${front}${b}<circle cx="43" cy="45" r="1.8" fill="#1a1a1a"/><circle cx="57" cy="45" r="1.8" fill="#1a1a1a"/><path d="M39 39.5L46 38.5M54 38.5L61 39.5" stroke="#2a1d16" stroke-width="1.6" stroke-linecap="round"/>${g}${m}</g></svg>`};
+const pos=(u,j)=>[8+u*84,92-j*84];
+const drawMap=(el,extra="")=>{el.innerHTML=`<span class="ql" style="left:0;top:0">Holds judgment, avoids AI</span><span class="ql" style="right:0;top:0;text-align:right">AI-augmented</span><span class="ql" style="left:0;bottom:0">Disengaged</span><span class="ql" style="right:0;bottom:0;text-align:right">AI-dependent</span><span class="ax" style="left:50%;bottom:6px;transform:translateX(-50%)">AI use →</span><span class="ax" style="left:6px;top:50%;transform:translateY(-50%) rotate(-90deg);transform-origin:left center;margin-left:10px;margin-top:40px">Own judgment →</span>`+order.map(k=>{const[x,y]=pos(P[k].u,P[k].j);return `<button class="pin" style="left:${x}%;top:${y}%" data-k="${k}" aria-label="${P[k].n}, ${P[k].nick}">${face(k)}<span style="color:var(${P[k].c})">${P[k].n}</span></button>`}).join("")+extra;
+ el.querySelectorAll(".pin").forEach(b=>b.addEventListener("click",()=>$("face-"+b.dataset.k).scrollIntoView({block:"center"})))};
+drawMap($("map"));
+$("faces").innerHTML=order.map(k=>`<article id="face-${k}" style="--c:var(${P[k].c})">${face(k)}<div class="nick">${P[k].nick}</div><h3>${P[k].n}</h3><span class="note">${P[k].role}</span><q>${P[k].q}</q></article>`).join("");
+
+const D=[
+ ["Purpose and framing","Decide what is worth achieving before you open an AI tool."],
+ ["AI and data understanding","Know how AI produces answers and where it typically fails."],
+ ["Orchestration","Divide work between you, colleagues and AI agents."],
+ ["Verification and judgment","Check AI output and catch the convincing wrong answer."],
+ ["Work redesign","Reshape your own way of working, not just speed it up."],
+ ["Accountability and safeguards","Own the outcome, know the rules, protect data."],
+ ["Expertise preservation and learning","Keep and grow the skills you need to stay in control."]
+];
+$("dims").innerHTML=D.map(d=>`<li><b>${d[0]}</b><span>${d[1]}</span></li>`).join("");
+
+const M=[
+ {t:"Think first: purpose before prompts",d:0,v:["Why judgment beats speed","Your persona and what it means","The three line think-first habit","Framing a problem AI can help with"],live:"Open Q&A, monthly"},
+ {t:"How AI really works, and fails",d:1,v:["What a model does and doesn't know","Typical failure modes in office work","Making AI show its working"],live:"Live session: spot the error"},
+ {t:"Orchestrate, don't outsource",d:2,v:["What to delegate and what to keep","Working with agents and colleagues","Designing a handover you can check"],live:"Live session: plan a real task"},
+ {t:"Verify like an expert",d:3,v:["Quick checks for AI output","The own-words test","Disagreeing with AI productively"],live:"Live session: case review"},
+ {t:"Redesign your own work",d:4,v:["Should this step exist at all?","Measuring value, not hours saved","Redesign one workflow in your job"],live:"Live session: redesign clinic"},
+ {t:"Own the outcome",d:5,v:["Who is accountable when AI is wrong","Rules, data and the EU AI Act in plain words","Giving every automation an owner"],live:"Live session: accountability dilemmas"},
+ {t:"Stay sharp for 2032",d:6,v:["How skills erode, and how to notice","The unplugged hour","Using AI as a tutor, not a crutch"],live:"Live session: your 2032 plan"}
+];
+const recFor={daan:[3,1,6,5],pieter:[2,1,6,4],eva:[0,2,6,5],sam:[0,5,3,4],noor:[6,4,5]};
+
+const Q=[
+ {s:"now",q:"An important new problem lands on your desk. What do you do first?",o:[["Ask AI what the problem is and what to do",{u:2,j:-2}],["Write down my own take, then use AI to explore it",{u:1,j:2,p:1}],["Work it out myself; AI maybe at the end",{u:-2,j:1}],["Do what we did last time, or wait for direction",{u:-1,j:-2,p:-1}]]},
+ {s:"now",q:"On a normal workday, how often do you use AI?",o:[["Constantly, for almost everything",{u:3}],["Several times a day for specific tasks",{u:1}],["A few times a week",{u:-1}],["Rarely or never",{u:-3}]]},
+ {s:"now",q:"AI hands you a polished answer that looks right. You...",o:[["Use it. It's usually right and time is short",{u:1,j:-2}],["Compare it to my own rough estimate before using it",{j:2}],["Ask another AI to check it",{u:1,j:-1}],["Wouldn't use AI output for something important",{u:-2,j:1}]]},
+ {s:"now",q:"Could you explain the reasoning behind your last AI-assisted piece of work to your manager, without notes?",o:[["Yes, fully, in my own words",{j:2}],["Mostly",{j:1}],["I'd need to reread what the AI wrote",{j:-1}],["Honestly, not really",{j:-2}]]},
+ {s:"now",q:"When AI disagrees with you, what usually happens?",o:[["I go with the AI",{j:-2}],["I dig into why we differ",{j:2,u:1}],["I go with my own view",{j:1,u:-1}],["It rarely comes up; I don't ask its opinion",{u:-2}]]},
+ {s:"now",q:"You could automate a step in your team's process with an agent. Your first question is...",o:[["How fast can I build it?",{u:2,p:-2}],["Should this step exist at all?",{p:2,j:1}],["Who is accountable if the agent gets it wrong?",{p:2}],["I'd leave that to someone else",{u:-1,p:-1}]]},
+ {s:"now",q:"Something you delivered with AI turns out to be wrong. Who is accountable?",o:[["I am, fully",{p:2}],["Partly me, partly the tool or vendor",{p:-1}],["Whoever reviewed or approved it",{p:-2}],["Not sure, it's never been made clear",{p:-1,j:-1}]]},
+ {s:"trend",q:"In the past year, how often did you do a core part of your job without AI, on purpose?",o:[["Regularly, to stay sharp",{t:2}],["Now and then",{t:1}],["Never, there's no reason to",{t:-2}],["I don't use AI much in the first place",{t:0}]]},
+ {s:"trend",q:"How do you learn with AI?",o:[["I ask it to explain, quiz or challenge me",{t:2}],["I pick things up from its answers along the way",{t:0}],["I don't; I use it to get results",{t:-2}],["I learn elsewhere, not from AI",{t:0}]]},
+ {s:"trend",q:"Compared to a year ago, the things you can do well without AI are...",o:[["More than before",{t:2}],["About the same",{t:0}],["Fewer than before",{t:-2}],["I haven't really thought about it",{t:-1}]]},
+ {s:"trend",q:"How do you feel about AI taking a bigger role in your work?",o:[["Excited, I want to use it for more",{d:.25}],["Fine, I'll adopt it as it proves useful",{d:.18}],["Sceptical, I'll keep my distance",{d:.08}],["Uneasy, I don't really know where to start",{d:.12}]]}
+];
+const qz=$("qz"),gsec=$("gate"),rsec=$("result");
+let ans=store.get("aiPersonaQuiz",[]);if(!Array.isArray(ans))ans=[];
+let lead=store.get("icLead",null),owned=store.get("icOwned",[]),done=store.get("icDone",{});
+let i=Math.min(ans.filter(a=>a!=null).length,Q.length-1);
+const complete=()=>ans.length===Q.length&&ans.every(a=>a!=null);
+const clamp=v=>Math.max(0,Math.min(1,v));
+const which=(u,j,p)=>u<.5?(j>=.5?"pieter":"eva"):(j<.5?"daan":(p<.45?"sam":"noor"));
+const score=()=>{let u=.5,j=.5,p=.5,t=0,d=.15;Q.forEach((q,k)=>{const o=q.o[ans[k]];if(!o)return;const e=o[1];u+=(e.u||0)*.07;j+=(e.j||0)*.06;p+=(e.p||0)*.1;t+=e.t||0;if(e.d)d=e.d});u=clamp(u);j=clamp(j);p=clamp(p);
+ const j2=clamp(j+t*.045-(u>.6&&t<0?.12:0)),u2=clamp(u+d),p2=clamp(p+(t>0?.05:-.05));const u3=clamp(Math.max(.72,Math.min(u2,.9))),j3=clamp(Math.max(.78,j+.3)),p3=clamp(Math.max(.75,p+.25));return{u,j,p,t,u2,j2,p2,u3,j3,p3,now:which(u,j,p),fut:which(u2,j2,p2)}};
+const MEAN={noor:"You use AI a lot and still think for yourself. You spot mistakes others miss, and you can explain every decision you make.",daan:"AI does much of your thinking. You look productive, but you would struggle to notice when AI is wrong, or to do your job without it.",pieter:"You trust your own judgment, but you hardly use AI. Your knowledge is valuable, yet colleagues who use AI well are getting faster than you.",eva:"You use AI little and mostly follow the usual way of working. As your job changes, you risk being left behind.",sam:"You get a lot done with AI, but you don't always ask whether the work is worth doing, or who is responsible when it goes wrong."};
+const PATHMEAN=k=>k==="noor"?"You stay ahead and help your team work the same way. You are the person others come to when AI gets it wrong.":"You use AI every day as a sparring partner, not as a replacement for your thinking. You decide what matters, check what AI gives you, and can explain and defend your work. That is the person employers will want in 2032.";
+
+const renderQ=()=>{const q=Q[i];qz.innerHTML=`<h2>Which AI persona are you heading toward?</h2><p class="note">Answer for how you actually work, not how you'd like to.</p><div class="prog"><i style="width:${(i/Q.length*100).toFixed(0)}%"></i></div><div class="qn">Question ${i+1} of ${Q.length}, ${q.s==="now"?"how you work today":"where you're heading"}</div><div class="qt" tabindex="-1" id="qt">${q.q}</div>${q.o.map((o,k)=>`<button class="opt${ans[i]===k?" sel":""}" data-k="${k}">${o[0]}</button>`).join("")}<div class="nav"><button class="btn ghost" id="back" ${i===0?"disabled":""}>Back</button><button class="btn ghost" id="reset">Start over</button></div>`;
+ qz.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{ans[i]=+b.dataset.k;store.set("aiPersonaQuiz",ans);if(i<Q.length-1){i++;renderQ();$("qt").focus({preventScroll:true})}else finish()}));
+ $("back").addEventListener("click",()=>{if(i>0){i--;renderQ()}});
+ $("reset").addEventListener("click",reset)};
+const reset=()=>{ans=[];store.set("aiPersonaQuiz",ans);i=0;rsec.hidden=true;gsec.hidden=true;renderQ();$("quiz").scrollIntoView()};
+const doneQuiz=()=>{qz.innerHTML=`<h2>Quiz complete</h2><p>${lead?"Your result is below.":"One more step to see your result."}</p><div class="nav"><button class="btn ghost" id="back2">Change my last answer</button><button class="btn ghost" id="reset2">Start over</button></div>`;
+ $("back2").addEventListener("click",()=>{i=Q.length-1;rsec.hidden=true;gsec.hidden=true;renderQ()});$("reset2").addEventListener("click",reset)};
+const finish=()=>{doneQuiz();lead?showRes(true):showGate()};
+
+const EU=["Austria","Belgium","Bulgaria","Croatia","Cyprus","Czechia","Denmark","Estonia","Finland","France","Germany","Greece","Hungary","Ireland","Italy","Latvia","Lithuania","Luxembourg","Malta","Netherlands","Poland","Portugal","Romania","Slovakia","Slovenia","Spain","Sweden"];
+const OTHER=["Australia","Brazil","Canada","Iceland","India","Liechtenstein","New Zealand","Norway","Singapore","South Africa","Switzerland","United Kingdom","United States","Other country"];
+const showGate=()=>{const r=score();gsec.hidden=false;
+ $("gt").innerHTML=`<div class="teaser">${face(r.now)}${face(r.fut)}<div><h2 style="margin:0">Your result is ready</h2><span class="note">Today's persona, your 2032 direction and a personal learning path.</span></div></div>
+ <p>Tell us where to send it. You also get free access to Module 1.</p>
+ <form id="lf" novalidate>
+  <div class="f"><label for="nm">First name</label><input type="text" id="nm" autocomplete="given-name" required></div>
+  <div class="f"><label for="em">Email</label><input type="email" id="em" autocomplete="email" required></div>
+  <div class="f"><label for="ct">Country</label><select id="ct" autocomplete="country-name" required><option value="">Choose your country</option><optgroup label="European Union">${EU.map(c=>`<option>${c}</option>`).join("")}</optgroup><optgroup label="Other">${OTHER.map(c=>`<option>${c}</option>`).join("")}</optgroup></select></div>
+  <label class="chk"><input type="checkbox" id="c1"><span>I agree that In Control uses my name, email and country to send my result and give me access to Module 1, as described in the <a href="#privacy" id="pv">privacy notice</a>. <b>Required.</b></span></label>
+  <label class="chk"><input type="checkbox" id="c2"><span>Yes, send me occasional tips and news about new modules and live sessions. Optional, unsubscribe any time.</span></label>
+  <p class="err" id="er" role="alert"></p>
+  <button class="btn yel" type="submit">Show my result</button>
+  <p class="note" style="margin-top:10px">Demo: these details stay in this browser. No email is sent yet.</p>
+ </form>`;
+ $("pv").addEventListener("click",e=>{e.preventDefault();document.querySelector("footer").scrollIntoView()});
+ $("lf").addEventListener("submit",e=>{e.preventDefault();const nm=$("nm").value.trim(),em=$("em").value.trim(),ct=$("ct").value;let m="";
+  if(!nm)m="Please fill in your first name.";else if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))m="Please enter a valid email address.";else if(!ct)m="Please choose your country.";else if(!$("c1").checked)m="Please agree to the use of your details, so we can show and send your result.";
+  $("er").textContent=m;if(m)return;
+  lead={name:nm,email:em,country:ct,eu:EU.includes(ct),marketing:$("c2").checked,consentAt:new Date().toString(),consentText:"result + module 1 v1"};store.set("icLead",lead);gsec.hidden=true;doneQuiz();showRes(true)});
+ gsec.scrollIntoView()};
+
+const showRes=scroll=>{const r=score(),a=P[r.now],b=P[r.fut];const pk=r.fut!=="noor"?r.fut:r.now;const rec=recFor[pk];
+ const [x1,y1]=pos(r.u,r.j),[x2,y2]=pos(r.u2,r.j2),[x3,y3]=pos(r.u3,r.j3);const same=r.now===r.fut;
+ const line=r.fut==="noor"?(same?"You work like a Navigator, and your habits keep you there.":"Your habits are moving you toward the Navigator. Keep going."):(r.fut==="daan"&&r.now!=="daan"?"Watch out: as AI takes over more of your work, your habits lead to dependence.":same?`If nothing changes, you stay ${b.nick.toLowerCase()}, with more AI around you.`:`If nothing changes, you drift toward ${b.nick.toLowerCase()}.`);
+ const m=(l,v,v2,v3)=>`<div class="meter"><span>${l}</span><span class="t">${v2!=null?`<i class="f" style="width:${(v2*100).toFixed(0)}%"></i>`:""}<i style="width:${(v*100).toFixed(0)}%"></i><s style="left:${(v3*100).toFixed(0)}%"></s></span><em>${Math.round(v*100)}</em></div>`;
+ rsec.hidden=false;
+ $("rs").innerHTML=`<div class="res"><div><p class="note">${esc(lead.name)}, here is your result.</p><h2>${line}</h2><div class="verdict"><div style="--c:var(${a.c})"><b>You now</b>${face(r.now)}<strong>${a.n}</strong><span>${a.nick}</span><p><b style="display:inline;color:inherit;font-size:inherit">What this means:</b> ${MEAN[r.now]}</p></div><div style="--c:var(${b.c})"><b>2032, if nothing changes</b>${face(r.fut)}<strong>${b.n}</strong><span>${b.nick}</span><p><b style="display:inline;color:inherit;font-size:inherit">What this means:</b> ${same&&r.fut!=="noor"?"More AI around you, same habits. ":""}${MEAN[r.fut]}</p></div><div class="go"><b>2032, with the learning path</b>${face("noor")}<strong>${r.now==="noor"?"Noor, leading":"Noor"}</strong><span>${r.now==="noor"?"The Navigator who leads others":"The Navigator"}</span><p><b style="display:inline;color:inherit;font-size:inherit">What this means:</b> ${PATHMEAN(r.now)}</p></div></div>
+ ${m("AI use",r.u,r.u2,r.u3)}${m("Own judgment",r.j,r.j2,r.j3)}${m("Purpose and accountability",r.p,null,r.p3)}<p class="note">Solid bar: today. Dashed outline: 2032 if nothing changes. Blue marker: 2032 with the learning path. A rough indication, not a validated assessment.</p>
+ <h3 style="margin-top:20px">Your learning path</h3><p>Start with the free Module 1, then focus on these, in this order:</p>
+ <ol>${rec.map(n=>`<li><b>Module ${n+1}:</b> ${M[n].t}</li>`).join("")}</ol>
+ <div class="cta"><button class="btn yel" data-open="0">Start Module 1, free</button><a class="btn ghost" href="#program">See all modules</a></div>
+ <p class="note">A copy of this result would be emailed to ${esc(lead.email)} once an email tool is connected.</p></div>
+ <div class="mapbox"><div class="map" id="map2"></div><p class="note" style="margin-top:8px">Yellow dot: you now. Dark dot: 2032 if nothing changes. Blue dot: 2032 with the learning path.</p></div></div>`;
+ const m2=$("map2");drawMap(m2,`<svg class="arr" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-dasharray="2 1.5" vector-effect="non-scaling-stroke" style="stroke-width:3px"/><line x1="${x1}" y1="${y1}" x2="${x3}" y2="${y3}" stroke="var(--noor)" vector-effect="non-scaling-stroke" style="stroke-width:4px"/></svg><span class="you" style="left:${x1}%;top:${y1}%"></span><span class="yl" style="left:${x1}%;top:${y1}%">You now</span><span class="you f" style="left:${x2}%;top:${y2}%"></span><span class="yl" style="left:${x2}%;top:${y2}%">2032, no change</span><span class="you g" style="left:${x3}%;top:${y3}%"></span><span class="yl g" style="left:${x3}%;top:${y3}%">2032 with the path</span>`);
+ m2.querySelectorAll(".pin").forEach(p=>p.style.opacity=".45");
+ renderMods();if(scroll)rsec.scrollIntoView()};
+
+const recNow=()=>complete()&&lead?recFor[(s=>s.fut!=="noor"?s.fut:s.now)(score())]:[];
+const renderMods=()=>{const rec=recNow();
+ $("mods").innerHTML=M.map((x,n)=>{const free=n===0,has=free?!!lead:owned.includes(n),r=rec.includes(n);
+  const tag=free?"Free":r?`Recommended`:"Paid";
+  const act=free?(lead?`<button class="btn yel" data-open="0">Open module</button>`:`<a class="btn" href="#quiz">Unlock with the quiz</a>`):(has?`<button class="btn" data-open="${n}">Open module</button>`:`<button class="btn ghost" data-buy="${n}">Unlock</button>`);
+  return `<article class="mod${free?" free":""}${r?" rec":""}"><span class="tag${r&&!free?" r":""}">${tag}</span><span class="no">Module ${n+1}</span><h3>${x.t}</h3><span class="dim">${D[x.d][0]}</span><ul>${x.v.map(v=>`<li>${v}</li>`).join("")}</ul><span class="note">${x.v.length} videos · worksheet · ${x.live}</span><div class="foot"><span>${free?"<b>Free</b>":has?"<b>Unlocked</b>":`<span class="ph">€ price</span>`}</span>${act}</div></article>`}).join("")};
+
+const dlg=$("dlg"),di=$("dlgIn");
+const openDlg=h=>{di.innerHTML=h+`<div class="nav" style="margin-top:16px"><span></span><button class="btn ghost" id="cls">Close</button></div>`;$("cls").addEventListener("click",()=>dlg.close());dlg.showModal()};
+const openModule=n=>{const x=M[n];const d=done[n]||[];
+ openDlg(`<span class="no note">Module ${n+1}, ${D[x.d][0]}</span><h2>${x.t}</h2><div class="video"><div><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="none" stroke="#fff" stroke-width="2"/><path d="M22 17l18 11-18 11z" fill="#ffd84a"/></svg><p style="margin:8px auto 0">Video player placeholder. Videos still to be recorded and hosted.</p></div></div>
+ <h3>Lessons</h3>${x.v.map((v,k)=>`<label class="lesson"><input type="checkbox" data-l="${k}" ${d.includes(k)?"checked":""}><span>${k+1}. ${v}</span><span>~8 min</span></label>`).join("")}
+ <h3 style="margin-top:16px">Live</h3><p>${x.live}. <span class="ph">dates and booking link to add</span></p>
+ ${n===0?`<p class="note">Your practice task this week: before each important prompt, write your own answer in three lines. Compare afterwards.</p>`:""}`);
+ di.querySelectorAll("[data-l]").forEach(c=>c.addEventListener("change",()=>{const s=new Set(done[n]||[]);c.checked?s.add(+c.dataset.l):s.delete(+c.dataset.l);done[n]=[...s];store.set("icDone",done)}))};
+const buy=n=>{const x=M[n];
+ openDlg(`<h2>Unlock Module ${n+1}</h2><p><b>${x.t}</b>: ${x.v.length} videos, worksheet, ${x.live.toLowerCase()} and Q&amp;A access.</p><p>Price: <span class="ph">€ price, incl. VAT</span></p>
+ <label class="chk"><input type="checkbox" id="wd"><span>I want access straight away and understand that my 14 day right of withdrawal ends once I start the module.</span></label><p class="err" id="er2" role="alert"></p>
+ <div style="border:1.5px dashed var(--soft);border-radius:12px;padding:14px;margin:10px 0"><b>Demo checkout.</b> No payment provider is connected and no money is taken. In the live site this button opens the payment page.</div>
+ <button class="btn yel" id="pay">Simulate payment</button>`);
+ $("pay").addEventListener("click",()=>{if(!$("wd").checked){$("er2").textContent="Please confirm to continue.";return}if(!owned.includes(n))owned.push(n);store.set("icOwned",owned);renderMods();openModule(n)})};
+document.addEventListener("click",e=>{const o=e.target.closest("[data-open]"),b=e.target.closest("[data-buy]");
+ if(o){if(+o.dataset.open===0&&!lead){$("quiz").scrollIntoView();return}openModule(+o.dataset.open)}
+ if(b){if(!lead){openDlg(`<h2>Take the quiz first</h2><p>The quiz tells you which modules matter most for you, and gives you Module 1 for free.</p><a class="btn yel" href="#quiz" id="gq">Take the quiz</a>`);$("gq").addEventListener("click",()=>dlg.close());return}buy(+b.dataset.buy)}});
+$("wipe").addEventListener("click",()=>{["aiPersonaQuiz","icLead","icOwned","icDone"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});ans=[];lead=null;owned=[];done={};i=0;rsec.hidden=true;gsec.hidden=true;renderQ();renderMods()});
+
+renderMods();
+if(complete()){doneQuiz();lead?showRes(false):showGate()}else renderQ();
+if(complete())window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
