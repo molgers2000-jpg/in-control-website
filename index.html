@@ -214,6 +214,29 @@ body.modv>section:not(#modview),body.modv>footer{display:none!important}
 .celebrate svg{width:72px;height:72px}
 @media(max-width:900px){.mgrid{grid-template-columns:minmax(0,1fr)}.side{position:static}}
 @media(prefers-reduced-motion:reduce){.mbar .t i,.stage .play{transition:none}}
+.map .ax.av{left:4px;top:50%;writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg);white-space:nowrap}
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,48px);align-items:center}
+.map.big{aspect-ratio:1.2}
+.seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;margin-top:6px}
+.seg button{font:inherit;font-weight:800;font-size:15px;padding:10px 14px;min-height:44px;border:0;background:none;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tests{display:flex;flex-wrap:wrap;gap:8px}
+.tests .btn{font-size:15px;padding:10px 14px}
+.tests .btn[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#101418}
+.tres{margin-top:16px;min-height:150px}
+.tres h3{margin-bottom:6px}
+.tl5{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:15px}
+.yourl{margin-top:10px;background:var(--y);color:#101418;border-radius:10px;padding:8px 12px;font-weight:600}
+.bd{display:inline-block;font-style:normal;font-size:13px;font-weight:800;border-radius:99px;padding:0 8px;white-space:nowrap}
+.bd.s2{background:var(--y);color:#101418}
+.bd.s1{background:var(--bg);color:var(--ink);border:1.5px solid var(--ink)}
+.bd.s0{background:var(--ink);color:var(--bg)}
+.bd.kp{width:64px;height:8px;padding:0;background:var(--line);position:relative;overflow:hidden;margin-top:3px}
+.bd.kp i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:99px;transition:width .5s}
+.map .pin{transition:opacity .3s,filter .3s}
+.map .pin.fail{opacity:.4;filter:grayscale(1)}
+@media(max-width:860px){.tgrid{grid-template-columns:minmax(0,1fr)}.map.big{aspect-ratio:1}}
+@media(prefers-reduced-motion:reduce){.bd.kp i,.map .pin{transition:none}}
 .fmt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin:20px 0}
 .fmt div{border-radius:12px;padding:16px;background:var(--panel)}
 .fmt svg{width:34px;height:34px;margin-bottom:6px}
@@ -248,7 +271,7 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,
 <div class="demo" id="bnr">Demo version. Nothing you type is sent anywhere: sign-up and payments are simulated and stored only in this browser.</div>
 <header class="top"><div class="wrap">
   <a class="logo" href="#top"><i></i>In Charge of AI</a>
-  <nav><a href="#problem">The problem</a><a href="#framework">Framework</a><a href="#program">Learning path</a><a href="#faq">FAQ</a></nav>
+  <nav><a href="#problem">The problem</a><a href="#test">Stress test</a><a href="#framework">Framework</a><a href="#program">Learning path</a><a href="#faq">FAQ</a></nav>
   <span id="hi" class="note"></span><button class="btn ghost" id="loginBtn">Log in</button><a class="btn" href="#quiz">Take the quiz</a>
 </div></header>
 
@@ -276,6 +299,19 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,
     <div style="--c:var(--noor)"><h3>AI-augmented</h3><p>AI extends your thinking. You decide first, then use AI to go further. People who formed their own view first repeated misleading advice only 26% of the time.</p></div>
   </div>
   <p class="note" style="margin-top:14px">Sources: World Economic Forum, Future of Jobs Report 2027 (survey of 1,500+ employers). Yan 2026, Frontiers in Psychology, n=218.</p>
+</div></section>
+
+<section class="band" id="test"><div class="wrap tgrid">
+  <div>
+    <h2>Same dashboard. Very different people.</h2>
+    <p class="lede">On paper, the five can look equally productive. Switch the view, then put them to the test.</p>
+    <div class="seg" role="group" aria-label="View"><button data-mode="org" aria-pressed="true">What the organization sees</button><button data-mode="real" aria-pressed="false">What's really happening</button></div>
+    <h3 style="margin-top:18px">Stress test</h3>
+    <div class="tests"><button class="btn ghost" data-test="wrong">AI gives a convincing wrong answer</button><button class="btn ghost" data-test="off">AI is unavailable</button><button class="btn ghost" data-test="novel">A new kind of problem</button></div>
+    <div id="tres" class="tres" aria-live="polite"></div>
+    <p class="note">Illustrative scenarios, not measured data.</p>
+  </div>
+  <div class="map big" id="map3" role="figure" aria-label="The five personas under the selected view or stress test"></div>
 </div></section>
 
 <section class="band" id="framework"><div class="wrap">
@@ -393,9 +429,28 @@ const face=k=>{const L=P[k].look,id="c"+k+Math.random().toString(36).slice(2,6);
  const b=L.beard?`<path d="M34 49Q36 66 50 67Q64 66 66 49Q61 60 50 60Q39 60 34 49Z" fill="${L.hair}"/>`:"";
  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id})"><rect width="100" height="100" fill="${L.bg}"/>${back}<path d="M8 110C10 82 30 73 50 73C70 73 90 82 92 110Z" fill="${L.shirt}"/><path d="M42 72L50 82L58 72Z" fill="#fff" opacity=".5"/><rect x="43" y="58" width="14" height="16" rx="4" fill="${L.skin}"/><ellipse cx="50" cy="44" rx="17" ry="20" fill="${L.skin}"/><ellipse cx="32.5" cy="46" rx="3" ry="4" fill="${L.skin}"/><ellipse cx="67.5" cy="46" rx="3" ry="4" fill="${L.skin}"/>${front}${b}<circle cx="43" cy="45" r="1.8" fill="#1a1a1a"/><circle cx="57" cy="45" r="1.8" fill="#1a1a1a"/><path d="M39 39.5L46 38.5M54 38.5L61 39.5" stroke="#2a1d16" stroke-width="1.6" stroke-linecap="round"/>${g}${m}</g></svg>`};
 const pos=(u,j)=>[8+u*84,92-j*84];
-const drawMap=(el,extra="")=>{el.innerHTML=`<span class="ql" style="left:0;top:0">Holds judgment, avoids AI</span><span class="ql" style="right:0;top:0;text-align:right">AI-augmented</span><span class="ql" style="left:0;bottom:0">Disengaged</span><span class="ql" style="right:0;bottom:0;text-align:right">AI-dependent</span><span class="ax" style="left:50%;bottom:6px;transform:translateX(-50%)">AI use →</span><span class="ax" style="left:6px;top:50%;transform:translateY(-50%) rotate(-90deg);transform-origin:left center;margin-left:10px;margin-top:40px">Own judgment →</span>`+order.map(k=>{const[x,y]=pos(P[k].u,P[k].j);return `<button class="pin" style="left:${x}%;top:${y}%" data-k="${k}" aria-label="${P[k].n}, ${P[k].nick}">${face(k)}<span style="color:var(${P[k].c})">${P[k].n}</span></button>`}).join("")+extra;
+const drawMap=(el,extra="",badge)=>{el.innerHTML=`<span class="ql" style="left:0;top:0">Holds judgment, avoids AI</span><span class="ql" style="right:0;top:0;text-align:right">AI-augmented</span><span class="ql" style="left:0;bottom:0">Disengaged</span><span class="ql" style="right:0;bottom:0;text-align:right">AI-dependent</span><span class="ax" style="left:50%;bottom:6px;transform:translateX(-50%);white-space:nowrap">How much I use AI →</span><span class="ax av">How much I still think for myself →</span>`+order.map(k=>{const[x,y]=pos(P[k].u,P[k].j);return `<button class="pin" style="left:${x}%;top:${y}%" data-k="${k}" aria-label="${P[k].n}, ${P[k].nick}">${face(k)}<span style="color:var(${P[k].c})">${P[k].n}</span>${badge?badge(k):""}</button>`}).join("")+extra;
  el.querySelectorAll(".pin").forEach(b=>b.addEventListener("click",()=>$("face-"+b.dataset.k).scrollIntoView({block:"center"})))};
-drawMap($("map"));
+const youExtra=r=>{const [x1,y1]=pos(r.u,r.j),[x2,y2]=pos(r.u2,r.j2);return `<svg class="arr" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-dasharray="2 1.5" vector-effect="non-scaling-stroke" style="stroke-width:3px"/></svg><span class="you" style="left:${x1}%;top:${y1}%"></span><span class="yl" style="left:${x1}%;top:${y1}%">You now</span><span class="you f" style="left:${x2}%;top:${y2}%"></span><span class="yl" style="left:${x2}%;top:${y2}%">You in 2032</span>`};
+const KPI={org:{noor:88,daan:93,pieter:58,eva:66,sam:96},real:{noor:90,daan:24,pieter:84,eva:30,sam:52}};
+const ST={
+ wrong:{b:"AI gives a convincing wrong answer",h:"A polished report with one invented number.",o:{noor:[2,"Compares it to her own estimate and catches it."],pieter:[2,"Spots that it does not match his experience."],daan:[0,"Forwards it. The error reaches the board under his name."],sam:[0,"His agents copy the number into six other reports."],eva:[1,"Uses it if she is told to; does not question it."]}},
+ off:{b:"AI is unavailable for a week",h:"The tools are down and the deadline stays.",o:{noor:[2,"Slower, but she still knows how to do the work."],pieter:[2,"Business as usual."],eva:[1,"Carries on with routine work, slowly."],daan:[0,"Stuck. He no longer knows where to start."],sam:[0,"Six agents stop and nobody knows the process behind them."]}},
+ novel:{b:"A new kind of problem",h:"Something nobody has seen before, with no template.",o:{noor:[2,"Frames the problem herself, then uses AI to explore options."],pieter:[1,"Solves it from experience, but slowly and alone."],sam:[1,"Quickly builds a tool, possibly for the wrong question."],daan:[0,"Asks AI what the problem is and accepts the first answer."],eva:[0,"Waits for someone to tell her what to do."]}}
+};
+const OUT=["Fails","Struggles","Still performs"];
+let tMode="org",tTest=null;
+const drawTest=()=>{const el=$("map3");if(!el)return;const r=complete()&&lead?score():null;
+ const badge=k=>tTest?`<em class="bd s${ST[tTest].o[k][0]}">${OUT[ST[tTest].o[k][0]]}</em>`:`<em class="bd kp"><i style="width:${KPI[tMode][k]}%"></i></em>`;
+ drawMap(el,r?youExtra(r):"",badge);
+ el.querySelectorAll(".pin").forEach(b=>{if(tTest&&ST[tTest].o[b.dataset.k][0]===0)b.classList.add("fail")});
+ document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(!tTest&&b.dataset.mode===tMode)));
+ document.querySelectorAll("[data-test]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.test===tTest)));
+ const you=r?P[r.now]:null;
+ $("tres").innerHTML=tTest?`<h3>${ST[tTest].h}</h3><ul class="tl5">${order.slice().sort((a,b)=>ST[tTest].o[b][0]-ST[tTest].o[a][0]).map(k=>`<li><b style="color:var(${P[k].c})">${P[k].n}</b> <em class="bd s${ST[tTest].o[k][0]}">${OUT[ST[tTest].o[k][0]]}</em> ${ST[tTest].o[k][1]}</li>`).join("")}</ul>${you?`<p class="yourl">You are closest to ${you.n} today: <b>${OUT[ST[tTest].o[r.now][0]].toLowerCase()}</b>.</p>`:`<p class="note">Take the quiz to see where you stand.</p>`}`
+  :tMode==="org"?`<h3>What the organization sees</h3><p>Output, speed and polish. On this dashboard Daan and Sam look like stars, and Pieter looks slow. Bars show output.</p>`
+  :`<h3>What's really happening</h3><p>Take the AI away and measure what each person can still judge on their own. Daan drops to the bottom, Pieter rises. Bars show independent capability.</p>`};
+const drawHero=()=>drawMap($("map"),complete()&&lead?youExtra(score()):"");
 $("faces").innerHTML=order.map(k=>`<article id="face-${k}" style="--c:var(${P[k].c})">${face(k)}<div class="nick">${P[k].nick}</div><h3>${P[k].n}</h3><span class="note">${P[k].role}</span><q>${P[k].q}</q></article>`).join("");
 
 const D=[
@@ -536,7 +591,7 @@ const fT=d=>d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
 const upcoming=()=>live.filter(x=>when(x).getTime()+x.dur*60000>Date.now()).sort((a,b)=>when(a)-when(b));
 const firstFree=()=>{const c=createdAt?new Date(createdAt).getTime():0;const f=[...live].sort((a,b)=>when(a)-when(b)).find(x=>when(x).getTime()>=c);return f?f.id:null};
 const CAM=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="3" fill="currentColor"/><path d="M16 10l6-3v10l-6-3z" fill="currentColor"/></svg>`;
-const renderMods=()=>{const rec=recNow(),pers=rec.length>0,r0=pers?score():null;
+const renderMods=()=>{drawHero();drawTest();const rec=recNow(),pers=rec.length>0,r0=pers?score():null;
  const mods=pers?[0,...rec.filter(n=>n)]:[0],ses=upcoming(),items=[];
  mods.forEach((n,k)=>{items.push({m:n});if(pers&&ses[k])items.push({s:ses[k]})});
  if(pers)ses.slice(mods.length).forEach(x=>items.push({s:x}));else{items.push({teaser:1});ses.forEach(x=>items.push({s:x}))}
@@ -645,6 +700,8 @@ $("af").addEventListener("submit",e=>{e.preventDefault();const t=$("at").value.t
  live.push({id:Date.now().toString(36),title:t,date:d,time:tm,dur:+$("adu").value,desc:$("ade").value.trim(),link:$("al").value.trim()});store.set("icLive",live);$("af").reset();$("ati").value="19:30";renderAdmin();renderMods();$("aer").textContent="Scheduled. It now shows on every journey timeline."});
 const route=()=>{const a=location.hash==="#admin",mm=/^#module-([1-7])$/.exec(location.hash);document.body.classList.toggle("adm",a);$("admin").hidden=!a;document.body.classList.toggle("modv",!!mm);$("modview").hidden=!mm;if(a){renderAdmin();window.scrollTo(0,0)}if(mm){renderModule(+mm[1]-1);window.scrollTo(0,0)}else if(!a&&location.hash.length>1){const el=document.getElementById(location.hash.slice(1));if(el)setTimeout(()=>el.scrollIntoView(),0)}};
 window.addEventListener("hashchange",route);
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{tMode=b.dataset.mode;tTest=null;drawTest()}));
+document.querySelectorAll("[data-test]").forEach(b=>b.addEventListener("click",()=>{tTest=tTest===b.dataset.test?null:b.dataset.test;drawTest()}));
 document.addEventListener("click",e=>{const o=e.target.closest("[data-open]"),b=e.target.closest("[data-buy]"),dl=e.target.closest("[data-del]"),lg=e.target.closest("[data-login]");
  if(dl){if(sb){sb.from("live_sessions").delete().eq("id",dl.dataset.del).then(({error})=>{if(error)$("aer").textContent="Could not remove: "+error.message;loadSessions()})}else{live=live.filter(x=>x.id!==dl.dataset.del);store.set("icLive",live);renderAdmin();renderMods()}}
  if(lg)login();
