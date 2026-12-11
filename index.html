@@ -196,7 +196,7 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,
 </style>
 </head>
 <body>
-<div class="demo">Demo version. Nothing you type is sent anywhere: sign-up and payments are simulated and stored only in this browser.</div>
+<div class="demo" id="bnr">Demo version. Nothing you type is sent anywhere: sign-up and payments are simulated and stored only in this browser.</div>
 <header class="top"><div class="wrap">
   <a class="logo" href="#top"><i></i>In Charge of AI</a>
   <nav><a href="#problem">The problem</a><a href="#framework">Framework</a><a href="#program">Learning path</a><a href="#faq">FAQ</a></nav>
@@ -313,10 +313,14 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,
 
 <dialog id="dlg"><div class="in" id="dlgIn"></div></dialog>
 
+<script src="supabase.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SB_URL="https://zpqalazhhkuyusiekjkt.supabase.co",SB_KEY="sb_publishable_d7R0m6KViOse0lyd3e11HQ_00BHFwh9";
+const sb=(/(^|\.)inchargeofai\.com$|github\.io$/.test(location.hostname)&&window.supabase)?window.supabase.createClient(SB_URL,SB_KEY):null;
+let uid=null,isAdmin=false,createdAt=null,rcLive=0,syncT=0;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 const P={
@@ -381,7 +385,12 @@ const Q=[
 const qz=$("qz"),gsec=$("gate"),rsec=$("result");
 let ans=store.get("aiPersonaQuiz",[]);if(!Array.isArray(ans))ans=[];
 let lead=store.get("icLead",null),owned=store.get("icOwned",[]),done=store.get("icDone",{}),remind=store.get("icRemind",true),jny=store.get("icJourney",false),accts=store.get("icAccounts",{});
-const persist=()=>{store.set("aiPersonaQuiz",ans);store.set("icLead",lead);store.set("icOwned",owned);store.set("icDone",done);store.set("icRemind",remind);store.set("icJourney",jny);if(lead){accts[lead.email.toLowerCase()]={lead,ans,owned,done,remind,jny};store.set("icAccounts",accts)}};
+const persist=()=>{store.set("aiPersonaQuiz",ans);store.set("icLead",lead);store.set("icOwned",owned);store.set("icDone",done);store.set("icRemind",remind);store.set("icJourney",jny);if(lead){accts[lead.email.toLowerCase()]={lead,ans,owned,done,remind,jny};store.set("icAccounts",accts)}if(sb&&uid){clearTimeout(syncT);syncT=setTimeout(sync,600)}};
+const sync=async()=>{if(!sb||!uid)return;try{
+ if(ans.length===Q.length&&ans.every(a=>a!=null))await sb.from("quiz_results").upsert({user_id:uid,answers:ans,updated_at:new Date().toISOString()});
+ const rows=Object.entries(done).map(([m,l])=>({user_id:uid,module:+m,lessons:l}));if(rows.length)await sb.from("progress").upsert(rows);
+ await sb.from("profiles").update({reminders:remind!==false}).eq("id",uid)}catch(e){console.warn("sync failed",e)}};
+const buyRemote=row=>{if(sb&&uid)sb.from("purchases").insert({user_id:uid,source:"demo",...row}).then(({error})=>error&&console.warn(error))};
 let i=Math.min(ans.filter(a=>a!=null).length,Q.length-1);
 const complete=()=>ans.length===Q.length&&ans.every(a=>a!=null);
 const clamp=v=>Math.max(0,Math.min(1,v));
@@ -413,13 +422,15 @@ const showGate=()=>{const r=score();gsec.hidden=false;
   <label class="chk"><input type="checkbox" id="c2"><span>Yes, send me occasional tips and news about new modules and live sessions. Optional, unsubscribe any time.</span></label>
   <p class="err" id="er" role="alert"></p>
   <button class="btn yel" type="submit">Create account and show my result</button> <button class="btn ghost" type="button" data-login>I already have an account</button>
-  <p class="note" style="margin-top:10px">Demo: your account is saved in this browser only. No email is sent yet.</p>
+  <p class="note" style="margin-top:10px">${sb?"We send you a link to confirm your email. That keeps your journey safe so you can log in later.":"Demo: your account is saved in this browser only. No email is sent yet."}</p>
  </form>`;
  $("pv").addEventListener("click",e=>{e.preventDefault();document.querySelector("footer").scrollIntoView()});
  $("lf").addEventListener("submit",e=>{e.preventDefault();const nm=$("nm").value.trim(),em=$("em").value.trim(),ct=$("ct").value;let m="";
-  if(!nm)m="Please fill in your first name.";else if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))m="Please enter a valid email address.";else if(!ct)m="Please choose your country.";else if(accts[em.toLowerCase()])m="There is already an account with this email. Use Log in at the top to continue.";else if(!$("c1").checked)m="Please agree to the use of your details, so we can show and send your result.";
+  if(!nm)m="Please fill in your first name.";else if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))m="Please enter a valid email address.";else if(!ct)m="Please choose your country.";else if(!sb&&accts[em.toLowerCase()])m="There is already an account with this email. Use Log in at the top to continue.";else if(!$("c1").checked)m="Please agree to the use of your details, so we can show and send your result.";
   $("er").textContent=m;if(m)return;
-  lead={name:nm,email:em,country:ct,eu:EU.includes(ct),marketing:$("c2").checked,consentAt:new Date().toString(),consentText:"result + module 1 v1"};persist();gsec.hidden=true;renderAuth();doneQuiz();showRes(true)});
+  lead={name:nm,email:em,country:ct,eu:EU.includes(ct),marketing:$("c2").checked,consentAt:new Date().toString(),consentText:"result + module 1 v1"};
+  if(sb){lead.pending=true;sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true,data:{first_name:nm,country:ct,is_eu:EU.includes(ct),marketing:$("c2").checked,consent_version:"v1"}}}).then(({error})=>{if(error){lead.mailError=error.message;showRes(false)}})}
+  persist();gsec.hidden=true;renderAuth();doneQuiz();showRes(true)});
  gsec.scrollIntoView()};
 
 const showRes=scroll=>{const r=score(),a=P[r.now],b=P[r.fut];const pk=r.fut!=="noor"?r.fut:r.now;const rec=recFor[pk];
@@ -431,7 +442,7 @@ const showRes=scroll=>{const r=score(),a=P[r.now],b=P[r.fut];const pk=r.fut!=="n
  ${m("AI use",r.u,r.u2,r.u3)}${m("Own judgment",r.j,r.j2,r.j3)}${m("Purpose and accountability",r.p,null,r.p3)}<p class="note">Solid bar: today. Dashed outline: 2032 if nothing changes. Blue marker: 2032 with the learning path. A rough indication, not a validated assessment.</p>
  <h3 style="margin-top:20px">Your journey</h3><p>Your personal route has ${rec.filter(n=>n).length+1} modules plus the upcoming live sessions. We left out the modules you don't need.</p>
  <div class="cta"><button class="btn yel" data-open="0">Start Module 1, free</button><a class="btn ghost" href="#program">See your journey</a><button class="btn ghost" data-journey>Full journey, €149</button></div>
- <p class="note">Come back any time: log in with ${esc(lead.email)}. A copy of this result would be emailed once an email tool is connected.</p></div>
+ ${sb&&lead.mailError?`<div class="dbox"><b>We could not send the confirmation email.</b> ${esc(lead.mailError)}. Try again later with Log in.</div>`:sb&&lead.pending&&!uid?`<div class="dbox"><b>Check your inbox.</b> We sent a link to ${esc(lead.email)}. Click it to save your journey and come back any time.</div>`:`<p class="note">Come back any time: log in with ${esc(lead.email)}.${sb?"":" A copy of this result would be emailed once an email tool is connected."}</p>`}</div>
  <div class="mapbox"><div class="map" id="map2"></div><p class="note" style="margin-top:8px">Yellow dot: you now. Dark dot: 2032 if nothing changes. Blue dot: 2032 with the learning path.</p></div></div>`;
  const m2=$("map2");drawMap(m2,`<svg class="arr" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-dasharray="2 1.5" vector-effect="non-scaling-stroke" style="stroke-width:3px"/><line x1="${x1}" y1="${y1}" x2="${x3}" y2="${y3}" stroke="var(--noor)" vector-effect="non-scaling-stroke" style="stroke-width:4px"/></svg><span class="you" style="left:${x1}%;top:${y1}%"></span><span class="yl" style="left:${x1}%;top:${y1}%">You now</span><span class="you f" style="left:${x2}%;top:${y2}%"></span><span class="yl" style="left:${x2}%;top:${y2}%">2032, no change</span><span class="you g" style="left:${x3}%;top:${y3}%"></span><span class="yl g" style="left:${x3}%;top:${y3}%">2032 with the path</span>`);
  m2.querySelectorAll(".pin").forEach(p=>p.style.opacity=".45");
@@ -441,12 +452,13 @@ const recNow=()=>complete()&&lead?recFor[(s=>s.fut!=="noor"?s.fut:s.now)(score()
 const LOCK=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>`;
 const CHECK=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-let live=store.get("icLive",null);
-if(!Array.isArray(live)){const x=new Date(),y=new Date();x.setDate(x.getDate()+10);y.setDate(y.getDate()+31);live=[{id:"s1",title:"Think first: live workshop",date:ymd(x),time:"19:30",dur:90,desc:"Practise the think-first habit on real cases from the group.",link:"",sample:1},{id:"s2",title:"Open Q&A with the trainer",date:ymd(y),time:"12:00",dur:60,desc:"Bring your own situation and get a straight answer.",link:"",sample:1}];store.set("icLive",live)}
+let live=sb?[]:store.get("icLive",null);
+if(!sb&&!Array.isArray(live)){const x=new Date(),y=new Date();x.setDate(x.getDate()+10);y.setDate(y.getDate()+31);live=[{id:"s1",title:"Think first: live workshop",date:ymd(x),time:"19:30",dur:90,desc:"Practise the think-first habit on real cases from the group.",link:"",sample:1},{id:"s2",title:"Open Q&A with the trainer",date:ymd(y),time:"12:00",dur:60,desc:"Bring your own situation and get a straight answer.",link:"",sample:1}];store.set("icLive",live)}
 const when=x=>new Date(`${x.date}T${x.time}`);
 const fD=d=>d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
 const fT=d=>d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
 const upcoming=()=>live.filter(x=>when(x).getTime()+x.dur*60000>Date.now()).sort((a,b)=>when(a)-when(b));
+const firstFree=()=>{const c=createdAt?new Date(createdAt).getTime():0;const f=[...live].sort((a,b)=>when(a)-when(b)).find(x=>when(x).getTime()>=c);return f?f.id:null};
 const CAM=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="3" fill="currentColor"/><path d="M16 10l6-3v10l-6-3z" fill="currentColor"/></svg>`;
 const renderMods=()=>{const rec=recNow(),pers=rec.length>0,r0=pers?score():null;
  const mods=pers?[0,...rec.filter(n=>n)]:[0],ses=upcoming(),items=[];
@@ -461,7 +473,7 @@ const renderMods=()=>{const rec=recNow(),pers=rec.length>0,r0=pers?score():null;
  $("mods").innerHTML=start+items.map(it=>{
   if(it.teaser)return `<li class="st lock"><span class="dot">${LOCK}</span><div class="mod"><span class="no">Your modules</span><h3>Chosen by your quiz result</h3><p class="note">We only show the modules you need. Most people get three to four more after Module 1.</p><div class="foot"><span></span><a class="btn ghost" href="#quiz">Take the quiz</a></div></div></li>`;
   if(it.tba)return `<li class="st live"><span class="dot">${CAM}</span><div class="mod"><span class="tag">Live</span><span class="no">Live session</span><h3>Next session coming soon</h3><p class="note">As soon as a date is set it appears here, and you get an email.</p></div></li>`;
-  if(it.s){const x=it.s,d=when(x),k=si++,ok=paid||k===0;
+  if(it.s){const x=it.s,d=when(x),k=si++,ok=paid||(sb&&uid?x.id===firstFree():k===0);
    const foot=ok?(lead?`<label class="chk" style="margin:0"><input type="checkbox" data-remind ${remind!==false?"checked":""}><span>Email reminders 3 days and 1 hour before</span></label>`:`<span class="note">Your first live session is free. Take the quiz to join.</span>`):`<span class="note">Included in the full journey</span><button class="btn ghost" data-journey>€149</button>`;
    return `<li class="st live${ok?"":" ll"}"><span class="dot">${ok?CAM:LOCK}</span><div class="mod"><span class="tag">${x.sample?"Example, ":""}${paid?"Live":ok?"Free for you":"Paid"}</span><span class="no">Live session</span><div class="when">${fD(d)}</div><span class="note">${fT(d)}, ${x.dur} minutes, online</span><h3 style="margin-top:6px">${esc(x.title)}</h3><span class="note">${esc(x.desc||"")}</span><div class="foot">${foot}</div></div></li>`}
   const n=it.m,x=M[n],free=n===0,has=free?!!lead:owned.includes(n),r=rec.includes(n);const dn=(done[n]||[]).length,all=has&&dn>=x.v.length;step++;
@@ -486,31 +498,55 @@ const buy=n=>{const x=M[n];
  <label class="chk"><input type="checkbox" id="wd"><span>I want access straight away and understand that my 14 day right of withdrawal ends once I start the module.</span></label><p class="err" id="er2" role="alert"></p>
  <div style="border:1.5px dashed var(--soft);border-radius:12px;padding:14px;margin:10px 0"><b>Demo checkout.</b> No payment provider is connected and no money is taken. In the live site this button opens the payment page.</div>
  <button class="btn yel" id="pay">Simulate payment</button>`);
- $("pay").addEventListener("click",()=>{if(!$("wd").checked){$("er2").textContent="Please confirm to continue.";return}if(!owned.includes(n))owned.push(n);persist();renderMods();openModule(n)})};
+ $("pay").addEventListener("click",()=>{if(!$("wd").checked){$("er2").textContent="Please confirm to continue.";return}if(!owned.includes(n))owned.push(n);persist();buyRemote({product:"module",module:n,amount_cents:3900});renderMods();openModule(n)})};
 const renderAuth=()=>{$("loginBtn").textContent=lead?"Log out":"Log in";$("hi").textContent=lead?`Hi ${lead.name}`:""};
-const logout=()=>{persist();["aiPersonaQuiz","icLead","icOwned","icDone","icRemind","icJourney"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});ans=[];lead=null;owned=[];done={};remind=true;jny=false;i=0;rsec.hidden=true;gsec.hidden=true;renderQ();renderMods();renderAuth();window.scrollTo(0,0)};
+const logout=()=>{if(sb){sb.auth.signOut();uid=null;isAdmin=false;createdAt=null}else persist();["aiPersonaQuiz","icLead","icOwned","icDone","icRemind","icJourney"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});ans=[];lead=null;owned=[];done={};remind=true;jny=false;i=0;rsec.hidden=true;gsec.hidden=true;renderQ();renderMods();renderAuth();window.scrollTo(0,0)};
 const buyJourney=()=>{if(!lead){openDlg(`<h2>Take the quiz first</h2><p>Your journey is built from your quiz result, so we know which modules you need.</p><a class="btn yel" href="#quiz" id="gq">Take the quiz</a>`);$("gq").addEventListener("click",()=>dlg.close());return}
  const ms=[0,...recNow().filter(n=>n)];
  openDlg(`<h2>Your full journey</h2><p>${ms.length} modules chosen for you, every live session and Q&amp;A, and a quiz retake at the end.</p><ul>${ms.map(n=>`<li>Module ${n+1}: ${M[n].t}</li>`).join("")}</ul><p>Founding offer for the first 100 members: <b>€149</b> <s>€199</s>, incl. VAT.</p>
  <label class="chk"><input type="checkbox" id="wd"><span>I want access straight away and understand that my 14 day right of withdrawal ends once I start a module.</span></label><p class="err" id="er2" role="alert"></p>
  <div class="dbox"><b>Demo checkout.</b> No payment provider is connected and no money is taken.</div><button class="btn yel" id="pay">Simulate payment</button>`);
- $("pay").addEventListener("click",()=>{if(!$("wd").checked){$("er2").textContent="Please confirm to continue.";return}jny=true;ms.forEach(n=>{if(n&&!owned.includes(n))owned.push(n)});persist();renderMods();dlg.close();$("program").scrollIntoView()})};
-const login=()=>{openDlg(`<h2>Log in</h2><p>Enter the email you used for the quiz. We email you a login link, no password needed.</p><form id="lgf" novalidate><div class="f"><label for="lem">Email</label><input type="email" id="lem" autocomplete="email"></div><p class="err" id="ler" role="alert"></p><button class="btn yel" type="submit">Send me a login link</button></form><div id="lgo"></div>`);
+ $("pay").addEventListener("click",()=>{if(!$("wd").checked){$("er2").textContent="Please confirm to continue.";return}jny=true;ms.forEach(n=>{if(n&&!owned.includes(n))owned.push(n)});persist();buyRemote({product:"journey",amount_cents:14900});renderMods();dlg.close();$("program").scrollIntoView()})};
+const login=()=>{if(sb)return loginLive();openDlg(`<h2>Log in</h2><p>Enter the email you used for the quiz. We email you a login link, no password needed.</p><form id="lgf" novalidate><div class="f"><label for="lem">Email</label><input type="email" id="lem" autocomplete="email"></div><p class="err" id="ler" role="alert"></p><button class="btn yel" type="submit">Send me a login link</button></form><div id="lgo"></div>`);
  $("lgf").addEventListener("submit",e=>{e.preventDefault();const em=$("lem").value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){$("ler").textContent="Please enter a valid email address.";return}$("ler").textContent="";const a=accts[em];
   $("lgo").innerHTML=a?`<div class="dbox"><b>Demo.</b> In the live site we email a login link to ${esc(em)}. Here you can open it straight away.</div><button class="btn" id="lgl">Open the login link</button>`:`<div class="dbox">No account found for this email in this browser. Take the quiz to create one.</div><a class="btn" href="#quiz" id="lgq">Take the quiz</a>`;
   if(a)$("lgl").addEventListener("click",()=>{lead=a.lead;ans=a.ans||[];owned=a.owned||[];done=a.done||{};remind=a.remind!==false;jny=!!a.jny;persist();dlg.close();renderAuth();if(complete()){doneQuiz();showRes(false)}else{gsec.hidden=true;i=Math.min(ans.filter(x=>x!=null).length,Q.length-1);renderQ()}renderMods();$("program").scrollIntoView()});
   else $("lgq").addEventListener("click",()=>dlg.close())})};
+const loginLive=()=>{openDlg(`<h2>Log in</h2><p>Enter the email you used for the quiz. We email you a login link, no password needed.</p><form id="lgf" novalidate><div class="f"><label for="lem">Email</label><input type="email" id="lem" autocomplete="email"></div><p class="err" id="ler" role="alert"></p><button class="btn yel" type="submit" id="lgb">Send me a login link</button></form><div id="lgo"></div>`);
+ $("lgf").addEventListener("submit",async e=>{e.preventDefault();const em=$("lem").value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){$("ler").textContent="Please enter a valid email address.";return}$("ler").textContent="";$("lgb").disabled=true;
+  const {error}=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});$("lgb").disabled=false;
+  $("lgo").innerHTML=error?`<div class="dbox">${/signup|not found|not allowed/i.test(error.message)?"We don't know this email yet. Take the quiz to create your account.":"Something went wrong: "+esc(error.message)}</div>`:`<div class="dbox"><b>Check your inbox.</b> We sent a login link to ${esc(em)}. You can close this window.</div>`})};
+const loadAccount=async session=>{uid=session.user.id;
+ const [p,q,g,b]=await Promise.all([sb.from("profiles").select("*").eq("id",uid).maybeSingle(),sb.from("quiz_results").select("answers").eq("user_id",uid).maybeSingle(),sb.from("progress").select("module,lessons"),sb.from("purchases").select("product,module")]);
+ const pr=p.data||{},local=ans.length===Q.length&&ans.every(a=>a!=null);
+ const fresh=lead&&lead.pending&&lead.email&&lead.email.toLowerCase()===String(session.user.email).toLowerCase()&&local;
+ if(!fresh&&q.data&&Array.isArray(q.data.answers))ans=q.data.answers;
+ lead={name:pr.first_name||(lead&&lead.name)||"",email:session.user.email,country:pr.country||""};
+ remind=pr.reminders!==false;isAdmin=!!pr.is_admin;createdAt=pr.created_at||null;
+ done={};(g.data||[]).forEach(x=>done[x.module]=x.lessons||[]);
+ jny=(b.data||[]).some(x=>x.product==="journey");owned=(b.data||[]).filter(x=>x.product==="module").map(x=>x.module);
+ if(jny&&complete())recNow().forEach(n=>{if(n&&!owned.includes(n))owned.push(n)});
+ persist();sync();renderAuth();gsec.hidden=true;
+ if(complete()){doneQuiz();showRes(false)}else{rsec.hidden=true;i=Math.min(ans.filter(x=>x!=null).length,Q.length-1);renderQ()}
+ renderMods();await loadSessions();route()};
+const loadSessions=async()=>{if(!sb)return;const {data,error}=await sb.from("live_sessions").select("id,title,starts_at,duration_min,description");if(error){console.warn(error);return}
+ live=(data||[]).map(x=>{const d=new Date(x.starts_at);return{id:x.id,title:x.title,date:ymd(d),time:`${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`,dur:x.duration_min,desc:x.description}});
+ if(isAdmin){const c=await sb.from("profiles").select("id",{count:"exact",head:true}).eq("reminders",true);rcLive=c.count||0}
+ renderMods();if(location.hash==="#admin")renderAdmin()};
 $("loginBtn").addEventListener("click",()=>lead?logout():login());
 document.addEventListener("change",e=>{if(e.target.matches("[data-remind]")){remind=e.target.checked;persist();renderMods()}});
-const renderAdmin=()=>{const now=Date.now(),list=[...live].sort((a,b)=>when(a)-when(b)),rc=Object.values(accts).filter(a=>a.remind!==false).length;
- $("alist").innerHTML=list.length?list.map(x=>{const d=when(x),r1=new Date(d.getTime()-3*864e5),r2=new Date(d.getTime()-36e5),st=t=>t.getTime()<now?"would have been sent":"planned";return `<div class="ses"><b>${esc(x.title)}</b>${x.sample?` <span class="ph">example</span>`:""}<div>${fD(d)}, ${fT(d)}, ${x.dur} min${d.getTime()<now?" (past)":""}</div><ul><li>Reminder 1: ${fD(r1)} ${fT(r1)}, ${st(r1)}</li><li>Reminder 2: ${fD(r2)} ${fT(r2)}, ${st(r2)}</li><li>Recipients: ${rc} account${rc===1?"":"s"} with reminders on (in this browser)</li></ul><button class="btn ghost" data-del="${esc(x.id)}">Remove</button></div>`}).join(""):`<p class="note">No sessions yet. Schedule one with the form.</p>`;
+const renderAdmin=()=>{const now=Date.now(),list=[...live].sort((a,b)=>when(a)-when(b)),rc=sb?rcLive:Object.values(accts).filter(a=>a.remind!==false).length;
+ $("af").querySelector("button[type=submit]").disabled=!!sb&&!isAdmin;
+ if(sb&&!isAdmin){$("alist").innerHTML=`<div class="dbox">${uid?"This account is not an admin account.":"Log in with your admin account to schedule sessions."}</div>`;$("amail").textContent="";return}
+ $("alist").innerHTML=list.length?list.map(x=>{const d=when(x),r1=new Date(d.getTime()-3*864e5),r2=new Date(d.getTime()-36e5),st=t=>t.getTime()<now?"would have been sent":"planned";return `<div class="ses"><b>${esc(x.title)}</b>${x.sample?` <span class="ph">example</span>`:""}<div>${fD(d)}, ${fT(d)}, ${x.dur} min${d.getTime()<now?" (past)":""}</div><ul><li>Reminder 1: ${fD(r1)} ${fT(r1)}, ${st(r1)}</li><li>Reminder 2: ${fD(r2)} ${fT(r2)}, ${st(r2)}</li><li>Recipients: ${rc} account${rc===1?"":"s"} with reminders on${sb?"":" (in this browser)"}</li></ul><button class="btn ghost" data-del="${esc(x.id)}">Remove</button></div>`}).join(""):`<p class="note">No sessions yet. Schedule one with the form.</p>`;
  const n=upcoming()[0];$("amail").textContent=n?`Subject: Reminder: ${n.title}, ${fD(when(n))} at ${fT(when(n))}\n\nHi [first name],\n\nYour live session "${n.title}" starts on ${fD(when(n))} at ${fT(when(n))} and lasts ${n.dur} minutes.\n\n${n.desc||""}\n\nJoin here: ${n.link||"[meeting link]"}\n\nSee you there!\n\nYou get this email because you're on an In Charge of AI journey. Turn off reminders in your journey.`:"Schedule a session to see the reminder email."};
 $("af").addEventListener("submit",e=>{e.preventDefault();const t=$("at").value.trim(),d=$("ad").value,tm=$("ati").value;let m="";if(!t)m="Please add a title.";else if(!d||!tm)m="Please choose a date and time.";else if(new Date(`${d}T${tm}`).getTime()<Date.now())m="That moment is in the past.";$("aer").textContent=m;if(m)return;
+ if(sb){(async()=>{const {data,error}=await sb.from("live_sessions").insert({title:t,starts_at:new Date(`${d}T${tm}`).toISOString(),duration_min:+$("adu").value,description:$("ade").value.trim()}).select("id").single();if(error){$("aer").textContent="Could not save: "+error.message;return}const l=$("al").value.trim();if(l)await sb.from("live_session_links").insert({session_id:data.id,meeting_link:l});$("af").reset();$("ati").value="19:30";await loadSessions();$("aer").textContent="Scheduled. It now shows on every journey timeline."})();return}
  live.push({id:Date.now().toString(36),title:t,date:d,time:tm,dur:+$("adu").value,desc:$("ade").value.trim(),link:$("al").value.trim()});store.set("icLive",live);$("af").reset();$("ati").value="19:30";renderAdmin();renderMods();$("aer").textContent="Scheduled. It now shows on every journey timeline."});
 const route=()=>{const a=location.hash==="#admin";document.body.classList.toggle("adm",a);$("admin").hidden=!a;if(a){renderAdmin();window.scrollTo(0,0)}};
 window.addEventListener("hashchange",route);
 document.addEventListener("click",e=>{const o=e.target.closest("[data-open]"),b=e.target.closest("[data-buy]"),dl=e.target.closest("[data-del]"),lg=e.target.closest("[data-login]");
- if(dl){live=live.filter(x=>x.id!==dl.dataset.del);store.set("icLive",live);renderAdmin();renderMods()}
+ if(dl){if(sb){sb.from("live_sessions").delete().eq("id",dl.dataset.del).then(({error})=>{if(error)$("aer").textContent="Could not remove: "+error.message;loadSessions()})}else{live=live.filter(x=>x.id!==dl.dataset.del);store.set("icLive",live);renderAdmin();renderMods()}}
  if(lg)login();
  if(e.target.closest("[data-journey]")){e.preventDefault();buyJourney()}
  if(o){if(+o.dataset.open===0&&!lead){$("quiz").scrollIntoView();return}openModule(+o.dataset.open)}
@@ -518,6 +554,7 @@ document.addEventListener("click",e=>{const o=e.target.closest("[data-open]"),b=
 $("wipe").addEventListener("click",()=>{accts={};["aiPersonaQuiz","icLead","icOwned","icDone","icRemind","icAccounts","icJourney"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});ans=[];lead=null;owned=[];done={};jny=false;i=0;rsec.hidden=true;gsec.hidden=true;renderQ();renderMods();renderAuth()});
 
 renderMods();renderAuth();route();
+if(sb){$("bnr").textContent="Early version: checkout is simulated and no money is taken. Live sessions and reminders are real.";loadSessions();sb.auth.getSession().then(({data})=>{if(data.session)loadAccount(data.session)});sb.auth.onAuthStateChange((ev,ses)=>{if(ev==="SIGNED_IN"&&ses&&ses.user.id!==uid)setTimeout(()=>loadAccount(ses),0)})}
 if(complete()){doneQuiz();lead?showRes(false):showGate()}else renderQ();
 if(complete()&&location.hash!=="#admin")window.scrollTo(0,0);
 }
