@@ -50,12 +50,16 @@ create table public.progress (
   lessons int[] not null default '{}',
   primary key (user_id, module)
 );
+-- Prices (set in the payment provider later): module EUR 39, journey EUR 199 (founding offer EUR 149 for the first 100 members).
 create table public.purchases (
-  user_id uuid references auth.users(id) on delete cascade,
-  module int not null check (module between 1 and 6),
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  product text not null check (product in ('module','journey')),
+  module int check (module between 1 and 6),
+  amount_cents int,
   source text not null default 'demo',
   created_at timestamptz not null default now(),
-  primary key (user_id, module)
+  check ((product = 'module') = (module is not null))
 );
 
 -- 3. Live sessions (scheduled by the admin) and their meeting links (admin only, sent by email).
@@ -98,7 +102,7 @@ create policy "own quiz" on public.quiz_results for all using (user_id = auth.ui
 create policy "own progress" on public.progress for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "own purchases read" on public.purchases for select using (user_id = auth.uid() or public.is_admin());
 -- TEMPORARY while checkout is simulated: people can record a purchase themselves.
--- Remove this policy when Stripe is connected; purchases will then be written by the payment webhook.
+-- Remove this policy when payments are connected; purchases will then be written by the payment webhook.
 create policy "demo purchase" on public.purchases for insert with check (user_id = auth.uid() and source = 'demo');
 
 create policy "sessions visible to all" on public.live_sessions for select using (true);
@@ -106,8 +110,9 @@ create policy "admin manages sessions" on public.live_sessions for all using (pu
 create policy "admin manages links" on public.live_session_links for all using (public.is_admin()) with check (public.is_admin());
 create policy "admin reads reminder log" on public.reminder_log for select using (public.is_admin());
 
--- 5. Who gets a reminder: reminders switched on, and either paid for any module
+-- 5. Who gets a reminder: reminders switched on, and either bought the full journey
 --    or this is their free first session (the first session after they signed up).
+--    Live sessions are included in the full journey; single modules do not include them.
 create function public.reminder_recipients(p_session uuid, p_kind text)
 returns table (user_id uuid, email text, first_name text)
 language sql stable security definer set search_path = '' as $$
@@ -119,7 +124,7 @@ language sql stable security definer set search_path = '' as $$
     and u.email_confirmed_at is not null
     and not exists (select 1 from public.reminder_log r where r.session_id = s.id and r.user_id = p.id and r.kind = p_kind)
     and (
-      exists (select 1 from public.purchases b where b.user_id = p.id)
+      exists (select 1 from public.purchases b where b.user_id = p.id and b.product = 'journey')
       or s.id = (select s2.id from public.live_sessions s2 where s2.starts_at >= p.created_at order by s2.starts_at limit 1)
     )
 $$;

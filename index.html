@@ -172,6 +172,9 @@ input[type=date],input[type=time],input[type=url]{width:100%;font:inherit;font-s
 .price div{border:1px solid var(--line);border-radius:14px;padding:18px}
 .price .hl{border:2px solid var(--ink)}
 .price b{display:block;font-size:30px;font-weight:800;margin:6px 0}
+.price b s{font-size:20px;color:var(--soft);font-weight:700}
+.offer{display:inline-block;background:var(--y);color:#101418;font-size:13px;font-weight:800;border-radius:99px;padding:2px 10px;margin:4px 0 0}
+.emp{margin-top:18px;background:var(--panel);border-radius:12px;padding:14px 16px;max-width:none}
 details{border-bottom:1px solid var(--line);padding:14px 0}
 summary{font-weight:800;cursor:pointer;font-size:17px;min-height:28px}
 details p{margin:8px 0 0}
@@ -256,17 +259,20 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,
   <p class="lede">Your journey only holds what you need. The quiz picks your modules, and live sessions with the trainer appear on your timeline as soon as they are scheduled.</p>
   <div class="fmt">
     <div><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="6" width="30" height="22" rx="5" fill="var(--noor)"/><path d="M14 12l9 5-9 5z" fill="#fff"/></svg><h3>Online videos</h3>Short lessons of 5 to 10 minutes, each with a practice task you do in your own job that week.</div>
-    <div><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="11" cy="12" r="5" fill="var(--daan)"/><circle cx="23" cy="12" r="5" fill="var(--pieter)"/><path d="M2 30c0-7 4-10 9-10s9 3 9 10M14 30c0-7 4-10 9-10s9 3 9 10" fill="var(--eva)"/></svg><h3>Live sessions</h3>Online group sessions on fixed dates. Your first one is free; after that they come with any paid module. You get an email reminder 3 days before and 1 hour before.</div>
+    <div><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="11" cy="12" r="5" fill="var(--daan)"/><circle cx="23" cy="12" r="5" fill="var(--pieter)"/><path d="M2 30c0-7 4-10 9-10s9 3 9 10M14 30c0-7 4-10 9-10s9 3 9 10" fill="var(--eva)"/></svg><h3>Live sessions</h3>Online group sessions and Q&amp;As on fixed dates. Your first one is free; after that they are included in the full journey. You get an email reminder 3 days before and 1 hour before.</div>
     <div><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 5h28v18H14l-7 6v-6H3z" fill="var(--sam)"/><text x="17" y="19" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Manrope,sans-serif">?</text></svg><h3>Live Q&amp;A</h3>A monthly open Q&amp;A with the trainer. Bring your own situation and get a straight answer.</div>
   </div>
   <div class="tlhead"><div><h3 id="routeTitle">Your journey</h3><p id="routeNote" style="margin:0"></p></div><div class="tlnav"><button class="btn ghost" id="tlPrev" aria-label="Scroll journey back">←</button><button class="btn ghost" id="tlNext" aria-label="Scroll journey forward">→</button></div></div><ol class="tl" id="mods" tabindex="0" aria-label="Your journey, scroll sideways"></ol>
-  <h3 style="margin-top:36px">Pricing</h3>
-  <p class="note">All prices are placeholders until pricing is decided.</p>
+  <h3 style="margin-top:36px" id="pricing">Pricing</h3>
+  <p>Start free. Go step by step, or take your whole journey at once.</p>
   <div class="price">
     <div><span>Module 1</span><b>Free</b>Videos, worksheet, your personal journey and your first live session.</div>
-    <div><span>Single module</span><b><span class="ph">€ price</span></b>Videos, worksheet and practice tasks for one stage, plus access to all live sessions.</div>
-    <div class="hl"><span>Your full journey</span><b><span class="ph">€ bundle price</span></b>All modules on your route, the live sessions, plus a retake of the quiz at the end to see your progress.</div>
+    <div><span>Single module</span><b>€39</b>Videos, worksheet and practice tasks for one stage of your journey.</div>
+    <div class="hl"><span>Your full journey</span><span class="offer">Founding offer for the first 100 members</span><b>€149 <s>€199</s></b>All modules on your route, every live session and Q&amp;A, plus a retake of the quiz at the end to see your progress.<div style="margin-top:12px"><button class="btn yel" data-journey>Get the full journey</button></div></div>
   </div>
+  <p class="emp"><b>Can your employer pay?</b> Many employers have a learning budget for courses like this, and under the EU AI Act they must help staff build AI literacy. Ask your manager or HR. We provide an invoice in your name or your employer's.</p>
+  <p class="note">Coming soon: small group coaching, around €399. Prices include VAT.</p>
+</div>
 </div></section>
 
 <section class="band" id="faq" style="background:var(--panel)"><div class="col">
@@ -374,8 +380,8 @@ const Q=[
 ];
 const qz=$("qz"),gsec=$("gate"),rsec=$("result");
 let ans=store.get("aiPersonaQuiz",[]);if(!Array.isArray(ans))ans=[];
-let lead=store.get("icLead",null),owned=store.get("icOwned",[]),done=store.get("icDone",{}),remind=store.get("icRemind",true),accts=store.get("icAccounts",{});
-const persist=()=>{store.set("aiPersonaQuiz",ans);store.set("icLead",lead);store.set("icOwned",owned);store.set("icDone",done);store.set("icRemind",remind);if(lead){accts[lead.email.toLowerCase()]={lead,ans,owned,done,remind};store.set("icAccounts",accts)}};
+let lead=store.get("icLead",null),owned=store.get("icOwned",[]),done=store.get("icDone",{}),remind=store.get("icRemind",true),jny=store.get("icJourney",false),accts=store.get("icAccounts",{});
+const persist=()=>{store.set("aiPersonaQuiz",ans);store.set("icLead",lead);store.set("icOwned",owned);store.set("icDone",done);store.set("icRemind",remind);store.set("icJourney",jny);if(lead){accts[lead.email.toLowerCase()]={lead,ans,owned,done,remind,jny};store.set("icAccounts",accts)}};
 let i=Math.min(ans.filter(a=>a!=null).length,Q.length-1);
 const complete=()=>ans.length===Q.length&&ans.every(a=>a!=null);
 const clamp=v=>Math.max(0,Math.min(1,v));
@@ -424,7 +430,7 @@ const showRes=scroll=>{const r=score(),a=P[r.now],b=P[r.fut];const pk=r.fut!=="n
  $("rs").innerHTML=`<div class="res"><div><p class="note">${esc(lead.name)}, here is your result.</p><h2>${line}</h2><div class="verdict"><div style="--c:var(${a.c})"><b>You now</b>${face(r.now)}<strong>${a.n}</strong><span>${a.nick}</span><p><b style="display:inline;color:inherit;font-size:inherit">What this means:</b> ${MEAN[r.now]}</p></div><div style="--c:var(${b.c})"><b>2032, if nothing changes</b>${face(r.fut)}<strong>${b.n}</strong><span>${b.nick}</span><p><b style="display:inline;color:inherit;font-size:inherit">What this means:</b> ${same&&r.fut!=="noor"?"More AI around you, same habits. ":""}${MEAN[r.fut]}</p></div><div class="go"><b>2032, with the learning path</b>${face("noor")}<strong>${r.now==="noor"?"Noor, leading":"Noor"}</strong><span>${r.now==="noor"?"The Navigator who leads others":"The Navigator"}</span><p><b style="display:inline;color:inherit;font-size:inherit">What this means:</b> ${PATHMEAN(r.now)}</p></div></div>
  ${m("AI use",r.u,r.u2,r.u3)}${m("Own judgment",r.j,r.j2,r.j3)}${m("Purpose and accountability",r.p,null,r.p3)}<p class="note">Solid bar: today. Dashed outline: 2032 if nothing changes. Blue marker: 2032 with the learning path. A rough indication, not a validated assessment.</p>
  <h3 style="margin-top:20px">Your journey</h3><p>Your personal route has ${rec.filter(n=>n).length+1} modules plus the upcoming live sessions. We left out the modules you don't need.</p>
- <div class="cta"><button class="btn yel" data-open="0">Start Module 1, free</button><a class="btn ghost" href="#program">See your journey</a></div>
+ <div class="cta"><button class="btn yel" data-open="0">Start Module 1, free</button><a class="btn ghost" href="#program">See your journey</a><button class="btn ghost" data-journey>Full journey, €149</button></div>
  <p class="note">Come back any time: log in with ${esc(lead.email)}. A copy of this result would be emailed once an email tool is connected.</p></div>
  <div class="mapbox"><div class="map" id="map2"></div><p class="note" style="margin-top:8px">Yellow dot: you now. Dark dot: 2032 if nothing changes. Blue dot: 2032 with the learning path.</p></div></div>`;
  const m2=$("map2");drawMap(m2,`<svg class="arr" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-dasharray="2 1.5" vector-effect="non-scaling-stroke" style="stroke-width:3px"/><line x1="${x1}" y1="${y1}" x2="${x3}" y2="${y3}" stroke="var(--noor)" vector-effect="non-scaling-stroke" style="stroke-width:4px"/></svg><span class="you" style="left:${x1}%;top:${y1}%"></span><span class="yl" style="left:${x1}%;top:${y1}%">You now</span><span class="you f" style="left:${x2}%;top:${y2}%"></span><span class="yl" style="left:${x2}%;top:${y2}%">2032, no change</span><span class="you g" style="left:${x3}%;top:${y3}%"></span><span class="yl g" style="left:${x3}%;top:${y3}%">2032 with the path</span>`);
@@ -451,18 +457,18 @@ const renderMods=()=>{const rec=recNow(),pers=rec.length>0,r0=pers?score():null;
  $("routeNote").textContent=pers?`${mods.length} modules chosen for you, plus every scheduled live session. Scroll sideways to follow it.`:"Take the quiz and your journey fills with only the modules you need.";
  const start=pers?`<li class="end" style="--c:var(${P[r0.now].c})"><span class="dot">${face(r0.now)}</span><div class="mod"><span class="no">You start here</span><h3>${P[r0.now].n}, ${P[r0.now].nick.toLowerCase()}</h3><span class="note">${MEAN[r0.now]}</span></div></li>`:`<li class="end" style="--c:var(--ink)"><span class="dot">?</span><div class="mod"><span class="no">Start</span><h3>Where are you today?</h3><a class="btn" href="#quiz">Take the quiz</a></div></li>`;
  const fin=`<li class="end fin" style="--c:var(--noor)"><span class="dot">${face("noor")}</span><div class="mod"><span class="no">Destination, 2032</span><h3>You, the Navigator</h3><span class="note">${PATHMEAN(pers?r0.now:"daan")}</span></div></li>`;
- let step=0,si=0;const paid=owned.length>0,nextBuy=mods.find(n=>n&&!owned.includes(n));
+ let step=0,si=0;const paid=jny;
  $("mods").innerHTML=start+items.map(it=>{
   if(it.teaser)return `<li class="st lock"><span class="dot">${LOCK}</span><div class="mod"><span class="no">Your modules</span><h3>Chosen by your quiz result</h3><p class="note">We only show the modules you need. Most people get three to four more after Module 1.</p><div class="foot"><span></span><a class="btn ghost" href="#quiz">Take the quiz</a></div></div></li>`;
   if(it.tba)return `<li class="st live"><span class="dot">${CAM}</span><div class="mod"><span class="tag">Live</span><span class="no">Live session</span><h3>Next session coming soon</h3><p class="note">As soon as a date is set it appears here, and you get an email.</p></div></li>`;
   if(it.s){const x=it.s,d=when(x),k=si++,ok=paid||k===0;
-   const foot=ok?(lead?`<label class="chk" style="margin:0"><input type="checkbox" data-remind ${remind!==false?"checked":""}><span>Email reminders 3 days and 1 hour before</span></label>`:`<span class="note">Your first live session is free. Take the quiz to join.</span>`):`<span class="note">Included with any paid module</span>${lead&&nextBuy!=null?`<button class="btn ghost" data-buy="${nextBuy}">Unlock</button>`:""}`;
+   const foot=ok?(lead?`<label class="chk" style="margin:0"><input type="checkbox" data-remind ${remind!==false?"checked":""}><span>Email reminders 3 days and 1 hour before</span></label>`:`<span class="note">Your first live session is free. Take the quiz to join.</span>`):`<span class="note">Included in the full journey</span><button class="btn ghost" data-journey>€149</button>`;
    return `<li class="st live${ok?"":" ll"}"><span class="dot">${ok?CAM:LOCK}</span><div class="mod"><span class="tag">${x.sample?"Example, ":""}${paid?"Live":ok?"Free for you":"Paid"}</span><span class="no">Live session</span><div class="when">${fD(d)}</div><span class="note">${fT(d)}, ${x.dur} minutes, online</span><h3 style="margin-top:6px">${esc(x.title)}</h3><span class="note">${esc(x.desc||"")}</span><div class="foot">${foot}</div></div></li>`}
   const n=it.m,x=M[n],free=n===0,has=free?!!lead:owned.includes(n),r=rec.includes(n);const dn=(done[n]||[]).length,all=has&&dn>=x.v.length;step++;
   const cls=all?"done":free?"free":has?"open":"lock";
   const tag=free?"Free":has?"Unlocked":"Paid";
   const act=free?(lead?`<button class="btn yel" data-open="0">${dn?"Continue":"Start here"}</button>`:`<a class="btn" href="#quiz">Unlock with the quiz</a>`):(has?`<button class="btn" data-open="${n}">${dn?"Continue":"Open"}</button>`:`<button class="btn ghost" data-buy="${n}">Unlock</button>`);
-  return `<li class="st ${cls}"><span class="dot" aria-hidden="true">${all?CHECK:cls==="lock"?LOCK:step}</span><article class="mod${free?" free":""}"><span class="tag">${tag}</span><span class="no">Module ${n+1}</span><h3>${x.t}</h3><span class="dim">${D[x.d][0]}</span><ul>${x.v.map(v=>`<li>${v}</li>`).join("")}</ul><span class="note">${x.v.length} videos · worksheet</span>${has?`<div class="prog"><i style="width:${Math.round(dn/x.v.length*100)}%"></i></div><span class="note">${dn} of ${x.v.length} lessons done</span>`:""}<div class="foot"><span>${free?"<b>Free</b>":has?"<b>Yours</b>":`<span class="ph">€ price</span>`}</span>${act}</div></article></li>`}).join("")+fin};
+  return `<li class="st ${cls}"><span class="dot" aria-hidden="true">${all?CHECK:cls==="lock"?LOCK:step}</span><article class="mod${free?" free":""}"><span class="tag">${tag}</span><span class="no">Module ${n+1}</span><h3>${x.t}</h3><span class="dim">${D[x.d][0]}</span><ul>${x.v.map(v=>`<li>${v}</li>`).join("")}</ul><span class="note">${x.v.length} videos · worksheet</span>${has?`<div class="prog"><i style="width:${Math.round(dn/x.v.length*100)}%"></i></div><span class="note">${dn} of ${x.v.length} lessons done</span>`:""}<div class="foot"><span>${free?"<b>Free</b>":has?"<b>Yours</b>":`€39`}</span>${act}</div></article></li>`}).join("")+fin};
 const tl=$("mods"),tlMove=dir=>tl.scrollBy({left:dir*Math.max(280,tl.clientWidth*.8),behavior:"smooth"});
 $("tlPrev").addEventListener("click",()=>tlMove(-1));$("tlNext").addEventListener("click",()=>tlMove(1));
 tl.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();tlMove(1)}if(e.key==="ArrowLeft"){e.preventDefault();tlMove(-1)}});
@@ -476,17 +482,23 @@ const openModule=n=>{const x=M[n];const d=done[n]||[];
  ${n===0?`<p class="note">Your practice task this week: before each important prompt, write your own answer in three lines. Compare afterwards.</p>`:""}`);
  di.querySelectorAll("[data-l]").forEach(c=>c.addEventListener("change",()=>{const s=new Set(done[n]||[]);c.checked?s.add(+c.dataset.l):s.delete(+c.dataset.l);done[n]=[...s];persist();renderMods()}))};
 const buy=n=>{const x=M[n];
- openDlg(`<h2>Unlock Module ${n+1}</h2><p><b>${x.t}</b>: ${x.v.length} videos, worksheet and practice tasks.</p><p>Price: <span class="ph">€ price, incl. VAT</span></p>
+ openDlg(`<h2>Unlock Module ${n+1}</h2><p><b>${x.t}</b>: ${x.v.length} videos, worksheet and practice tasks.</p><p>Price: <b>€39</b>, incl. VAT. Or take your <a href="#pricing" data-journey>full journey for €149</a>, live sessions included.</p>
  <label class="chk"><input type="checkbox" id="wd"><span>I want access straight away and understand that my 14 day right of withdrawal ends once I start the module.</span></label><p class="err" id="er2" role="alert"></p>
  <div style="border:1.5px dashed var(--soft);border-radius:12px;padding:14px;margin:10px 0"><b>Demo checkout.</b> No payment provider is connected and no money is taken. In the live site this button opens the payment page.</div>
  <button class="btn yel" id="pay">Simulate payment</button>`);
  $("pay").addEventListener("click",()=>{if(!$("wd").checked){$("er2").textContent="Please confirm to continue.";return}if(!owned.includes(n))owned.push(n);persist();renderMods();openModule(n)})};
 const renderAuth=()=>{$("loginBtn").textContent=lead?"Log out":"Log in";$("hi").textContent=lead?`Hi ${lead.name}`:""};
-const logout=()=>{persist();["aiPersonaQuiz","icLead","icOwned","icDone","icRemind"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});ans=[];lead=null;owned=[];done={};remind=true;i=0;rsec.hidden=true;gsec.hidden=true;renderQ();renderMods();renderAuth();window.scrollTo(0,0)};
+const logout=()=>{persist();["aiPersonaQuiz","icLead","icOwned","icDone","icRemind","icJourney"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});ans=[];lead=null;owned=[];done={};remind=true;jny=false;i=0;rsec.hidden=true;gsec.hidden=true;renderQ();renderMods();renderAuth();window.scrollTo(0,0)};
+const buyJourney=()=>{if(!lead){openDlg(`<h2>Take the quiz first</h2><p>Your journey is built from your quiz result, so we know which modules you need.</p><a class="btn yel" href="#quiz" id="gq">Take the quiz</a>`);$("gq").addEventListener("click",()=>dlg.close());return}
+ const ms=[0,...recNow().filter(n=>n)];
+ openDlg(`<h2>Your full journey</h2><p>${ms.length} modules chosen for you, every live session and Q&amp;A, and a quiz retake at the end.</p><ul>${ms.map(n=>`<li>Module ${n+1}: ${M[n].t}</li>`).join("")}</ul><p>Founding offer for the first 100 members: <b>€149</b> <s>€199</s>, incl. VAT.</p>
+ <label class="chk"><input type="checkbox" id="wd"><span>I want access straight away and understand that my 14 day right of withdrawal ends once I start a module.</span></label><p class="err" id="er2" role="alert"></p>
+ <div class="dbox"><b>Demo checkout.</b> No payment provider is connected and no money is taken.</div><button class="btn yel" id="pay">Simulate payment</button>`);
+ $("pay").addEventListener("click",()=>{if(!$("wd").checked){$("er2").textContent="Please confirm to continue.";return}jny=true;ms.forEach(n=>{if(n&&!owned.includes(n))owned.push(n)});persist();renderMods();dlg.close();$("program").scrollIntoView()})};
 const login=()=>{openDlg(`<h2>Log in</h2><p>Enter the email you used for the quiz. We email you a login link, no password needed.</p><form id="lgf" novalidate><div class="f"><label for="lem">Email</label><input type="email" id="lem" autocomplete="email"></div><p class="err" id="ler" role="alert"></p><button class="btn yel" type="submit">Send me a login link</button></form><div id="lgo"></div>`);
  $("lgf").addEventListener("submit",e=>{e.preventDefault();const em=$("lem").value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){$("ler").textContent="Please enter a valid email address.";return}$("ler").textContent="";const a=accts[em];
   $("lgo").innerHTML=a?`<div class="dbox"><b>Demo.</b> In the live site we email a login link to ${esc(em)}. Here you can open it straight away.</div><button class="btn" id="lgl">Open the login link</button>`:`<div class="dbox">No account found for this email in this browser. Take the quiz to create one.</div><a class="btn" href="#quiz" id="lgq">Take the quiz</a>`;
-  if(a)$("lgl").addEventListener("click",()=>{lead=a.lead;ans=a.ans||[];owned=a.owned||[];done=a.done||{};remind=a.remind!==false;persist();dlg.close();renderAuth();if(complete()){doneQuiz();showRes(false)}else{gsec.hidden=true;i=Math.min(ans.filter(x=>x!=null).length,Q.length-1);renderQ()}renderMods();$("program").scrollIntoView()});
+  if(a)$("lgl").addEventListener("click",()=>{lead=a.lead;ans=a.ans||[];owned=a.owned||[];done=a.done||{};remind=a.remind!==false;jny=!!a.jny;persist();dlg.close();renderAuth();if(complete()){doneQuiz();showRes(false)}else{gsec.hidden=true;i=Math.min(ans.filter(x=>x!=null).length,Q.length-1);renderQ()}renderMods();$("program").scrollIntoView()});
   else $("lgq").addEventListener("click",()=>dlg.close())})};
 $("loginBtn").addEventListener("click",()=>lead?logout():login());
 document.addEventListener("change",e=>{if(e.target.matches("[data-remind]")){remind=e.target.checked;persist();renderMods()}});
@@ -500,9 +512,10 @@ window.addEventListener("hashchange",route);
 document.addEventListener("click",e=>{const o=e.target.closest("[data-open]"),b=e.target.closest("[data-buy]"),dl=e.target.closest("[data-del]"),lg=e.target.closest("[data-login]");
  if(dl){live=live.filter(x=>x.id!==dl.dataset.del);store.set("icLive",live);renderAdmin();renderMods()}
  if(lg)login();
+ if(e.target.closest("[data-journey]")){e.preventDefault();buyJourney()}
  if(o){if(+o.dataset.open===0&&!lead){$("quiz").scrollIntoView();return}openModule(+o.dataset.open)}
  if(b){if(!lead){openDlg(`<h2>Take the quiz first</h2><p>The quiz tells you which modules matter most for you, and gives you Module 1 for free.</p><a class="btn yel" href="#quiz" id="gq">Take the quiz</a>`);$("gq").addEventListener("click",()=>dlg.close());return}buy(+b.dataset.buy)}});
-$("wipe").addEventListener("click",()=>{accts={};["aiPersonaQuiz","icLead","icOwned","icDone","icRemind","icAccounts"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});ans=[];lead=null;owned=[];done={};i=0;rsec.hidden=true;gsec.hidden=true;renderQ();renderMods();renderAuth()});
+$("wipe").addEventListener("click",()=>{accts={};["aiPersonaQuiz","icLead","icOwned","icDone","icRemind","icAccounts","icJourney"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});ans=[];lead=null;owned=[];done={};jny=false;i=0;rsec.hidden=true;gsec.hidden=true;renderQ();renderMods();renderAuth()});
 
 renderMods();renderAuth();route();
 if(complete()){doneQuiz();lead?showRes(false):showGate()}else renderQ();
