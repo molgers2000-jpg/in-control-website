@@ -144,6 +144,9 @@ input[type=text],input[type=email],select{width:100%;font:inherit;font-size:16px
 .tl li.live .dot{background:var(--pieter);color:#fff;border-color:var(--pieter)}
 .tl li.live .mod{border:2px solid var(--pieter)}
 .tl li.live .tag{background:var(--pieter);color:#fff}
+.tl li.live.ll .dot{background:var(--bg);color:var(--soft);border-color:var(--soft)}
+.tl li.live.ll .mod{background:var(--panel);border:1px solid var(--line)}
+.tl li.live.ll .tag{background:var(--line);color:var(--ink)}
 .tl .end .dot{width:68px;height:68px;margin-left:-34px;top:8px;border-color:var(--c);padding:0}
 .tl .end .dot svg{width:100%;height:100%}
 .tl .end .mod{text-align:center;align-items:center;justify-content:center;border-style:dashed}
@@ -253,16 +256,16 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,
   <p class="lede">Your journey only holds what you need. The quiz picks your modules, and live sessions with the trainer appear on your timeline as soon as they are scheduled.</p>
   <div class="fmt">
     <div><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="6" width="30" height="22" rx="5" fill="var(--noor)"/><path d="M14 12l9 5-9 5z" fill="#fff"/></svg><h3>Online videos</h3>Short lessons of 5 to 10 minutes, each with a practice task you do in your own job that week.</div>
-    <div><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="11" cy="12" r="5" fill="var(--daan)"/><circle cx="23" cy="12" r="5" fill="var(--pieter)"/><path d="M2 30c0-7 4-10 9-10s9 3 9 10M14 30c0-7 4-10 9-10s9 3 9 10" fill="var(--eva)"/></svg><h3>Live sessions</h3>Online group sessions on fixed dates, for everyone on a journey. You get an email reminder 3 days before and 1 hour before.</div>
+    <div><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="11" cy="12" r="5" fill="var(--daan)"/><circle cx="23" cy="12" r="5" fill="var(--pieter)"/><path d="M2 30c0-7 4-10 9-10s9 3 9 10M14 30c0-7 4-10 9-10s9 3 9 10" fill="var(--eva)"/></svg><h3>Live sessions</h3>Online group sessions on fixed dates. Your first one is free; after that they come with any paid module. You get an email reminder 3 days before and 1 hour before.</div>
     <div><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 5h28v18H14l-7 6v-6H3z" fill="var(--sam)"/><text x="17" y="19" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Manrope,sans-serif">?</text></svg><h3>Live Q&amp;A</h3>A monthly open Q&amp;A with the trainer. Bring your own situation and get a straight answer.</div>
   </div>
   <div class="tlhead"><div><h3 id="routeTitle">Your journey</h3><p id="routeNote" style="margin:0"></p></div><div class="tlnav"><button class="btn ghost" id="tlPrev" aria-label="Scroll journey back">←</button><button class="btn ghost" id="tlNext" aria-label="Scroll journey forward">→</button></div></div><ol class="tl" id="mods" tabindex="0" aria-label="Your journey, scroll sideways"></ol>
   <h3 style="margin-top:36px">Pricing</h3>
   <p class="note">All prices are placeholders until pricing is decided.</p>
   <div class="price">
-    <div><span>Module 1</span><b>Free</b>Videos, worksheet and your personal journey.</div>
-    <div><span>Single module</span><b><span class="ph">€ price</span></b>Videos, worksheet and practice tasks for one stage.</div>
-    <div class="hl"><span>Your full journey</span><b><span class="ph">€ bundle price</span></b>All modules on your route, the live sessions, plus a retake of the quiz at the end to see your progress. <span class="ph">live session access to confirm</span></div>
+    <div><span>Module 1</span><b>Free</b>Videos, worksheet, your personal journey and your first live session.</div>
+    <div><span>Single module</span><b><span class="ph">€ price</span></b>Videos, worksheet and practice tasks for one stage, plus access to all live sessions.</div>
+    <div class="hl"><span>Your full journey</span><b><span class="ph">€ bundle price</span></b>All modules on your route, the live sessions, plus a retake of the quiz at the end to see your progress.</div>
   </div>
 </div></section>
 
@@ -448,11 +451,13 @@ const renderMods=()=>{const rec=recNow(),pers=rec.length>0,r0=pers?score():null;
  $("routeNote").textContent=pers?`${mods.length} modules chosen for you, plus every scheduled live session. Scroll sideways to follow it.`:"Take the quiz and your journey fills with only the modules you need.";
  const start=pers?`<li class="end" style="--c:var(${P[r0.now].c})"><span class="dot">${face(r0.now)}</span><div class="mod"><span class="no">You start here</span><h3>${P[r0.now].n}, ${P[r0.now].nick.toLowerCase()}</h3><span class="note">${MEAN[r0.now]}</span></div></li>`:`<li class="end" style="--c:var(--ink)"><span class="dot">?</span><div class="mod"><span class="no">Start</span><h3>Where are you today?</h3><a class="btn" href="#quiz">Take the quiz</a></div></li>`;
  const fin=`<li class="end fin" style="--c:var(--noor)"><span class="dot">${face("noor")}</span><div class="mod"><span class="no">Destination, 2032</span><h3>You, the Navigator</h3><span class="note">${PATHMEAN(pers?r0.now:"daan")}</span></div></li>`;
- let step=0;
+ let step=0,si=0;const paid=owned.length>0,nextBuy=mods.find(n=>n&&!owned.includes(n));
  $("mods").innerHTML=start+items.map(it=>{
   if(it.teaser)return `<li class="st lock"><span class="dot">${LOCK}</span><div class="mod"><span class="no">Your modules</span><h3>Chosen by your quiz result</h3><p class="note">We only show the modules you need. Most people get three to four more after Module 1.</p><div class="foot"><span></span><a class="btn ghost" href="#quiz">Take the quiz</a></div></div></li>`;
   if(it.tba)return `<li class="st live"><span class="dot">${CAM}</span><div class="mod"><span class="tag">Live</span><span class="no">Live session</span><h3>Next session coming soon</h3><p class="note">As soon as a date is set it appears here, and you get an email.</p></div></li>`;
-  if(it.s){const x=it.s,d=when(x);return `<li class="st live"><span class="dot">${CAM}</span><div class="mod"><span class="tag">${x.sample?"Example":"Live"}</span><span class="no">Live session, for everyone</span><div class="when">${fD(d)}</div><span class="note">${fT(d)}, ${x.dur} minutes, online</span><h3 style="margin-top:6px">${esc(x.title)}</h3><span class="note">${esc(x.desc||"")}</span><div class="foot">${lead?`<label class="chk" style="margin:0"><input type="checkbox" data-remind ${remind!==false?"checked":""}><span>Email reminders 3 days and 1 hour before</span></label>`:`<span class="note">Log in to get reminders</span>`}</div></div></li>`}
+  if(it.s){const x=it.s,d=when(x),k=si++,ok=paid||k===0;
+   const foot=ok?(lead?`<label class="chk" style="margin:0"><input type="checkbox" data-remind ${remind!==false?"checked":""}><span>Email reminders 3 days and 1 hour before</span></label>`:`<span class="note">Your first live session is free. Take the quiz to join.</span>`):`<span class="note">Included with any paid module</span>${lead&&nextBuy!=null?`<button class="btn ghost" data-buy="${nextBuy}">Unlock</button>`:""}`;
+   return `<li class="st live${ok?"":" ll"}"><span class="dot">${ok?CAM:LOCK}</span><div class="mod"><span class="tag">${x.sample?"Example, ":""}${paid?"Live":ok?"Free for you":"Paid"}</span><span class="no">Live session</span><div class="when">${fD(d)}</div><span class="note">${fT(d)}, ${x.dur} minutes, online</span><h3 style="margin-top:6px">${esc(x.title)}</h3><span class="note">${esc(x.desc||"")}</span><div class="foot">${foot}</div></div></li>`}
   const n=it.m,x=M[n],free=n===0,has=free?!!lead:owned.includes(n),r=rec.includes(n);const dn=(done[n]||[]).length,all=has&&dn>=x.v.length;step++;
   const cls=all?"done":free?"free":has?"open":"lock";
   const tag=free?"Free":has?"Unlocked":"Paid";
