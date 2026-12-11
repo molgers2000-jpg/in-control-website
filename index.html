@@ -6,6 +6,9 @@
 <title>In Charge of AI: will AI take your job, or your judgment?</title>
 <meta name="description" content="A free 4 minute check for people who work with AI. See where you stand with AI today, where your habits take you by 2032, and get a personal learning path to stay in charge.">
 <link rel="canonical" href="https://www.inchargeofai.com/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="In Charge of AI">
 <meta property="og:title" content="Will AI take your job, or your judgment?">
@@ -45,7 +48,7 @@ a{color:var(--noor)}
 .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px);flex-wrap:wrap}
 .logo{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);margin-right:auto}
-.logo i{width:22px;height:22px;border-radius:50%;background:var(--y);border:4px solid var(--ink)}
+.logo i{position:relative;flex:none;box-sizing:border-box;width:34px;height:20px;border-radius:10px;background:var(--y);border:3px solid var(--ink)}.logo i::after{content:"";position:absolute;right:2px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#101418}.logo b{font-weight:500;color:var(--soft)}
 .top nav{display:flex;gap:16px;flex-wrap:wrap;font-weight:700;font-size:15px}
 .top nav a{color:var(--ink);text-decoration:none}
 .btn{font:inherit;font-weight:800;border-radius:10px;padding:12px 18px;min-height:44px;cursor:pointer;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);text-decoration:none;display:inline-block;text-align:center}
@@ -329,13 +332,13 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,
 .dlgpay{border:2px solid var(--ink);border-radius:14px;padding:14px;margin:10px 0}
 .dlgpay .big{font-size:28px;font-weight:800}
 @media(max-width:860px){.price{grid-template-columns:minmax(0,1fr)}.price .hl{order:-1}}
-@media(max-width:600px){.top .wrap{flex-wrap:nowrap;gap:8px;padding:8px 14px}.top .logo{font-size:15px;gap:6px}.top .logo i{width:18px;height:18px;border-width:3px}.top .btn{padding:8px 10px;min-height:38px;font-size:14px;white-space:nowrap}#hi{display:none}.demo{font-size:12px;padding:6px 14px}.trio svg{width:44px;height:44px}.trio strong{font-size:14px}.trio span{font-size:12px}}
+@media(max-width:600px){.top .wrap{flex-wrap:nowrap;gap:8px;padding:8px 14px}.top .logo{font-size:15px;gap:6px}.top .logo i{width:30px;height:18px;border-width:3px}.top .logo i::after{width:8px;height:8px;margin-top:-4px}.top .btn{padding:8px 10px;min-height:38px;font-size:14px;white-space:nowrap}#hi{display:none}.demo{font-size:12px;padding:6px 14px}.trio svg{width:44px;height:44px}.trio strong{font-size:14px}.trio span{font-size:12px}}
 </style>
 </head>
 <body>
 <div class="demo" id="bnr">Demo version. Nothing you type is sent anywhere: sign-up and payments are simulated and stored only in this browser.</div>
 <header class="top"><div class="wrap">
-  <a class="logo" href="#top"><i></i>In Charge of AI</a>
+  <a class="logo" href="#top"><i></i><span>In Charge <b>of AI</b></span></a>
   <nav><a href="#problem">The problem</a><a href="#quiz">The check</a><a href="#test">Stress test</a><a href="#program">Learning path</a><a href="#about">About</a><a href="#faq">FAQ</a></nav>
   <span id="hi" class="note"></span><button class="btn ghost" id="loginBtn">Log in</button><a class="btn" href="#quiz" id="navCta">Take the quiz</a>
 </div></header>
@@ -472,7 +475,7 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,
 </div></section>
 
 <footer class="band"><div class="wrap cols">
-  <div><a class="logo" href="#top"><i></i>In Charge of AI</a><p class="note" style="margin-top:8px">AI career resilience for people who want to stay valuable in 2032. inchargeofai.com</p><p class="note">A service of Surply Advisory · KvK 91338387</p><p class="note"><a href="ai-literacy-2032.html">What is AI literacy in 2032?</a><br><a href="for-employers.html">For employers and HR</a></p></div>
+  <div><a class="logo" href="#top"><i></i><span>In Charge <b>of AI</b></span></a><p class="note" style="margin-top:8px">AI career resilience for people who want to stay valuable in 2032. inchargeofai.com</p><p class="note">A service of Surply Advisory · KvK 91338387</p><p class="note"><a href="ai-literacy-2032.html">What is AI literacy in 2032?</a><br><a href="for-employers.html">For employers and HR</a></p></div>
   <div><h3>Privacy notice</h3><p class="note">Controller: Surply Advisory (KvK 91338387). We process your name, email, country and quiz answers to deliver your quiz result and Module 1 (performance of a contract, GDPR art. 6(1)(b)), and send updates only with your consent (art. 6(1)(a)), which you can withdraw at any time. Data is stored with our processors Supabase (database and login) and Resend (email), and kept until you unsubscribe or ask for deletion. In your first week we send at most two short emails to help you start Module 1; you can turn emails off in your journey. Contact <a href="mailto:info@surply.io">info@surply.io</a>. To improve the site we count anonymous events, such as "quiz finished", without cookies and without storing who you are.</p></div>
   <div id="demoBox"><h3>Demo status</h3><p class="note">Not connected yet: login, email tool, payment provider, video hosting, domain. <a href="#admin">Admin page (demo)</a><br><button class="btn ghost" id="wipe" style="margin-top:8px">Clear my demo data</button></p></div>
 </div></footer>
