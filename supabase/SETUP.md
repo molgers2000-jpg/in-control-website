@@ -46,5 +46,14 @@ After the website is connected, log in once with your own email, then run `02_ma
 
 SQL Editor: open `04_events.sql`, Run. The site then counts anonymous events (visit, quiz started, each answer, quiz finished, sign up, result, Module 1, full journey click, share) without cookies or personal data. Admins see the numbers at the top of the admin page (`#admin`), last 30 days.
 
+## 6. Activation emails and founding count
+
+1. Supabase **Edge Functions** > Deploy a new function > Via editor. Name it `send-activation`, paste `functions/send-activation/index.ts`, deploy. It uses the same secrets as `send-reminders`, so nothing new to set.
+2. SQL Editor: open `05_activation_and_founding.sql`, Run. People then get two short emails that help them start Module 1 (day 2 and day 6), only if they keep journey emails on. The founding badge shows "X of 100 places left" once real (non demo) Navigator Path purchases exist.
+
+## 7. Login email (optional, looks better)
+
+Authentication > Emails > Templates: paste `email_templates/magic_link.html` into **Magic Link** and **Confirm signup**. Subject: "Your link to In Charge of AI".
+
 ## Privacy notice
 Add Supabase and Resend as processors in the privacy notice and accept their data processing agreements (both offer one in their dashboards). A mailbox such as privacy@inchargeofai.com is handy as the contact address; Resend only sends, so receiving mail needs a mail provider.
