@@ -294,7 +294,7 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,
 .stack li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:6px 0}
 .stack li span:last-child{font-weight:800;text-align:right}
 .founder{display:grid;grid-template-columns:120px minmax(0,1fr);gap:24px;align-items:start}
-.founder .ava{width:120px;height:120px;border-radius:50%;border:2px dashed var(--soft);display:grid;place-items:center;text-align:center;font-size:13px;color:var(--soft);padding:10px}
+.founder .ava{width:120px;height:120px;border-radius:50%;object-fit:cover;display:block}
 .quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:18px}
 .quotes figure{margin:0;border:1px solid var(--line);border-radius:14px;padding:16px}
 .quotes figcaption{font-size:13px;color:var(--soft);margin-top:8px}
@@ -400,12 +400,13 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,
 </div></section>
 
 <section class="band" id="about"><div class="col">
-  <h2>Why I built this</h2>
+  <h2>Who's behind this</h2>
   <div class="founder">
-    <div class="ava"><span class="ph">your photo</span></div>
+    <img class="ava" src="menno.jpg" alt="Menno Olgers" width="120" height="120">
     <div>
-      <p class="lede">Hi, I'm Menno. <span class="ph">one or two sentences on your background: what you do, where, for how long</span></p>
-      <p><span class="ph">your own moment: when did you notice AI quietly doing the thinking, for you or for someone you work with? Tell it in three or four plain sentences, the way you would to a colleague.</span></p>
+      <p class="lede"><b>Menno Olgers</b> brings together the worlds of leadership, organizational culture and technology to explore what makes people and teams truly exceptional.</p>
+      <p>Drawing on more than two decades of international leadership experience, he challenges the way organizations think about performance, change and human potential. His work is grounded in the belief that the way we design our systems shapes the way people show up within them.</p>
+      <p>From international business transformation to the future of work, Menno connects complex ideas to the everyday decisions that make a difference.</p>
       <p>That's why In Charge of AI is not about faster prompts. It's about keeping the judgment that makes you valuable, so you decide what AI does, and not the other way round.</p>
     </div>
   </div>
@@ -445,8 +446,8 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,
 </div></section>
 
 <footer class="band"><div class="wrap cols">
-  <div><a class="logo" href="#top"><i></i>In Charge of AI</a><p class="note" style="margin-top:8px">AI career resilience for people who want to stay valuable in 2032. inchargeofai.com</p><p class="note"><a href="ai-literacy-2032.html">What is AI literacy in 2032?</a><br><a href="for-employers.html">For employers and HR</a></p></div>
-  <div><h3>Privacy notice (draft)</h3><p class="note">Controller: <span class="ph">company name and address</span>. We process your name, email, country and quiz answers to deliver your quiz result and Module 1 (performance of a contract, GDPR art. 6(1)(b)), and send updates only with your consent (art. 6(1)(a)), which you can withdraw at any time. Data stored with <span class="ph">email provider</span>, kept until you unsubscribe or ask for deletion. In your first week we send at most two short emails to help you start Module 1; you can turn emails off in your journey. Contact <span class="ph">privacy email</span>. To improve the site we count anonymous events, such as "quiz finished", without cookies and without storing who you are.</p></div>
+  <div><a class="logo" href="#top"><i></i>In Charge of AI</a><p class="note" style="margin-top:8px">AI career resilience for people who want to stay valuable in 2032. inchargeofai.com</p><p class="note">A service of Surply Advisory · KvK 91338387</p><p class="note"><a href="ai-literacy-2032.html">What is AI literacy in 2032?</a><br><a href="for-employers.html">For employers and HR</a></p></div>
+  <div><h3>Privacy notice (draft)</h3><p class="note">Controller: Surply Advisory (KvK 91338387), <span class="ph">address</span>. We process your name, email, country and quiz answers to deliver your quiz result and Module 1 (performance of a contract, GDPR art. 6(1)(b)), and send updates only with your consent (art. 6(1)(a)), which you can withdraw at any time. Data stored with <span class="ph">email provider</span>, kept until you unsubscribe or ask for deletion. In your first week we send at most two short emails to help you start Module 1; you can turn emails off in your journey. Contact <a href="mailto:info@surply.io">info@surply.io</a>. To improve the site we count anonymous events, such as "quiz finished", without cookies and without storing who you are.</p></div>
   <div><h3>Demo status</h3><p class="note">Not connected yet: login, email tool, payment provider, video hosting, domain. <a href="#admin">Admin page (demo)</a><br><button class="btn ghost" id="wipe" style="margin-top:8px">Clear my demo data</button></p></div>
 </div></footer>
 
