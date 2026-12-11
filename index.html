@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>In Charge of AI</title>
+<title>In Charge of AI: will AI take your job, or your judgment?</title>
+<meta name="description" content="A free 4 minute check for people who work with AI. See which of five AI personas you are today, where your habits take you by 2032, and get a personal learning path to stay in charge.">
+<link rel="canonical" href="https://www.inchargeofai.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="In Charge of AI">
+<meta property="og:title" content="Will AI take your job, or your judgment?">
+<meta property="og:description" content="Free 4 minute check: your AI persona today, where your habits take you by 2032, and how to stay in charge.">
+<meta property="og:url" content="https://www.inchargeofai.com/">
+<meta property="og:image" content="https://www.inchargeofai.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Landing page and working demo of an AI career resilience program for employees worried about the future of their job. It explains the problem and a seven dimension AI literacy framework, offers a persona quiz with account sign-up and login, then a left to right journey timeline of the modules you need plus scheduled live sessions. Includes a demo admin page for scheduling live sessions with email reminders. Simulated checkout.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -241,7 +252,7 @@ body.modv>section:not(#modview),body.modv>footer{display:none!important}
 .fmt div{border-radius:12px;padding:16px;background:var(--panel)}
 .fmt svg{width:34px;height:34px;margin-bottom:6px}
 .price{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:18px}
-.price div{border:1px solid var(--line);border-radius:14px;padding:18px}
+.price>div{border:1px solid var(--line);border-radius:14px;padding:18px}
 .price .hl{border:2px solid var(--ink)}
 .price b{display:block;font-size:30px;font-weight:800;margin:6px 0}
 .price b s{font-size:20px;color:var(--soft);font-weight:700}
@@ -265,6 +276,31 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,
 @media(max-width:760px){.verdict{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.map{aspect-ratio:.95}.ab{grid-template-columns:minmax(0,1fr)}.meter{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3em}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.prog i{transition:none}}
+.ex{border:1.5px solid var(--line);border-left:6px solid var(--y);border-radius:10px;padding:14px 16px;margin:0 0 16px;background:var(--panel);font-size:16px}
+.ex b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
+.qta{width:100%;min-height:110px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:6px}
+.prio{border:2px solid var(--ink);border-radius:14px;padding:16px 18px;margin:16px 0;background:var(--bg)}
+.prio .no{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--soft)}
+.prio h3{font-size:20px;margin:2px 0 6px}
+.seen{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:16px 0;background:var(--bg)}
+.seen ul{margin:8px 0 0;padding-left:20px}.seen li{margin-bottom:8px}
+.seen q{font-style:italic}
+.links{display:flex;gap:18px;flex-wrap:wrap;font-weight:700;margin:4px 0 12px}
+.links a,.links button{color:var(--ink);font:inherit;font-weight:700;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.share{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:16px 0;background:var(--bg)}
+.share img{display:block;width:100%;max-width:480px;border-radius:10px;border:1px solid var(--line);margin:10px 0}
+.reas{font-size:13px;color:var(--soft);margin:8px 0 0}
+.stack{list-style:none;padding:0;margin:10px 0 0;font-size:14px}
+.stack li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:6px 0}
+.stack li span:last-child{font-weight:800;text-align:right}
+.founder{display:grid;grid-template-columns:120px minmax(0,1fr);gap:24px;align-items:start}
+.founder .ava{width:120px;height:120px;border-radius:50%;border:2px dashed var(--soft);display:grid;place-items:center;text-align:center;font-size:13px;color:var(--soft);padding:10px}
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:18px}
+.quotes figure{margin:0;border:1px solid var(--line);border-radius:14px;padding:16px}
+.quotes figcaption{font-size:13px;color:var(--soft);margin-top:8px}
+.fun{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.fun td{border-top:1px solid var(--line);padding:6px 4px}.fun td:last-child{text-align:right;font-weight:800}
+.founder .ph{white-space:normal;display:inline}
+@media (max-width:640px){.founder{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -279,7 +315,7 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,
   <div>
     <h1>AI is changing your job. Make sure you stay in charge.</h1>
     <p class="lede">By 2032 almost everyone works with AI. The people who thrive won't be the fastest prompters. They'll be the ones who <span class="key">know what to achieve, what to delegate, what to challenge and what to stay accountable for.</span></p>
-    <div class="cta"><a class="btn yel" href="#quiz">Find your AI persona, 3 minutes</a><a class="btn ghost" href="#program">See the learning path</a></div>
+    <div class="cta"><a class="btn yel" href="#quiz">Find your AI persona, 4 minutes</a><a class="btn ghost" href="#program">See the learning path</a></div>
     <p class="note">Free quiz. Your personal result and Module 1 are free.</p>
   </div>
   <div class="map" id="map" role="figure" aria-label="Map of five personas by AI use and own judgment"></div>
@@ -353,20 +389,33 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,
   <div class="price">
     <div><span>Module 1</span><b>Free</b>Videos, worksheet, your personal journey and your first live session.</div>
     <div><span>Single module</span><b>€39</b>Videos, worksheet and practice tasks for one stage of your journey.</div>
-    <div class="hl"><span>Your full journey</span><span class="offer">Founding offer for the first 100 members</span><b>€149 <s>€199</s></b>All modules on your route, every live session and Q&amp;A, plus a retake of the quiz at the end to see your progress.<div style="margin-top:12px"><button class="btn yel" data-journey>Get the full journey</button></div></div>
+    <div class="hl"><span>Your full journey</span><span class="offer">Founding offer for the first 100 members</span><b>€149 <s>€199</s></b>All modules on your route, every live session and Q&amp;A, plus a retake of the quiz at the end to see your progress.<ul class="stack" id="stack"></ul><div style="margin-top:12px"><button class="btn yel" data-journey>Get the full journey</button></div><p class="reas">Invoice in your own or your employer's name. 14 day right of withdrawal until you start a module.</p></div>
   </div>
   <p class="emp"><b>Can your employer pay?</b> Many employers have a learning budget for courses like this, and under the EU AI Act they must help staff build AI literacy. Ask your manager or HR. We provide an invoice in your name or your employer's.</p>
   <p class="note">Coming soon: small group coaching, around €399. Prices include VAT.</p>
 </div>
 </div></section>
 
+<section class="band" id="about"><div class="col">
+  <h2>Why I built this</h2>
+  <div class="founder">
+    <div class="ava"><span class="ph">your photo</span></div>
+    <div>
+      <p class="lede">Hi, I'm Menno. <span class="ph">one or two sentences on your background: what you do, where, for how long</span></p>
+      <p><span class="ph">your own moment: when did you notice AI quietly doing the thinking, for you or for someone you work with? Tell it in three or four plain sentences, the way you would to a colleague.</span></p>
+      <p>That's why In Charge of AI is not about faster prompts. It's about keeping the judgment that makes you valuable, so you decide what AI does, and not the other way round.</p>
+    </div>
+  </div>
+  <div id="quotesBox" hidden><h3 style="margin-top:28px">What early members say</h3><div class="quotes" id="quotes"></div></div>
+</div></section>
+
 <section class="band" id="faq" style="background:var(--panel)"><div class="col">
   <h2>Questions</h2>
   <details><summary>Is this for me if I'm not technical?</summary><p>Yes. This is not a course in building AI tools. It's about how you think and decide when AI is part of your work. Any job, any level.</p></details>
-  <details><summary>How accurate is the quiz?</summary><p>It's a rough indication from eleven questions about your habits, not a validated psychological assessment. It's meant to start a conversation with yourself, not to label you.</p></details>
+  <details><summary>How accurate is the quiz?</summary><p>It's a rough indication from fourteen questions about your habits, including one short test, not a validated psychological assessment. It's meant to start a conversation with yourself, not to label you.</p></details>
   <details><summary>How much time does it take?</summary><p>Plan about one hour of videos and practice per module, plus the live session. <span class="ph">to confirm</span></p></details>
   <details><summary>Can my employer pay for it?</summary><p>Often, yes. Under the EU AI Act employers must take measures to build AI literacy among staff. We can provide an invoice. <span class="ph">to confirm</span></p></details>
-  <details><summary>What happens with my data?</summary><p>We use your name, email and country only to show and send your result and give you access to Module 1. Optional updates only if you tick the box. You can ask us to delete your data at any time. See the privacy notice in the footer.</p></details>
+  <details><summary>What happens with my data?</summary><p>We use your name, email, country and quiz answers only to show and send your result and give you access to Module 1. Your written answer is stored with your result and is never sent to an AI service. Optional updates only if you tick the box. You can ask us to delete your data at any time. See the privacy notice in the footer.</p></details>
   <details><summary>Can I get my money back?</summary><p>Under EU law you have 14 days to withdraw from an online purchase. For digital content that right ends once you start a module, and you'll be asked to agree to that at checkout. <span class="ph">refund policy to confirm</span></p></details>
 </div></section>
 
@@ -387,14 +436,14 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,
     <p class="err" id="aer" role="alert"></p>
     <button class="btn yel" type="submit">Schedule session</button>
    </form>
-   <div><h3>Scheduled sessions</h3><div id="alist"></div><h3 style="margin-top:20px">Reminder email preview</h3><div class="mail" id="amail"></div></div>
+   <div><h3>Funnel, last 30 days</h3><div id="afun" class="note">Loading...</div><h3 style="margin-top:20px">Scheduled sessions</h3><div id="alist"></div><h3 style="margin-top:20px">Reminder email preview</h3><div class="mail" id="amail"></div></div>
   </div>
   <p style="margin-top:24px"><a class="btn ghost" href="#top">Back to the website</a></p>
 </div></section>
 
 <footer class="band"><div class="wrap cols">
   <div><a class="logo" href="#top"><i></i>In Charge of AI</a><p class="note" style="margin-top:8px">AI career resilience for people who want to stay valuable in 2032. inchargeofai.com</p></div>
-  <div><h3>Privacy notice (draft)</h3><p class="note">Controller: <span class="ph">company name and address</span>. We process your name, email and country to deliver your quiz result and Module 1 (performance of a contract, GDPR art. 6(1)(b)), and send updates only with your consent (art. 6(1)(a)), which you can withdraw at any time. Data stored with <span class="ph">email provider</span>, kept until you unsubscribe or ask for deletion. Contact <span class="ph">privacy email</span>.</p></div>
+  <div><h3>Privacy notice (draft)</h3><p class="note">Controller: <span class="ph">company name and address</span>. We process your name, email, country and quiz answers to deliver your quiz result and Module 1 (performance of a contract, GDPR art. 6(1)(b)), and send updates only with your consent (art. 6(1)(a)), which you can withdraw at any time. Data stored with <span class="ph">email provider</span>, kept until you unsubscribe or ask for deletion. Contact <span class="ph">privacy email</span>. To improve the site we count anonymous events, such as "quiz finished", without cookies and without storing who you are.</p></div>
   <div><h3>Demo status</h3><p class="note">Not connected yet: login, email tool, payment provider, video hosting, domain. <a href="#admin">Admin page (demo)</a><br><button class="btn ghost" id="wipe" style="margin-top:8px">Clear my demo data</button></p></div>
 </div></footer>
 
@@ -499,22 +548,50 @@ const LES=[
 ];
 let notes=store.get("icNotes",{});
 const recFor={daan:[3,1,6,5],pieter:[2,1,6,4],eva:[0,2,6,5],sam:[0,5,3,4],noor:[6,4,5]};
+const qIdx=f=>Q.findIndex(f);
+const goalMod=()=>{const k=qIdx(q=>q.s==="goal"&&q.o),o=k>=0&&Q[k].o[ans[k]];return o?o[1].g:null};
+const missedCheck=()=>{const k=qIdx(q=>q.check!=null);return k>=0&&ans[k]!=null&&ans[k]!==Q[k].check};
+const routeFor=r=>{const pk=r.fut!=="noor"?r.fut:r.now,g=goalMod();let base=recFor[pk].filter(n=>n);if(missedCheck()&&!base.includes(3))base=[...base,3];return g&&g>0?[g,...base.filter(n=>n!==g)]:base};
+const CON={
+ noor:{t:"Keep your edge, and help others keep theirs",d:"Navigators become the team's safety net. The risk now is that colleagues lean on you while your own skills fade under deadline pressure, exactly when it matters most."},
+ daan:{t:"Catch the convincing wrong answer",d:"You need a fast, reliable way to check AI output before it goes out under your name. That one habit moves you furthest."},
+ pieter:{t:"Hand the right work to AI",d:"Your judgment is your strength. The gap is knowing what to delegate, so your expertise scales instead of slowing you down."},
+ eva:{t:"Find where to start",d:"Pick one task in your job where AI clearly helps, and learn to judge its output from day one. Small and safe beats waiting."},
+ sam:{t:"Own what you automate",d:"Before you build, ask whether the step should exist and who answers for it when it goes wrong. Speed is your strength; direction is the gap."}
+};
+const FEEL=["You said you're excited to use AI for more. Good: the faster you adopt it, the more your habits matter.","You said you'll adopt AI as it proves useful. That's sensible, as long as you keep checking what it gives you.","You said you're sceptical. Healthy, but keeping your distance also means others set the rules for how AI is used around you.","You said you feel uneasy and don't know where to start. That's a good instinct, and it's exactly what Module 1 is for."];
+const seenFor=r=>{const out=[],ck=qIdx(q=>q.check!=null);
+ if(ck>=0&&ans[ck]!=null){out.push(ans[ck]===Q[ck].check?"<b>You caught the planted error.</b> In the draft update, €2.4m to €2.7m is 12.5%, not 25%. That's the habit that keeps you in charge.":`<b>The draft update had a planted error.</b> €2.4m to €2.7m is 12.5%, not 25%. ${ans[ck]===2?"You were right to hesitate, but the problem was in the sum, not the source.":"It reads well, which is exactly why errors like this slip through."}`)}
+ const ev=[];Q.forEach((q,k)=>{if(!q.o)return;const o=q.o[ans[k]];if(o&&o[2])ev.push(o[2])});
+ ev.slice(0,3).forEach(e=>out.push(`Because you said ${e}.`));
+ const fk=qIdx(q=>q.o&&q.o[0][1].d!=null);if(fk>=0&&ans[fk]!=null)out.push(FEEL[ans[fk]]);
+ const g=goalMod();if(g!=null)out.push(`You want this to be true a year from now: <b>“${esc(Q[qIdx(q=>q.s==="goal"&&q.o)].o[ans[qIdx(q=>q.s==="goal"&&q.o)]][0])}”</b>. Your route starts with Module ${g+1}, ${M[g].t.toLowerCase()}.`);
+ const tk=qIdx(q=>q.type==="text"),tx=tk>=0&&typeof ans[tk]==="string"?ans[tk].trim():"";
+ if(tx)out.push(`In your own words: <q>${esc(tx.slice(0,280))}</q> Keep that sentence close. Every module asks you to apply the lesson to a real situation like this one.`);
+ return out};
+const TESTI=[
+ // Add only real quotes, with the person's permission, for example:
+ // {q:"What they said, in their words.",n:"First name",r:"Role, free pilot copy"}
+];
 
 const Q=[
- {s:"now",q:"An important new problem lands on your desk. What do you do first?",o:[["Ask AI what the problem is and what to do",{u:2,j:-2}],["Write down my own take, then use AI to explore it",{u:1,j:2,p:1}],["Work it out myself; AI maybe at the end",{u:-2,j:1}],["Do what we did last time, or wait for direction",{u:-1,j:-2,p:-1}]]},
- {s:"now",q:"On a normal workday, how often do you use AI?",o:[["Constantly, for almost everything",{u:3}],["Several times a day for specific tasks",{u:1}],["A few times a week",{u:-1}],["Rarely or never",{u:-3}]]},
- {s:"now",q:"AI hands you a polished answer that looks right. You...",o:[["Use it. It's usually right and time is short",{u:1,j:-2}],["Compare it to my own rough estimate before using it",{j:2}],["Ask another AI to check it",{u:1,j:-1}],["Wouldn't use AI output for something important",{u:-2,j:1}]]},
- {s:"now",q:"Could you explain the reasoning behind your last AI-assisted piece of work to your manager, without notes?",o:[["Yes, fully, in my own words",{j:2}],["Mostly",{j:1}],["I'd need to reread what the AI wrote",{j:-1}],["Honestly, not really",{j:-2}]]},
- {s:"now",q:"When AI disagrees with you, what usually happens?",o:[["I go with the AI",{j:-2}],["I dig into why we differ",{j:2,u:1}],["I go with my own view",{j:1,u:-1}],["It rarely comes up; I don't ask its opinion",{u:-2}]]},
- {s:"now",q:"You could automate a step in your team's process with an agent. Your first question is...",o:[["How fast can I build it?",{u:2,p:-2}],["Should this step exist at all?",{p:2,j:1}],["Who is accountable if the agent gets it wrong?",{p:2}],["I'd leave that to someone else",{u:-1,p:-1}]]},
- {s:"now",q:"Something you delivered with AI turns out to be wrong. Who is accountable?",o:[["I am, fully",{p:2}],["Partly me, partly the tool or vendor",{p:-1}],["Whoever reviewed or approved it",{p:-2}],["Not sure, it's never been made clear",{p:-1,j:-1}]]},
- {s:"trend",q:"In the past year, how often did you do a core part of your job without AI, on purpose?",o:[["Regularly, to stay sharp",{t:2}],["Now and then",{t:1}],["Never, there's no reason to",{t:-2}],["I don't use AI much in the first place",{t:0}]]},
- {s:"trend",q:"How do you learn with AI?",o:[["I ask it to explain, quiz or challenge me",{t:2}],["I pick things up from its answers along the way",{t:0}],["I don't; I use it to get results",{t:-2}],["I learn elsewhere, not from AI",{t:0}]]},
- {s:"trend",q:"Compared to a year ago, the things you can do well without AI are...",o:[["More than before",{t:2}],["About the same",{t:0}],["Fewer than before",{t:-2}],["I haven't really thought about it",{t:-1}]]},
- {s:"trend",q:"How do you feel about AI taking a bigger role in your work?",o:[["Excited, I want to use it for more",{d:.25}],["Fine, I'll adopt it as it proves useful",{d:.18}],["Sceptical, I'll keep my distance",{d:.08}],["Uneasy, I don't really know where to start",{d:.12}]]}
+ {s:"now",q:"An important new problem lands on your desk. What do you do first?",o:[["Ask AI for a first analysis, then react to what it gives me",{u:2,j:-2},"you start a new problem by asking AI for a first analysis"],["Sketch how I'd tackle it, then see what AI adds",{u:1,j:2,p:1},"you sketch your own approach before AI adds to it"],["Dig into it myself; AI can help polish at the end",{u:-2,j:1}],["Check with my manager or look at how we handled it last time",{u:-1,j:-2,p:-1},"you wait for direction or reuse last time's approach"]]},
+ {s:"now",q:"On a normal workday, how often do you use AI?",o:[["Constantly, for almost everything",{u:3}],["Several times a day for specific tasks",{u:1}],["A few times a week",{u:-1}],["Rarely or never",{u:-3},"you rarely use AI at work"]]},
+ {s:"now",q:"It's 16:50 and the report is due at 17:00. AI hands you a polished analysis that looks right. You...",o:[["Send it. It's usually right, and the deadline is real",{u:1,j:-2},"under deadline pressure you send AI's analysis as it is"],["Spot check the one number that matters most, then send",{j:2},"even at 16:50 you spot check the number that matters most"],["Ask AI to double check its own work, then send",{u:1,j:-1},"you ask AI to check its own work"],["Ask for more time rather than send something I didn't make",{u:-2,j:1}]]},
+ {s:"now",check:3,q:"Your manager wants a quick update. AI drafts this for you. Would you send it?",ex:"Q3 revenue rose from €2.4m to €2.7m, an increase of 25%, driven mainly by the new Benelux contracts.",o:[["Yes, it's clear and to the point",{u:1,j:-2}],["Yes, after a quick edit to the wording",{u:1,j:-2}],["Not yet. I'd first check where the Benelux claim comes from",{j:1}],["No. The numbers don't add up",{j:3}]]},
+ {s:"now",q:"The last time someone asked you a follow up question about AI assisted work of yours, you...",o:[["Answered on the spot, in my own words",{j:2}],["Answered most of it and checked one detail later",{j:1}],["Had to look back at what the AI wrote",{j:-1},"you'd need to look back at what the AI wrote to explain your own work"],["Would honestly have struggled to explain it",{j:-2},"you'd struggle to explain AI assisted work in your own words"]]},
+ {s:"now",q:"When AI disagrees with you, what usually happens?",o:[["I go with the AI",{j:-2},"when AI disagrees with you, you usually go with the AI"],["I dig into why we differ",{j:2,u:1},"when AI disagrees, you dig into why"],["I go with my own view",{j:1,u:-1}],["It rarely comes up; I don't ask its opinion",{u:-2}]]},
+ {s:"now",q:"You could automate a step in your team's process with an agent. Your first question is...",o:[["How fast can I build it?",{u:2,p:-2},"your first question about automating is how fast you can build it"],["Should this step exist at all?",{p:2,j:1}],["Who is accountable if the agent gets it wrong?",{p:2}],["I'd leave that to someone else",{u:-1,p:-1},"you'd leave automation decisions to someone else"]]},
+ {s:"now",q:"Before you send work that AI helped with, what do you usually do?",o:[["Check the facts and decide if I'd defend every line",{p:2}],["Read it through and fix what looks off",{p:0}],["Send it; whoever reviews it will catch any issues",{p:-2},"you count on a reviewer to catch issues in AI assisted work"],["Depends. There's no clear rule in my team",{p:-1,j:-1},"there's no clear rule in your team on checking AI work"]]},
+ {s:"trend",q:"In the past year, how often did you do a core part of your job without AI, on purpose?",o:[["Regularly, to stay sharp",{t:2}],["Now and then",{t:1}],["Never, there's no reason to",{t:-2},"you never do core tasks without AI on purpose"],["I don't use AI much in the first place",{t:0}]]},
+ {s:"trend",q:"How do you learn with AI?",o:[["I ask it to explain, quiz or challenge me",{t:2}],["I pick things up from its answers along the way",{t:0}],["I don't; I use it to get results",{t:-2},"you use AI for results, not to learn"],["I learn elsewhere, not from AI",{t:0}]]},
+ {s:"trend",q:"Compared to a year ago, the things you can do well without AI are...",o:[["More than before",{t:2}],["About the same",{t:0}],["Fewer than before",{t:-2},"you can do fewer things well without AI than a year ago"],["I haven't really thought about it",{t:-1},"you haven't really thought about which skills you still have without AI"]]},
+ {s:"trend",q:"How do you feel about AI taking a bigger role in your work?",o:[["Excited, I want to use it for more",{d:.25}],["Fine, I'll adopt it as it proves useful",{d:.18}],["Sceptical, I'll keep my distance",{d:.08}],["Uneasy, I don't really know where to start",{d:.12}]]},
+ {s:"goal",q:"A year from now, what would you most like to be true?",o:[["I can tell when AI is wrong, and say why",{g:3}],["I know what to hand to AI and what to keep",{g:2}],["I've reshaped how I work, not just sped it up",{g:4}],["I'm confident my skills will still matter in 2032",{g:6}]]},
+ {s:"goal",type:"text",q:"In one sentence: what worries you most about AI in your work, or what would you love to do differently?",ph:"For example: I'm afraid I'm losing my feel for the numbers."}
 ];
 const qz=$("qz"),gsec=$("gate"),rsec=$("result");
-let ans=store.get("aiPersonaQuiz",[]);if(!Array.isArray(ans))ans=[];
+let ans=store.get("aiPersonaQuiz",[]);if(!Array.isArray(ans)||(ans.length&&ans.length!==Q.length))ans=[];
 let lead=store.get("icLead",null),owned=store.get("icOwned",[]),done=store.get("icDone",{}),remind=store.get("icRemind",true),jny=store.get("icJourney",false),accts=store.get("icAccounts",{});
 const persist=()=>{store.set("aiPersonaQuiz",ans);store.set("icLead",lead);store.set("icOwned",owned);store.set("icDone",done);store.set("icRemind",remind);store.set("icJourney",jny);if(lead){accts[lead.email.toLowerCase()]={lead,ans,owned,done,remind,jny};store.set("icAccounts",accts)}if(sb&&uid){clearTimeout(syncT);syncT=setTimeout(sync,600)}};
 const sync=async()=>{if(!sb||!uid)return;try{
@@ -526,13 +603,21 @@ let i=Math.min(ans.filter(a=>a!=null).length,Q.length-1);
 const complete=()=>ans.length===Q.length&&ans.every(a=>a!=null);
 const clamp=v=>Math.max(0,Math.min(1,v));
 const which=(u,j,p)=>u<.5?(j>=.5?"pieter":"eva"):(j<.5?"daan":(p<.45?"sam":"noor"));
-const score=()=>{let u=.5,j=.5,p=.5,t=0,d=.15;Q.forEach((q,k)=>{const o=q.o[ans[k]];if(!o)return;const e=o[1];u+=(e.u||0)*.07;j+=(e.j||0)*.06;p+=(e.p||0)*.1;t+=e.t||0;if(e.d)d=e.d});u=clamp(u);j=clamp(j);p=clamp(p);
+const score=()=>{let u=.5,j=.5,p=.5,t=0,d=.15;Q.forEach((q,k)=>{if(!q.o)return;const o=q.o[ans[k]];if(!o)return;const e=o[1];u+=(e.u||0)*.07;j+=(e.j||0)*.06;p+=(e.p||0)*.1;t+=e.t||0;if(e.d)d=e.d});u=clamp(u);j=clamp(j);p=clamp(p);
  const j2=clamp(j+t*.045-(u>.6&&t<0?.12:0)),u2=clamp(u+d),p2=clamp(p+(t>0?.05:-.05));const u3=clamp(Math.max(.72,Math.min(u2,.9))),j3=clamp(Math.max(.78,j+.3)),p3=clamp(Math.max(.75,p+.25));return{u,j,p,t,u2,j2,p2,u3,j3,p3,now:which(u,j,p),fut:which(u2,j2,p2)}};
 const MEAN={noor:"You use AI a lot and still think for yourself. You spot mistakes others miss, and you can explain every decision you make.",daan:"AI does much of your thinking. You look productive, but you would struggle to notice when AI is wrong, or to do your job without it.",pieter:"You trust your own judgment, but you hardly use AI. Your knowledge is valuable, yet colleagues who use AI well are getting faster than you.",eva:"You use AI little and mostly follow the usual way of working. As your job changes, you risk being left behind.",sam:"You get a lot done with AI, but you don't always ask whether the work is worth doing, or who is responsible when it goes wrong."};
 const PATHMEAN=k=>k==="noor"?"You stay ahead and help your team work the same way. You are the person others come to when AI gets it wrong.":"You use AI every day as a sparring partner, not as a replacement for your thinking. You decide what matters, check what AI gives you, and can explain and defend your work. That is the person employers will want in 2032.";
 
-const renderQ=()=>{const q=Q[i];qz.innerHTML=`<h2>Which AI persona are you heading toward?</h2><p class="note">Answer for how you actually work, not how you'd like to.</p><div class="prog"><i style="width:${(i/Q.length*100).toFixed(0)}%"></i></div><div class="qn">Question ${i+1} of ${Q.length}, ${q.s==="now"?"how you work today":"where you're heading"}</div><div class="qt" tabindex="-1" id="qt">${q.q}</div>${q.o.map((o,k)=>`<button class="opt${ans[i]===k?" sel":""}" data-k="${k}">${o[0]}</button>`).join("")}<div class="nav"><button class="btn ghost" id="back" ${i===0?"disabled":""}>Back</button><button class="btn ghost" id="reset">Start over</button></div>`;
- qz.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{ans[i]=+b.dataset.k;persist();if(i<Q.length-1){i++;renderQ();$("qt").focus({preventScroll:true})}else finish()}));
+const SEC={now:"how you work today",trend:"where you're heading",goal:"what you want"};
+let started=false;
+const renderQ=()=>{const q=Q[i];const head=`<h2>Which AI persona are you heading toward?</h2><p class="note">Answer for how you actually work, not how you'd like to.</p><div class="prog"><i style="width:${(i/Q.length*100).toFixed(0)}%"></i></div><div class="qn">Question ${i+1} of ${Q.length}, ${SEC[q.s]}</div><div class="qt" tabindex="-1" id="qt">${q.q}</div>${q.ex?`<div class="ex"><b>AI draft</b>${q.ex}</div>`:""}`;
+ const nav=`<div class="nav"><button class="btn ghost" id="back" ${i===0?"disabled":""}>Back</button><button class="btn ghost" id="reset">Start over</button></div>`;
+ const next=()=>{if(i<Q.length-1){i++;renderQ();$("qt").focus({preventScroll:true})}else{track("quiz_done");finish()}};
+ if(q.type==="text"){qz.innerHTML=`${head}<label class="note" for="qtx">Optional. Your words come back in your result. They are saved with your result and never sent to an AI service.</label><textarea class="qta" id="qtx" maxlength="400" placeholder="${esc(q.ph||"")}">${esc(typeof ans[i]==="string"?ans[i]:"")}</textarea><div class="cta"><button class="btn yel" id="qgo">See my result</button><button class="btn ghost" id="qskip">Skip</button></div>${nav}`;
+  $("qgo").addEventListener("click",()=>{ans[i]=$("qtx").value.trim().slice(0,400);persist();next()});
+  $("qskip").addEventListener("click",()=>{ans[i]="";persist();next()})}
+ else{qz.innerHTML=`${head}${q.o.map((o,k)=>`<button class="opt${ans[i]===k?" sel":""}" data-k="${k}">${o[0]}</button>`).join("")}${nav}`;
+  qz.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{if(!started&&i===0){started=true;track("quiz_start")}ans[i]=+b.dataset.k;persist();track("answer",String(i+1));next()}))}
  $("back").addEventListener("click",()=>{if(i>0){i--;renderQ()}});
  $("reset").addEventListener("click",reset)};
 const reset=()=>{ans=[];persist();i=0;rsec.hidden=true;gsec.hidden=true;renderQ();$("quiz").scrollIntoView()};
@@ -542,7 +627,7 @@ const finish=()=>{doneQuiz();lead?showRes(true):showGate()};
 
 const EU=["Austria","Belgium","Bulgaria","Croatia","Cyprus","Czechia","Denmark","Estonia","Finland","France","Germany","Greece","Hungary","Ireland","Italy","Latvia","Lithuania","Luxembourg","Malta","Netherlands","Poland","Portugal","Romania","Slovakia","Slovenia","Spain","Sweden"];
 const OTHER=["Australia","Brazil","Canada","Iceland","India","Liechtenstein","New Zealand","Norway","Singapore","South Africa","Switzerland","United Kingdom","United States","Other country"];
-const showGate=()=>{const r=score();gsec.hidden=false;
+const showGate=()=>{const r=score();gsec.hidden=false;track("gate_view");
  $("gt").innerHTML=`<div class="teaser">${face(r.now)}${face(r.fut)}<div><h2 style="margin:0">Your result is ready</h2><span class="note">Today's persona, your 2032 direction and a personal learning path.</span></div></div>
  <p>Create your free account to see it. You can log in later to pick up your journey, and Module 1 is free.</p>
  <form id="lf" novalidate>
@@ -553,6 +638,7 @@ const showGate=()=>{const r=score();gsec.hidden=false;
   <label class="chk"><input type="checkbox" id="c2"><span>Yes, send me occasional tips and news about new modules and live sessions. Optional, unsubscribe any time.</span></label>
   <p class="err" id="er" role="alert"></p>
   <button class="btn yel" type="submit">Create account and show my result</button> <button class="btn ghost" type="button" data-login>I already have an account</button>
+  <p class="reas">One email with your result. No spam. Ask us to delete your data any time.</p>
   <p class="note" style="margin-top:10px">${sb?"We send you a link to confirm your email. That keeps your journey safe so you can log in later.":"Demo: your account is saved in this browser only. No email is sent yet."}</p>
  </form>`;
  $("pv").addEventListener("click",e=>{e.preventDefault();document.querySelector("footer").scrollIntoView()});
@@ -561,25 +647,29 @@ const showGate=()=>{const r=score();gsec.hidden=false;
   $("er").textContent=m;if(m)return;
   lead={name:nm,email:em,country:ct,eu:EU.includes(ct),marketing:$("c2").checked,consentAt:new Date().toString(),consentText:"result + module 1 v1"};
   if(sb){lead.pending=true;sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true,data:{first_name:nm,country:ct,is_eu:EU.includes(ct),marketing:$("c2").checked,consent_version:"v1"}}}).then(({error})=>{if(error){lead.mailError=error.message;showRes(false)}})}
-  persist();gsec.hidden=true;renderAuth();doneQuiz();showRes(true)});
+  track("signup");persist();gsec.hidden=true;renderAuth();doneQuiz();showRes(true)});
  gsec.scrollIntoView()};
 
-const showRes=scroll=>{const r=score(),a=P[r.now],b=P[r.fut];const pk=r.fut!=="noor"?r.fut:r.now;const rec=recFor[pk];
+const showRes=scroll=>{const r=score(),a=P[r.now],b=P[r.fut];const pk=r.fut!=="noor"?r.fut:r.now;const rec=routeFor(r),con=CON[pk],seen=seenFor(r);if(scroll)track("result_view",r.now);
  const [x1,y1]=pos(r.u,r.j),[x2,y2]=pos(r.u2,r.j2),[x3,y3]=pos(r.u3,r.j3);const same=r.now===r.fut;
- const line=r.fut==="noor"?(same?"You work like a Navigator, and your habits keep you there.":"Your habits are moving you toward the Navigator. Keep going."):(r.fut==="daan"&&r.now!=="daan"?"Watch out: as AI takes over more of your work, your habits lead to dependence.":same?`If nothing changes, you stay ${b.nick.toLowerCase()}, with more AI around you.`:`If nothing changes, you drift toward ${b.nick.toLowerCase()}.`);
+ const line=r.fut==="noor"?(same?"You work like a Navigator. Your next challenge is staying one when the pressure is on.":"You're heading toward the Navigator, but slowly. The path gets you there years sooner."):(r.fut==="daan"&&r.now!=="daan"?"Watch out: as AI takes over more of your work, your habits lead to dependence.":same?`If nothing changes, you stay ${b.nick.toLowerCase()}, with more AI around you.`:`If nothing changes, you drift toward ${b.nick.toLowerCase()}.`);
  const m=(l,v,v2,v3)=>`<div class="meter"><span>${l}</span><span class="t">${v2!=null?`<i class="f" style="width:${(v2*100).toFixed(0)}%"></i>`:""}<i style="width:${(v*100).toFixed(0)}%"></i><s style="left:${(v3*100).toFixed(0)}%"></s></span><em>${Math.round(v*100)}</em></div>`;
  rsec.hidden=false;
  $("rs").innerHTML=`<div class="res"><div><p class="note">${esc(lead.name)}, here is your result.</p><h2>${line}</h2><div class="verdict"><div style="--c:var(${a.c})"><b>You now</b>${face(r.now)}<strong>${a.n}</strong><span>${a.nick}</span><p><b style="display:inline;color:inherit;font-size:inherit">What this means:</b> ${MEAN[r.now]}</p></div><div style="--c:var(${b.c})"><b>2032, if nothing changes</b>${face(r.fut)}<strong>${b.n}</strong><span>${b.nick}</span><p><b style="display:inline;color:inherit;font-size:inherit">What this means:</b> ${same&&r.fut!=="noor"?"More AI around you, same habits. ":""}${MEAN[r.fut]}</p></div><div class="go"><b>2032, with the learning path</b>${face("noor")}<strong>${r.now==="noor"?"Noor, leading":"Noor"}</strong><span>${r.now==="noor"?"The Navigator who leads others":"The Navigator"}</span><p><b style="display:inline;color:inherit;font-size:inherit">What this means:</b> ${PATHMEAN(r.now)}</p></div></div>
  ${m("AI use",r.u,r.u2,r.u3)}${m("Own judgment",r.j,r.j2,r.j3)}${m("Purpose and accountability",r.p,null,r.p3)}<p class="note">Solid bar: today. Dashed outline: 2032 if nothing changes. Blue marker: 2032 with the learning path. A rough indication, not a validated assessment.</p>
- <h3 style="margin-top:20px">Your journey</h3><p>Your personal route has ${rec.filter(n=>n).length+1} modules plus the upcoming live sessions. We left out the modules you don't need.</p>
- <div class="cta"><button class="btn yel" data-open="0">Start Module 1, free</button><a class="btn ghost" href="#program">See your journey</a><button class="btn ghost" data-journey>Full journey, €149</button></div>
+ <div class="prio"><span class="no">Your number one priority now</span><h3>${con.t}</h3><p style="margin:0">${con.d}</p></div>
+ ${seen.length?`<div class="seen"><h3>What we noticed</h3><ul>${seen.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+ <h3 style="margin-top:20px">Your journey</h3><p>Your personal route has ${rec.length+1} modules plus the upcoming live sessions. We left out the modules you don't need.</p>
+ <div class="cta"><button class="btn yel" data-open="0">Start Module 1, free</button></div>
+ <div class="links"><a href="#program">See your whole journey</a><a href="#pricing">Compare prices</a></div>
+ <div class="share"><h3>Share your result</h3><p class="note" style="margin:0">An image with your persona and your 2032 direction, without your name. Curious where a colleague stands?</p><img id="shimg" alt="Your result card: ${a.n}, ${a.nick} today, ${b.n}, ${b.nick} in 2032 if nothing changes"><div class="cta" style="margin:0"><button class="btn ghost" id="shNative">Share</button><a class="btn ghost" id="shDl" download="my-ai-persona.png">Download image</a><a class="btn ghost" id="shLi" target="_blank" rel="noopener">Post on LinkedIn</a><button class="btn ghost" id="shCopy">Copy link</button></div><p class="note" id="shMsg" role="status"></p></div>
  ${sb&&lead.mailError?`<div class="dbox"><b>We could not send the confirmation email.</b> ${esc(lead.mailError)}. Try again later with Log in.</div>`:sb&&lead.pending&&!uid?`<div class="dbox"><b>Check your inbox.</b> We sent a link to ${esc(lead.email)}. Click it to save your journey and come back any time.</div>`:`<p class="note">Come back any time: log in with ${esc(lead.email)}.${sb?"":" A copy of this result would be emailed once an email tool is connected."}</p>`}</div>
  <div class="mapbox"><div class="map" id="map2"></div><p class="note" style="margin-top:8px">Yellow dot: you now. Dark dot: 2032 if nothing changes. Blue dot: 2032 with the learning path.</p></div></div>`;
  const m2=$("map2");drawMap(m2,`<svg class="arr" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-dasharray="2 1.5" vector-effect="non-scaling-stroke" style="stroke-width:3px"/><line x1="${x1}" y1="${y1}" x2="${x3}" y2="${y3}" stroke="var(--noor)" vector-effect="non-scaling-stroke" style="stroke-width:4px"/></svg><span class="you" style="left:${x1}%;top:${y1}%"></span><span class="yl" style="left:${x1}%;top:${y1}%">You now</span><span class="you f" style="left:${x2}%;top:${y2}%"></span><span class="yl" style="left:${x2}%;top:${y2}%">2032, no change</span><span class="you g" style="left:${x3}%;top:${y3}%"></span><span class="yl g" style="left:${x3}%;top:${y3}%">2032 with the path</span>`);
  m2.querySelectorAll(".pin").forEach(p=>p.style.opacity=".45");
- renderMods();if(scroll)rsec.scrollIntoView()};
+ renderMods();buildCard(r);if(scroll)rsec.scrollIntoView()};
 
-const recNow=()=>complete()&&lead?recFor[(s=>s.fut!=="noor"?s.fut:s.now)(score())]:[];
+const recNow=()=>complete()&&lead?routeFor(score()):[];
 const LOCK=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>`;
 const CHECK=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -591,7 +681,7 @@ const fT=d=>d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
 const upcoming=()=>live.filter(x=>when(x).getTime()+x.dur*60000>Date.now()).sort((a,b)=>when(a)-when(b));
 const firstFree=()=>{const c=createdAt?new Date(createdAt).getTime():0;const f=[...live].sort((a,b)=>when(a)-when(b)).find(x=>when(x).getTime()>=c);return f?f.id:null};
 const CAM=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="3" fill="currentColor"/><path d="M16 10l6-3v10l-6-3z" fill="currentColor"/></svg>`;
-const renderMods=()=>{drawHero();drawTest();const rec=recNow(),pers=rec.length>0,r0=pers?score():null;
+const renderMods=()=>{drawHero();drawTest();const rec=recNow(),pers=rec.length>0,r0=pers?score():null;renderStack(rec);
  const mods=pers?[0,...rec.filter(n=>n)]:[0],ses=upcoming(),items=[];
  mods.forEach((n,k)=>{items.push({m:n});if(pers&&ses[k])items.push({s:ses[k]})});
  if(pers)ses.slice(mods.length).forEach(x=>items.push({s:x}));else{items.push({teaser:1});ses.forEach(x=>items.push({s:x}))}
@@ -655,16 +745,16 @@ const buy=n=>{const x=M[n];
  $("pay").addEventListener("click",()=>{if(!$("wd").checked){$("er2").textContent="Please confirm to continue.";return}if(!owned.includes(n))owned.push(n);persist();buyRemote({product:"module",module:n,amount_cents:3900});renderMods();openModule(n)})};
 const renderAuth=()=>{$("loginBtn").textContent=lead?"Log out":"Log in";$("hi").textContent=lead?`Hi ${lead.name}`:""};
 const logout=()=>{if(sb){sb.auth.signOut();uid=null;isAdmin=false;createdAt=null}else persist();["aiPersonaQuiz","icLead","icOwned","icDone","icRemind","icJourney"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});ans=[];lead=null;owned=[];done={};remind=true;jny=false;i=0;rsec.hidden=true;gsec.hidden=true;renderQ();renderMods();renderAuth();window.scrollTo(0,0)};
-const buyJourney=()=>{if(!lead){openDlg(`<h2>Take the quiz first</h2><p>Your journey is built from your quiz result, so we know which modules you need.</p><a class="btn yel" href="#quiz" id="gq">Take the quiz</a>`);$("gq").addEventListener("click",()=>dlg.close());return}
+const buyJourney=()=>{track("journey_click");if(!lead){openDlg(`<h2>Take the quiz first</h2><p>Your journey is built from your quiz result, so we know which modules you need.</p><a class="btn yel" href="#quiz" id="gq">Take the quiz</a>`);$("gq").addEventListener("click",()=>dlg.close());return}
  const ms=[0,...recNow().filter(n=>n)];
- openDlg(`<h2>Your full journey</h2><p>${ms.length} modules chosen for you, every live session and Q&amp;A, and a quiz retake at the end.</p><ul>${ms.map(n=>`<li>Module ${n+1}: ${M[n].t}</li>`).join("")}</ul><p>Founding offer for the first 100 members: <b>€149</b> <s>€199</s>, incl. VAT.</p>
+ openDlg(`<h2>Your full journey</h2><p>${ms.length} modules chosen for you, every live session and Q&amp;A, and a quiz retake at the end.</p><ul>${ms.map(n=>`<li>Module ${n+1}: ${M[n].t}</li>`).join("")}</ul><ul class="stack">${stackRows(ms.filter(n=>n))}</ul><p>Founding offer for the first 100 members: <b>€149</b> <s>€199</s>, incl. VAT.</p>
  <label class="chk"><input type="checkbox" id="wd"><span>I want access straight away and understand that my 14 day right of withdrawal ends once I start a module.</span></label><p class="err" id="er2" role="alert"></p>
  <div class="dbox"><b>Demo checkout.</b> No payment provider is connected and no money is taken.</div><button class="btn yel" id="pay">Simulate payment</button>`);
  $("pay").addEventListener("click",()=>{if(!$("wd").checked){$("er2").textContent="Please confirm to continue.";return}jny=true;ms.forEach(n=>{if(n&&!owned.includes(n))owned.push(n)});persist();buyRemote({product:"journey",amount_cents:14900});renderMods();dlg.close();$("program").scrollIntoView()})};
 const login=()=>{if(sb)return loginLive();openDlg(`<h2>Log in</h2><p>Enter the email you used for the quiz. We email you a login link, no password needed.</p><form id="lgf" novalidate><div class="f"><label for="lem">Email</label><input type="email" id="lem" autocomplete="email"></div><p class="err" id="ler" role="alert"></p><button class="btn yel" type="submit">Send me a login link</button></form><div id="lgo"></div>`);
  $("lgf").addEventListener("submit",e=>{e.preventDefault();const em=$("lem").value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){$("ler").textContent="Please enter a valid email address.";return}$("ler").textContent="";const a=accts[em];
   $("lgo").innerHTML=a?`<div class="dbox"><b>Demo.</b> In the live site we email a login link to ${esc(em)}. Here you can open it straight away.</div><button class="btn" id="lgl">Open the login link</button>`:`<div class="dbox">No account found for this email in this browser. Take the quiz to create one.</div><a class="btn" href="#quiz" id="lgq">Take the quiz</a>`;
-  if(a)$("lgl").addEventListener("click",()=>{lead=a.lead;ans=a.ans||[];owned=a.owned||[];done=a.done||{};remind=a.remind!==false;jny=!!a.jny;persist();dlg.close();renderAuth();if(complete()){doneQuiz();showRes(false)}else{gsec.hidden=true;i=Math.min(ans.filter(x=>x!=null).length,Q.length-1);renderQ()}renderMods();$("program").scrollIntoView()});
+  if(a)$("lgl").addEventListener("click",()=>{lead=a.lead;ans=Array.isArray(a.ans)&&a.ans.length===Q.length?a.ans:[];owned=a.owned||[];done=a.done||{};remind=a.remind!==false;jny=!!a.jny;persist();dlg.close();renderAuth();if(complete()){doneQuiz();showRes(false)}else{gsec.hidden=true;i=Math.min(ans.filter(x=>x!=null).length,Q.length-1);renderQ()}renderMods();$("program").scrollIntoView()});
   else $("lgq").addEventListener("click",()=>dlg.close())})};
 const loginLive=()=>{openDlg(`<h2>Log in</h2><p>Enter the email you used for the quiz. We email you a login link, no password needed.</p><form id="lgf" novalidate><div class="f"><label for="lem">Email</label><input type="email" id="lem" autocomplete="email"></div><p class="err" id="ler" role="alert"></p><button class="btn yel" type="submit" id="lgb">Send me a login link</button></form><div id="lgo"></div>`);
  $("lgf").addEventListener("submit",async e=>{e.preventDefault();const em=$("lem").value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){$("ler").textContent="Please enter a valid email address.";return}$("ler").textContent="";$("lgb").disabled=true;
@@ -674,7 +764,7 @@ const loadAccount=async session=>{uid=session.user.id;
  const [p,q,g,b]=await Promise.all([sb.from("profiles").select("*").eq("id",uid).maybeSingle(),sb.from("quiz_results").select("answers").eq("user_id",uid).maybeSingle(),sb.from("progress").select("module,lessons"),sb.from("purchases").select("product,module")]);
  const pr=p.data||{},local=ans.length===Q.length&&ans.every(a=>a!=null);
  const fresh=lead&&lead.pending&&lead.email&&lead.email.toLowerCase()===String(session.user.email).toLowerCase()&&local;
- if(!fresh&&q.data&&Array.isArray(q.data.answers))ans=q.data.answers;
+ if(!fresh&&q.data&&Array.isArray(q.data.answers)&&q.data.answers.length===Q.length)ans=q.data.answers;
  lead={name:pr.first_name||(lead&&lead.name)||"",email:session.user.email,country:pr.country||""};
  remind=pr.reminders!==false;isAdmin=!!pr.is_admin;createdAt=pr.created_at||null;
  done={};(g.data||[]).forEach(x=>done[x.module]=x.lessons||[]);
@@ -690,7 +780,7 @@ const loadSessions=async()=>{if(!sb)return;const {data,error}=await sb.from("liv
  renderMods();if(location.hash==="#admin")renderAdmin()};
 $("loginBtn").addEventListener("click",()=>lead?logout():login());
 document.addEventListener("change",e=>{if(e.target.matches("[data-remind]")){remind=e.target.checked;persist();renderMods()}});
-const renderAdmin=()=>{const now=Date.now(),list=[...live].sort((a,b)=>when(a)-when(b)),rc=sb?rcLive:Object.values(accts).filter(a=>a.remind!==false).length;
+const renderAdmin=()=>{renderFunnel();const now=Date.now(),list=[...live].sort((a,b)=>when(a)-when(b)),rc=sb?rcLive:Object.values(accts).filter(a=>a.remind!==false).length;
  $("af").querySelector("button[type=submit]").disabled=!!sb&&!isAdmin;
  if(sb&&!isAdmin){$("alist").innerHTML=`<div class="dbox">${uid?"This account is not an admin account.":"Log in with your admin account to schedule sessions."}</div>`;$("amail").textContent="";return}
  $("alist").innerHTML=list.length?list.map(x=>{const d=when(x),r1=new Date(d.getTime()-3*864e5),r2=new Date(d.getTime()-36e5),st=t=>t.getTime()<now?"would have been sent":"planned";return `<div class="ses"><b>${esc(x.title)}</b>${x.sample?` <span class="ph">example</span>`:""}<div>${fD(d)}, ${fT(d)}, ${x.dur} min${d.getTime()<now?" (past)":""}</div><ul><li>Reminder 1: ${fD(r1)} ${fT(r1)}, ${st(r1)}</li><li>Reminder 2: ${fD(r2)} ${fT(r2)}, ${st(r2)}</li><li>Recipients: ${rc} account${rc===1?"":"s"} with reminders on${sb?"":" (in this browser)"}</li></ul><button class="btn ghost" data-del="${esc(x.id)}">Remove</button></div>`}).join(""):`<p class="note">No sessions yet. Schedule one with the form.</p>`;
@@ -706,10 +796,46 @@ document.addEventListener("click",e=>{const o=e.target.closest("[data-open]"),b=
  if(dl){if(sb){sb.from("live_sessions").delete().eq("id",dl.dataset.del).then(({error})=>{if(error)$("aer").textContent="Could not remove: "+error.message;loadSessions()})}else{live=live.filter(x=>x.id!==dl.dataset.del);store.set("icLive",live);renderAdmin();renderMods()}}
  if(lg)login();
  if(e.target.closest("[data-journey]")){e.preventDefault();buyJourney()}
- if(o){if(+o.dataset.open===0&&!lead){$("quiz").scrollIntoView();return}openModule(+o.dataset.open)}
+ if(o){if(+o.dataset.open===0&&!lead){$("quiz").scrollIntoView();return}track("module_open",String(+o.dataset.open+1));openModule(+o.dataset.open)}
  if(b){if(!lead){openDlg(`<h2>Take the quiz first</h2><p>The quiz tells you which modules matter most for you, and gives you Module 1 for free.</p><a class="btn yel" href="#quiz" id="gq">Take the quiz</a>`);$("gq").addEventListener("click",()=>dlg.close());return}buy(+b.dataset.buy)}});
 $("wipe").addEventListener("click",()=>{accts={};["aiPersonaQuiz","icLead","icOwned","icDone","icRemind","icAccounts","icJourney"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});ans=[];lead=null;owned=[];done={};jny=false;i=0;rsec.hidden=true;gsec.hidden=true;renderQ();renderMods();renderAuth()});
 
+// Anonymous event counts: no cookies, no ids, no personal data. Live: Supabase table "events" (supabase/04_events.sql). Demo: counted in this browser.
+function track(ev,detail){try{if(sb){sb.from("events").insert({event:ev,detail:detail||null}).then(({error})=>error&&console.warn("track",error.message))}else{const c=store.get("icEvents",{}),k=detail?ev+":"+detail:ev;c[k]=(c[k]||0)+1;store.set("icEvents",c)}}catch(e){}}
+const FUN=[["view","Visits"],["quiz_start","Started the quiz"],["quiz_done","Finished the quiz"],["gate_view","Saw the sign up form"],["signup","Created an account"],["result_view","Saw their result"],["module_open:1","Opened Module 1"],["journey_click","Clicked full journey"],["share","Shared their result"]];
+async function renderFunnel(){const el=$("afun");if(!el)return;let raw={};
+ if(sb){if(!isAdmin){el.textContent="Log in with your admin account to see the funnel.";return}const {data,error}=await sb.rpc("event_counts",{days:30});if(error){el.textContent="Run supabase/04_events.sql to start counting. ("+error.message+")";return}(data||[]).forEach(x=>{const k=x.detail?x.event+":"+x.detail:x.event;raw[k]=(raw[k]||0)+Number(x.n)})}
+ else raw=store.get("icEvents",{});
+ const c={...raw};Object.keys(raw).forEach(k=>{const e=k.split(":")[0];if(e!==k)c[e]=(c[e]||0)+raw[k]});
+ const top=c.view||0,per=Q.map((q,k)=>c["answer:"+(k+1)]||0);
+ el.innerHTML=`<table class="fun">${FUN.map(([k,l])=>`<tr><td>${l}</td><td>${c[k]||0}${top&&k!=="view"?` <span class="note">(${Math.round((c[k]||0)/top*100)}%)</span>`:""}</td></tr>`).join("")}</table><p class="note" style="margin-top:10px">Answers per question: ${per.join(" · ")}</p>${sb?"":`<p class="note">Demo: counted in this browser only.</p>`}`}
+const stackRows=ms=>{const n=ms.length,tot=n*39,diff=149-tot;return `<li><span>Your ${n} paid module${n===1?"":"s"} at €39 each</span><span>€${tot}</span></li><li><span>Every live session and the monthly Q&amp;A</span><span>only in the journey</span></li><li><span>Quiz retake to measure your progress</span><span>only in the journey</span></li><li><span>${diff>0?`For €${diff} more than your modules alone, you get every live session`:`You save €${-diff} on modules alone, and get every live session`}</span><span></span></li>`};
+const renderStack=rec=>{const el=$("stack");if(!el)return;el.innerHTML=rec.length?stackRows(rec):`<li><span>Your route: usually 3 to 5 paid modules at €39 each</span><span>€117 to €195</span></li><li><span>Every live session and the monthly Q&amp;A</span><span>only in the journey</span></li><li><span>Quiz retake to measure your progress</span><span>only in the journey</span></li>`};
+const SHARE_URL="https://www.inchargeofai.com/?utm_source=share#quiz";
+let cardBlob=null;
+const svgImg=k=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(face(k).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" '))});
+async function buildCard(r){const img=$("shimg");if(!img)return;const W=1200,H=630,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+ const ink="#101418",soft="#5b6670",F=w=>`${w} Manrope, system-ui, sans-serif`;
+ x.fillStyle="#fff";x.fillRect(0,0,W,H);x.fillStyle="#ffd84a";x.fillRect(0,0,W,14);
+ x.fillStyle=ink;x.font=F("800 46px");x.fillText("My AI persona",64,96);x.fillStyle=soft;x.font=F("600 26px");x.fillText("Where I stand today, and where my habits take me by 2032",64,138);
+ const cols=[[r.now,"Today"],[r.fut,"2032, if nothing changes"],["noor","Where I'm heading"]];
+ const ims=await Promise.all(cols.map(c=>svgImg(c[0])));
+ cols.forEach(([k,l],n)=>{const cx=64+n*370,cy=190;x.strokeStyle=n===2?"#1d3fd8":"#dfe3e6";x.lineWidth=n===2?4:2;x.beginPath();x.roundRect(cx,cy,330,300,18);x.stroke();x.fillStyle=P[k].look.shirt;x.fillRect(cx,cy,330,10);
+  if(ims[n]){x.save();x.beginPath();x.arc(cx+165,cy+95,62,0,Math.PI*2);x.clip();x.drawImage(ims[n],cx+103,cy+33,124,124);x.restore()}
+  x.textAlign="center";x.fillStyle=soft;x.font=F("700 22px");x.fillText(l,cx+165,cy+195);x.fillStyle=ink;x.font=F("800 34px");x.fillText(P[k].n,cx+165,cy+238);x.fillStyle=P[k].look.shirt;x.font=F("700 24px");x.fillText(P[k].nick,cx+165,cy+272);x.textAlign="left";
+  if(n<2){x.fillStyle=soft;x.font=F("800 34px");x.fillText("→",cx+338,cy+160)}});
+ x.fillStyle=ink;x.font=F("800 28px");x.fillText("Which one are you? Free 4 minute check at inchargeofai.com",64,566);
+ img.src=cv.toDataURL("image/png");$("shDl").href=img.src;
+ cv.toBlob(b=>{cardBlob=b});
+ $("shLi").href="https://www.linkedin.com/sharing/share-offsite/?url="+encodeURIComponent(SHARE_URL);
+ const msg=t=>{$("shMsg").textContent=t};
+ $("shLi").onclick=()=>track("share","linkedin");$("shDl").onclick=()=>track("share","download");
+ $("shCopy").onclick=()=>{navigator.clipboard?.writeText(SHARE_URL).then(()=>msg("Link copied."),()=>msg(SHARE_URL));track("share","copy")};
+ const nat=$("shNative");const file=()=>cardBlob?new File([cardBlob],"my-ai-persona.png",{type:"image/png"}):null;
+ if(!navigator.share)nat.hidden=true;
+ nat.onclick=async()=>{const f=file(),d={title:"My AI persona",text:`I'm ${P[r.now].n}, ${P[r.now].nick}, today. Which one are you?`,url:SHARE_URL};try{if(f&&navigator.canShare&&navigator.canShare({files:[f]}))d.files=[f];await navigator.share(d);track("share","native")}catch(e){}}}
+if(TESTI.length){$("quotesBox").hidden=false;$("quotes").innerHTML=TESTI.map(t=>`<figure><blockquote style="margin:0">${esc(t.q)}</blockquote><figcaption>${esc(t.n)}, ${esc(t.r)}</figcaption></figure>`).join("")}
+track("view");
 renderMods();renderAuth();route();
 if(sb){$("bnr").textContent="Early version: checkout is simulated and no money is taken. Live sessions and reminders are real.";loadSessions();sb.auth.getSession().then(({data})=>{if(data.session)loadAccount(data.session)});sb.auth.onAuthStateChange((ev,ses)=>{if(ev==="SIGNED_IN"&&ses&&ses.user.id!==uid)setTimeout(()=>loadAccount(ses),0)})}
 if(complete()){doneQuiz();lead?showRes(false):showGate()}else renderQ();

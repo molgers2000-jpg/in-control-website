@@ -42,5 +42,9 @@ Recommended: verify the domain in your GitHub account (Settings > Pages under yo
 ## 4. Make yourself admin
 After the website is connected, log in once with your own email, then run `02_make_me_admin.sql` with your email filled in. The admin page (`#admin`) then saves sessions for everyone.
 
+## 5. Funnel counts (anonymous)
+
+SQL Editor: open `04_events.sql`, Run. The site then counts anonymous events (visit, quiz started, each answer, quiz finished, sign up, result, Module 1, full journey click, share) without cookies or personal data. Admins see the numbers at the top of the admin page (`#admin`), last 30 days.
+
 ## Privacy notice
 Add Supabase and Resend as processors in the privacy notice and accept their data processing agreements (both offer one in their dashboards). A mailbox such as privacy@inchargeofai.com is handy as the contact address; Resend only sends, so receiving mail needs a mail provider.
