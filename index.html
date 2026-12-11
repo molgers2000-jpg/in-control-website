@@ -165,6 +165,55 @@ textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:
 input[type=date],input[type=time],input[type=url]{width:100%;font:inherit;font-size:16px;padding:12px 14px;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 .mail{background:var(--panel);border-radius:12px;padding:16px;font-size:15px;white-space:pre-line}
 @media(max-width:860px){.adm{grid-template-columns:minmax(0,1fr)}}
+body.modv>section:not(#modview),body.modv>footer{display:none!important}
+#modview{padding:0}
+.mtop{background:#101418;color:#e9ecef;padding:clamp(18px,3vw,32px) max(5vw,16px) clamp(22px,3vw,36px);position:relative;overflow:hidden}
+.mtop::after{content:"";position:absolute;right:-120px;top:-160px;width:420px;height:420px;border-radius:50%;background:radial-gradient(closest-side,var(--mc),transparent);opacity:.35;pointer-events:none}
+.mtop a.back{color:#e9ecef;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.mtop .chip{display:inline-block;font-size:13px;font-weight:800;border-radius:99px;padding:2px 10px;background:var(--mc);color:#fff;margin-right:8px}
+.mtop h1{margin:10px 0 14px;max-width:24ch}
+.mbar{display:flex;align-items:center;gap:12px;max-width:560px;font-size:14px;font-weight:700}
+.mbar .t{flex:1;height:10px;border-radius:99px;background:#2a3138;overflow:hidden}
+.mbar .t i{display:block;height:100%;background:var(--y);transition:width .4s}
+.mgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);padding:clamp(18px,3vw,36px) max(5vw,16px);max-width:1340px;margin:0 auto;align-items:start}
+.stage{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 85% 10%,color-mix(in srgb,var(--mc) 70%,#fff 0%),transparent 60%),radial-gradient(90% 90% at 0% 100%,#000,transparent 70%),#101418;color:#fff;display:grid;align-content:end;padding:clamp(16px,3vw,30px);box-shadow:0 18px 40px rgba(16,20,24,.25)}
+.stage video,.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.stage .play{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:clamp(64px,10vw,96px);height:clamp(64px,10vw,96px);border-radius:50%;border:0;background:var(--y);color:#101418;cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 10px rgba(255,216,74,.22);transition:transform .2s}
+.stage .play:hover{transform:translate(-50%,-50%) scale(1.06)}
+.stage .play svg{width:40%;height:40%;margin-left:6%}
+.stage .meta{font-size:14px;font-weight:700;opacity:.85}
+.stage h2{color:#fff;margin:4px 0 0;font-size:clamp(20px,2.8vw,30px);max-width:26ch}
+.stage .soon{position:absolute;inset:auto 16px 16px auto;background:rgba(255,255,255,.12);backdrop-filter:blur(6px);border-radius:10px;padding:8px 12px;font-size:14px;max-width:60%}
+.stage .dots{position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1.5px) 0 0/18px 18px;pointer-events:none}
+.mcard{border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,24px);margin-top:18px;background:var(--bg)}
+.mcard h3{display:flex;align-items:center;gap:10px;font-size:19px}
+.mcard h3 i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:15px;background:var(--y);color:#101418}
+.judge{border-left:8px solid var(--y)}
+.judge .qq{font-size:clamp(18px,2.2vw,22px);font-weight:700;line-height:1.35;margin:8px 0 12px}
+.judge .saved{font-size:13px;color:var(--soft);min-height:1.2em;margin-top:6px}
+.take{list-style:none;padding:0;margin:8px 0 0;counter-reset:k;display:grid;gap:10px}
+.take li{position:relative;padding:12px 14px 12px 58px;border-radius:12px;background:var(--panel);font-weight:600}
+.take li::before{counter-increment:k;content:counter(k);position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:30px;font-weight:800;color:var(--mc);line-height:1}
+.practice{background:var(--y);color:#101418;border:0}
+.practice h3 i{background:#101418;color:var(--y)}
+.mnav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.side{position:sticky;top:84px}
+.plist{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.plist h3{margin:0;padding:14px 16px;border-bottom:1px solid var(--line);font-size:16px}
+.pl{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:0;border-bottom:1px solid var(--line);padding:12px 16px;cursor:pointer;min-height:56px}
+.pl:last-child{border-bottom:0}
+.pl:hover{background:var(--panel)}
+.pl.cur{background:var(--panel);box-shadow:inset 4px 0 0 var(--mc)}
+.pl .n{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:14px}
+.pl.dn .n{background:var(--mc);border-color:var(--mc);color:#fff}
+.pl.dn .n svg{width:16px;height:16px}
+.pl span:last-child{font-size:13px;color:var(--soft);white-space:nowrap}
+.nextc{border-radius:16px;padding:16px;margin-top:16px;background:var(--panel)}
+.nextc .no{font-size:13px;font-weight:800;color:var(--soft)}
+.celebrate{text-align:center;border:2px solid var(--ink);box-shadow:8px 8px 0 var(--y)}
+.celebrate svg{width:72px;height:72px}
+@media(max-width:900px){.mgrid{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(prefers-reduced-motion:reduce){.mbar .t i,.stage .play{transition:none}}
 .fmt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin:20px 0}
 .fmt div{border-radius:12px;padding:16px;background:var(--panel)}
 .fmt svg{width:34px;height:34px;margin-bottom:6px}
@@ -285,6 +334,8 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,
   <details><summary>Can I get my money back?</summary><p>Under EU law you have 14 days to withdraw from an online purchase. For digital content that right ends once you start a module, and you'll be asked to agree to that at checkout. <span class="ph">refund policy to confirm</span></p></details>
 </div></section>
 
+<section id="modview" hidden aria-live="polite"></section>
+
 <section class="band" id="admin" hidden><div class="wrap">
   <h2>Admin: live sessions</h2>
   <p>Every session you schedule here is added to every journey timeline straight away. Participants get an email reminder 3 days before and 1 hour before.</p>
@@ -367,6 +418,31 @@ const M=[
  {t:"Own the outcome",d:5,v:["Who is accountable when AI is wrong","Rules, data and the EU AI Act in plain words","Giving every automation an owner"],live:"Live session: accountability dilemmas"},
  {t:"Stay sharp for 2032",d:6,v:["How skills erode, and how to notice","The unplugged hour","Using AI as a tutor, not a crutch"],live:"Live session: your 2032 plan"}
 ];
+const MC=["--noor","--pieter","--eva","--daan","--sam","--noor","--pieter"];
+const LES=[
+ {q:["Think of the last time AI gave you a convincing answer. How would you have known if it was wrong?","Which persona do you recognise in yourself on a busy day, and why?","Before you watch: write in three lines what you think the answer is to a problem on your desk right now.","What is the real question behind the task you are working on today?"],
+  k:[["AI makes producing answers cheap, so judging them becomes the scarce skill.","Speed without judgment just moves errors faster.","In 2032 your value sits in deciding, not in drafting."],["Personas describe habits, not talent.","Habits drift as you use AI more, often without noticing.","Small daily routines decide where you end up in 2032."],["Write your own answer before you prompt.","Compare both answers, then decide what to keep.","People who judged first repeated misleading AI advice far less often: 26% against 47%."],["Start with the purpose and who the work is for.","Describe what good looks like before you ask.","Give AI context and limits, not just a command."]],
+  p:"Before each important prompt this week, write your own answer in three lines. Compare afterwards and note what AI added."},
+ {q:["What do you think an AI model actually does when it answers you?","Name one mistake you have seen AI make at work.","What would you need to see to trust an AI answer in your next report?"],
+  k:[["It predicts likely text; it does not look things up unless it is connected to sources.","Sounding fluent is not the same as being right.","Its knowledge has a cutoff date and gaps."],["Invented numbers, names and sources.","Confident answers to a slightly different question.","Exceptions and edge cases quietly left out."],["Ask for sources, assumptions and steps.","Check at least one claim by hand, every time.","If it cannot show its working, treat it as a draft."]],
+  p:"Collect three AI mistakes you catch this week, and write down how you spotted each one."},
+ {q:["Which part of your job would you never hand to AI, and why?","Who in your team would you ask to check AI-made work, and why them?","If AI did a task while you were away, how would you check it when you got back?"],
+  k:[["Delegate tasks, keep decisions.","Keep the work that builds your expertise.","The harder a result is to undo, the more human the check."],["Decide who does what before you start.","Agents need clear inputs, limits and an owner.","Colleagues are still the best second opinion."],["Define the expected output up front.","Build in one checkpoint you can verify quickly.","Keep a record of what was asked and what came back."]],
+  p:"Take one real task and split it into three parts: what AI does, what you do, and how you check it."},
+ {q:["What is the fastest check you could do on a number AI gives you?","Could you explain your last AI-assisted recommendation without notes?","When did AI last change your mind, and was it right?"],
+  k:[["Make a rough estimate before you look at the answer.","Check one source, one sum and one edge case.","Spend your checking time where mistakes cost most."],["If you cannot explain it, you do not own it yet.","Rebuild the reasoning in your own words.","Gaps in your explanation point to gaps in the work."],["Treat disagreement as useful information.","Ask why the two answers differ.","Decide on evidence, not on how confident it sounds."]],
+  p:"Apply the own-words test to every AI-assisted piece of work you sign off this week."},
+ {q:["Which step in your work exists only because it always has?","How would you show that AI made your work better, not just faster?","If you designed one of your workflows from scratch today, what would change?"],
+  k:[["Automating a useless step only makes waste faster.","Start from the purpose, not from the current process.","Removing a step can beat speeding it up."],["Hours saved is not the same as value created.","Track quality, decisions and outcomes.","Agree with your manager what better means."],["Map the steps and who decides at each one.","Put AI where it adds most, keep checks where it matters most.","Try the new way for two weeks, then adjust."]],
+  p:"Redesign one workflow on paper and ask a colleague for feedback before you change it."},
+ {q:["If AI-made work goes wrong under your name, who is responsible?","What information would you never paste into an AI tool?","Is there an automation at work that nobody really owns?"],
+  k:[["Whoever signs off owns the result.","\"The tool did it\" is never an answer.","Agree on approvals before the work starts, not after."],["Know which AI tools your employer allows.","Keep personal and confidential data out unless it is approved.","The EU AI Act asks employers to build AI literacy, so ask what yours offers."],["Every agent and automation needs a named owner.","Know how it can fail and how to switch it off.","Review automations the way you review people's work."]],
+  p:"List the AI tools and automations you use, and write down who owns each one."},
+ {q:["Which skill were you better at before you started using AI?","Which core task could you do without AI once a month?","How could AI teach you something instead of doing it for you?"],
+  k:[["Skills fade quietly when you stop practising them.","53% of employers see skills eroding; only 29% do something about it.","Notice the tasks you can no longer do without help."],["Practise a core task without AI on a regular basis.","Notice what has become harder, and train that.","Protect the habit when deadlines are tight; that is when it erodes."],["Ask for hints, not answers.","Let AI quiz you and challenge your reasoning.","In one study, learners who asked AI for answers did worst once AI was taken away."]],
+  p:"Book one unplugged hour in your calendar this month to do a core task without AI."}
+];
+let notes=store.get("icNotes",{});
 const recFor={daan:[3,1,6,5],pieter:[2,1,6,4],eva:[0,2,6,5],sam:[0,5,3,4],noor:[6,4,5]};
 
 const Q=[
@@ -487,12 +563,35 @@ tl.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();tl
 
 const dlg=$("dlg"),di=$("dlgIn");
 const openDlg=h=>{di.innerHTML=h+`<div class="nav" style="margin-top:16px"><span></span><button class="btn ghost" id="cls">Close</button></div>`;$("cls").addEventListener("click",()=>dlg.close());dlg.showModal()};
-const openModule=n=>{const x=M[n];const d=done[n]||[];
- openDlg(`<span class="no note">Module ${n+1}, ${D[x.d][0]}</span><h2>${x.t}</h2><div class="video"><div><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="none" stroke="#fff" stroke-width="2"/><path d="M22 17l18 11-18 11z" fill="#ffd84a"/></svg><p style="margin:8px auto 0">Video player placeholder. Videos still to be recorded and hosted.</p></div></div>
- <h3>Lessons</h3>${x.v.map((v,k)=>`<label class="lesson"><input type="checkbox" data-l="${k}" ${d.includes(k)?"checked":""}><span>${k+1}. ${v}</span><span>~8 min</span></label>`).join("")}
- ${upcoming()[0]?`<h3 style="margin-top:16px">Next live session</h3><p>${esc(upcoming()[0].title)}, ${fD(when(upcoming()[0]))} at ${fT(when(upcoming()[0]))}.</p>`:""}
- ${n===0?`<p class="note">Your practice task this week: before each important prompt, write your own answer in three lines. Compare afterwards.</p>`:""}`);
- di.querySelectorAll("[data-l]").forEach(c=>c.addEventListener("change",()=>{const s=new Set(done[n]||[]);c.checked?s.add(+c.dataset.l):s.delete(+c.dataset.l);done[n]=[...s];persist();renderMods()}))};
+const openModule=n=>{if(dlg.open)dlg.close();location.hash=`module-${n+1}`};
+let mLesson={};
+const PLAY=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l15 8-15 8z" fill="currentColor"/></svg>`;
+const renderModule=n=>{const x=M[n],L=LES[n],mv=$("modview");const has=n===0?!!lead:(owned.includes(n)||jny);const d=done[n]||[];
+ mv.style.setProperty("--mc",`var(${MC[n]})`);
+ const top=`<div class="mtop"><a class="back" href="#program">← Your journey</a><div style="margin-top:8px"><span class="chip">Module ${n+1}</span><span class="note" style="color:#9aa5af">${D[x.d][0]}</span></div><h1>${x.t}</h1><div class="mbar"><span class="t"><i style="width:${Math.round(d.length/x.v.length*100)}%"></i></span><span>${d.length} of ${x.v.length} lessons done</span></div></div>`;
+ if(!has){mv.innerHTML=top+`<div class="mgrid"><div><div class="stage"><div class="dots"></div><span class="meta">${x.v.length} lessons · about ${x.v.length*8} minutes</span><h2>${LOCK.replace('aria-hidden="true"','aria-hidden="true" style="width:28px;height:28px;vertical-align:-4px;margin-right:8px"')}This module is part of your journey</h2></div>
+  <div class="mcard"><h3>What you will learn</h3><ul class="take">${x.v.map(v=>`<li>${v}</li>`).join("")}</ul><div class="mnav">${lead?`<button class="btn ghost" data-buy="${n}">Unlock this module, €39</button><button class="btn yel" data-journey>Full journey, €149</button>`:`<a class="btn yel" href="#quiz">Take the quiz to start</a>`}</div></div></div><div></div></div>`;return}
+ let k=mLesson[n];if(k==null){k=x.v.findIndex((_,j)=>!d.includes(j));if(k<0)k=0}mLesson[n]=k;
+ const all=d.length>=x.v.length,key=`${n}-${k}`,vid=(x.vid||[])[k];
+ const nx=(()=>{const rec=recNow(),route=[0,...rec.filter(m=>m)],i2=route.indexOf(n);const nm=route.slice(i2+1).find(m=>(done[m]||[]).length<M[m].v.length);const s1=upcoming()[0];return {nm,s1}})();
+ mv.innerHTML=top+`<div class="mgrid"><div>
+  <div class="stage" id="stage"><div class="dots"></div><button class="play" id="playBtn" aria-label="Play lesson ${k+1}">${PLAY}</button><span class="meta">Lesson ${k+1} of ${x.v.length} · about 8 minutes</span><h2>${x.v[k]}</h2></div>
+  ${all?`<div class="mcard celebrate"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="var(--y)"/><path d="M22 37l9 9 19-21" fill="none" stroke="#101418" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>Module complete</h2><p style="margin-inline:auto">You moved one stage closer to the Navigator. ${nx.nm!=null?`Next on your journey: <b>Module ${nx.nm+1}, ${M[nx.nm].t}</b>.`:"You have finished every module on your route."}</p><div class="cta" style="justify-content:center">${nx.nm!=null?`<button class="btn yel" data-open="${nx.nm}">Go to Module ${nx.nm+1}</button>`:""}<a class="btn ghost" href="#program">Back to your journey</a></div></div>`:""}
+  <div class="mcard judge"><h3><i>1</i>Judge first</h3><p class="note" style="margin:0">Write your own answer before you watch. Afterwards, compare it with the lesson.</p><div class="qq">${L.q[k]}</div><label for="note" class="note">Your answer</label><textarea id="note" rows="4"></textarea><div class="saved" id="savedNote"></div></div>
+  <div class="mcard"><h3><i>2</i>Key takeaways</h3><ol class="take">${L.k[k].map(t=>`<li>${t}</li>`).join("")}</ol></div>
+  <div class="mcard practice"><h3><i>3</i>Practice this week</h3><p style="margin:0;font-weight:600">${L.p}</p></div>
+  <div class="mnav"><button class="btn ghost" id="prevL" ${k===0?"disabled":""}>Previous lesson</button><button class="btn ${d.includes(k)?"ghost":"yel"}" id="doneL">${d.includes(k)?"Done ✓ Mark as not done":k<x.v.length-1?"Mark as done and continue":"Mark as done"}</button></div>
+ </div>
+ <aside class="side"><div class="plist"><h3>Lessons</h3>${x.v.map((v,j)=>`<button class="pl${j===k?" cur":""}${d.includes(j)?" dn":""}" data-les="${j}"><span class="n">${d.includes(j)?CHECK:j+1}</span><span>${v}</span><span>8 min</span></button>`).join("")}</div>
+  ${nx.s1?`<div class="nextc"><span class="no">Next live session</span><h3 style="margin:4px 0">${esc(nx.s1.title)}</h3><span class="note">${fD(when(nx.s1))}, ${fT(when(nx.s1))}</span></div>`:""}
+  <div class="nextc"><span class="no">Next on your journey</span><h3 style="margin:4px 0">${nx.nm!=null&&nx.nm!==n?`Module ${nx.nm+1}: ${M[nx.nm].t}`:"You, the Navigator in 2032"}</h3><a href="#program">See your whole journey</a></div>
+ </aside></div>`;
+ const ta=$("note");ta.value=notes[key]||"";let t0=0;ta.addEventListener("input",()=>{notes[key]=ta.value;clearTimeout(t0);t0=setTimeout(()=>{store.set("icNotes",notes);$("savedNote").textContent="Saved on this device"},400)});
+ $("playBtn").addEventListener("click",()=>{const st=$("stage");if(vid){st.innerHTML=/youtube|vimeo/.test(vid)?`<iframe src="${esc(vid)}" allow="autoplay; fullscreen" allowfullscreen title="${esc(x.v[k])}"></iframe>`:`<video src="${esc(vid)}" controls autoplay></video>`;return}
+  if(!st.querySelector(".soon"))st.insertAdjacentHTML("beforeend",`<div class="soon"><b>This video is being recorded.</b> Use the judge first question and the takeaways below in the meantime.</div>`)});
+ $("prevL").addEventListener("click",()=>{mLesson[n]=k-1;renderModule(n);window.scrollTo(0,0)});
+ $("doneL").addEventListener("click",()=>{const s2=new Set(done[n]||[]);if(s2.has(k))s2.delete(k);else{s2.add(k);if(k<x.v.length-1)mLesson[n]=k+1}done[n]=[...s2];persist();renderMods();renderModule(n);window.scrollTo(0,0)});
+ mv.querySelectorAll("[data-les]").forEach(b2=>b2.addEventListener("click",()=>{mLesson[n]=+b2.dataset.les;renderModule(n);window.scrollTo(0,0)}))};
 const buy=n=>{const x=M[n];
  openDlg(`<h2>Unlock Module ${n+1}</h2><p><b>${x.t}</b>: ${x.v.length} videos, worksheet and practice tasks.</p><p>Price: <b>€39</b>, incl. VAT. Or take your <a href="#pricing" data-journey>full journey for €149</a>, live sessions included.</p>
  <label class="chk"><input type="checkbox" id="wd"><span>I want access straight away and understand that my 14 day right of withdrawal ends once I start the module.</span></label><p class="err" id="er2" role="alert"></p>
@@ -529,6 +628,7 @@ const loadAccount=async session=>{uid=session.user.id;
  persist();sync();renderAuth();gsec.hidden=true;
  if(complete()){doneQuiz();showRes(false)}else{rsec.hidden=true;i=Math.min(ans.filter(x=>x!=null).length,Q.length-1);renderQ()}
  renderMods();await loadSessions();route()};
+
 const loadSessions=async()=>{if(!sb)return;const {data,error}=await sb.from("live_sessions").select("id,title,starts_at,duration_min,description");if(error){console.warn(error);return}
  live=(data||[]).map(x=>{const d=new Date(x.starts_at);return{id:x.id,title:x.title,date:ymd(d),time:`${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`,dur:x.duration_min,desc:x.description}});
  if(isAdmin){const c=await sb.from("profiles").select("id",{count:"exact",head:true}).eq("reminders",true);rcLive=c.count||0}
@@ -543,7 +643,7 @@ const renderAdmin=()=>{const now=Date.now(),list=[...live].sort((a,b)=>when(a)-w
 $("af").addEventListener("submit",e=>{e.preventDefault();const t=$("at").value.trim(),d=$("ad").value,tm=$("ati").value;let m="";if(!t)m="Please add a title.";else if(!d||!tm)m="Please choose a date and time.";else if(new Date(`${d}T${tm}`).getTime()<Date.now())m="That moment is in the past.";$("aer").textContent=m;if(m)return;
  if(sb){(async()=>{const {data,error}=await sb.from("live_sessions").insert({title:t,starts_at:new Date(`${d}T${tm}`).toISOString(),duration_min:+$("adu").value,description:$("ade").value.trim()}).select("id").single();if(error){$("aer").textContent="Could not save: "+error.message;return}const l=$("al").value.trim();if(l)await sb.from("live_session_links").insert({session_id:data.id,meeting_link:l});$("af").reset();$("ati").value="19:30";await loadSessions();$("aer").textContent="Scheduled. It now shows on every journey timeline."})();return}
  live.push({id:Date.now().toString(36),title:t,date:d,time:tm,dur:+$("adu").value,desc:$("ade").value.trim(),link:$("al").value.trim()});store.set("icLive",live);$("af").reset();$("ati").value="19:30";renderAdmin();renderMods();$("aer").textContent="Scheduled. It now shows on every journey timeline."});
-const route=()=>{const a=location.hash==="#admin";document.body.classList.toggle("adm",a);$("admin").hidden=!a;if(a){renderAdmin();window.scrollTo(0,0)}};
+const route=()=>{const a=location.hash==="#admin",mm=/^#module-([1-7])$/.exec(location.hash);document.body.classList.toggle("adm",a);$("admin").hidden=!a;document.body.classList.toggle("modv",!!mm);$("modview").hidden=!mm;if(a){renderAdmin();window.scrollTo(0,0)}if(mm){renderModule(+mm[1]-1);window.scrollTo(0,0)}else if(!a&&location.hash.length>1){const el=document.getElementById(location.hash.slice(1));if(el)setTimeout(()=>el.scrollIntoView(),0)}};
 window.addEventListener("hashchange",route);
 document.addEventListener("click",e=>{const o=e.target.closest("[data-open]"),b=e.target.closest("[data-buy]"),dl=e.target.closest("[data-del]"),lg=e.target.closest("[data-login]");
  if(dl){if(sb){sb.from("live_sessions").delete().eq("id",dl.dataset.del).then(({error})=>{if(error)$("aer").textContent="Could not remove: "+error.message;loadSessions()})}else{live=live.filter(x=>x.id!==dl.dataset.del);store.set("icLive",live);renderAdmin();renderMods()}}
