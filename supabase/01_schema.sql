@@ -130,3 +130,18 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function public.reminder_recipients(uuid, text) from public, anon, authenticated;
 grant execute on function public.reminder_recipients(uuid, text) to service_role;
+
+-- 6. Table permissions for the website (newer Supabase projects do not grant these automatically).
+grant usage on schema public to anon, authenticated;
+grant select on public.live_sessions to anon, authenticated;
+grant select on public.profiles to authenticated;
+grant update (first_name, country, marketing_consent, reminders) on public.profiles to authenticated;
+grant select, insert, update, delete on public.quiz_results to authenticated;
+grant select, insert, update, delete on public.progress to authenticated;
+grant select, insert on public.purchases to authenticated;
+grant insert, update, delete on public.live_sessions to authenticated;
+grant select, insert, update, delete on public.live_session_links to authenticated;
+grant select on public.reminder_log to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+-- The reminder function uses the service role.
+grant select, insert, update, delete on all tables in schema public to service_role;
