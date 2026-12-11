@@ -55,5 +55,9 @@ SQL Editor: open `04_events.sql`, Run. The site then counts anonymous events (vi
 
 Authentication > Emails > Templates: paste `email_templates/magic_link.html` into **Magic Link** and **Confirm signup**. Subject: "Your link to In Charge of AI".
 
+## 8. Social proof count
+
+SQL Editor: open `06_public_count.sql`, Run. From 25 finished checks in 30 days, the hero shows "N people took the check in the last 30 days", counted from real events only.
+
 ## Privacy notice
 Add Supabase and Resend as processors in the privacy notice and accept their data processing agreements (both offer one in their dashboards). A mailbox such as privacy@inchargeofai.com is handy as the contact address; Resend only sends, so receiving mail needs a mail provider.
