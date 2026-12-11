@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stay in control of your work with AI</title>
+<title>In Charge of AI</title>
 <meta name="claude:search" content="Landing page and working demo of an AI career resilience program for employees worried about the future of their job. It explains the problem and a seven dimension AI literacy framework, offers a persona quiz with account sign-up and login, then a left to right journey timeline of the modules you need plus scheduled live sessions. Includes a demo admin page for scheduling live sessions with email reminders. Simulated checkout.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -198,14 +198,14 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,
 <body>
 <div class="demo">Demo version. Nothing you type is sent anywhere: sign-up and payments are simulated and stored only in this browser.</div>
 <header class="top"><div class="wrap">
-  <a class="logo" href="#top"><i></i>In Control <span class="ph" title="Working name, to be decided">working name</span></a>
+  <a class="logo" href="#top"><i></i>In Charge of AI</a>
   <nav><a href="#problem">The problem</a><a href="#framework">Framework</a><a href="#program">Learning path</a><a href="#faq">FAQ</a></nav>
   <span id="hi" class="note"></span><button class="btn ghost" id="loginBtn">Log in</button><a class="btn" href="#quiz">Take the quiz</a>
 </div></header>
 
 <section class="band" id="top"><div class="wrap hero">
   <div>
-    <h1>AI is changing your job. Make sure you stay the one in control.</h1>
+    <h1>AI is changing your job. Make sure you stay in charge.</h1>
     <p class="lede">By 2032 almost everyone works with AI. The people who thrive won't be the fastest prompters. They'll be the ones who <span class="key">know what to achieve, what to delegate, what to challenge and what to stay accountable for.</span></p>
     <div class="cta"><a class="btn yel" href="#quiz">Find your AI persona, 3 minutes</a><a class="btn ghost" href="#program">See the learning path</a></div>
     <p class="note">Free quiz. Your personal result and Module 1 are free.</p>
@@ -306,7 +306,7 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,
 </div></section>
 
 <footer class="band"><div class="wrap cols">
-  <div><a class="logo" href="#top"><i></i>In Control</a><p class="note" style="margin-top:8px">AI career resilience for people who want to stay valuable in 2032.</p></div>
+  <div><a class="logo" href="#top"><i></i>In Charge of AI</a><p class="note" style="margin-top:8px">AI career resilience for people who want to stay valuable in 2032. inchargeofai.com</p></div>
   <div><h3>Privacy notice (draft)</h3><p class="note">Controller: <span class="ph">company name and address</span>. We process your name, email and country to deliver your quiz result and Module 1 (performance of a contract, GDPR art. 6(1)(b)), and send updates only with your consent (art. 6(1)(a)), which you can withdraw at any time. Data stored with <span class="ph">email provider</span>, kept until you unsubscribe or ask for deletion. Contact <span class="ph">privacy email</span>.</p></div>
   <div><h3>Demo status</h3><p class="note">Not connected yet: login, email tool, payment provider, video hosting, domain. <a href="#admin">Admin page (demo)</a><br><button class="btn ghost" id="wipe" style="margin-top:8px">Clear my demo data</button></p></div>
 </div></footer>
@@ -409,7 +409,7 @@ const showGate=()=>{const r=score();gsec.hidden=false;
   <div class="f"><label for="nm">First name</label><input type="text" id="nm" autocomplete="given-name" required></div>
   <div class="f"><label for="em">Email</label><input type="email" id="em" autocomplete="email" required></div>
   <div class="f"><label for="ct">Country</label><select id="ct" autocomplete="country-name" required><option value="">Choose your country</option><optgroup label="European Union">${EU.map(c=>`<option>${c}</option>`).join("")}</optgroup><optgroup label="Other">${OTHER.map(c=>`<option>${c}</option>`).join("")}</optgroup></select></div>
-  <label class="chk"><input type="checkbox" id="c1"><span>I agree that In Control uses my name, email and country to send my result and give me access to Module 1, as described in the <a href="#privacy" id="pv">privacy notice</a>. <b>Required.</b></span></label>
+  <label class="chk"><input type="checkbox" id="c1"><span>I agree that In Charge of AI uses my name, email and country to send my result and give me access to Module 1, as described in the <a href="#privacy" id="pv">privacy notice</a>. <b>Required.</b></span></label>
   <label class="chk"><input type="checkbox" id="c2"><span>Yes, send me occasional tips and news about new modules and live sessions. Optional, unsubscribe any time.</span></label>
   <p class="err" id="er" role="alert"></p>
   <button class="btn yel" type="submit">Create account and show my result</button> <button class="btn ghost" type="button" data-login>I already have an account</button>
@@ -504,7 +504,7 @@ $("loginBtn").addEventListener("click",()=>lead?logout():login());
 document.addEventListener("change",e=>{if(e.target.matches("[data-remind]")){remind=e.target.checked;persist();renderMods()}});
 const renderAdmin=()=>{const now=Date.now(),list=[...live].sort((a,b)=>when(a)-when(b)),rc=Object.values(accts).filter(a=>a.remind!==false).length;
  $("alist").innerHTML=list.length?list.map(x=>{const d=when(x),r1=new Date(d.getTime()-3*864e5),r2=new Date(d.getTime()-36e5),st=t=>t.getTime()<now?"would have been sent":"planned";return `<div class="ses"><b>${esc(x.title)}</b>${x.sample?` <span class="ph">example</span>`:""}<div>${fD(d)}, ${fT(d)}, ${x.dur} min${d.getTime()<now?" (past)":""}</div><ul><li>Reminder 1: ${fD(r1)} ${fT(r1)}, ${st(r1)}</li><li>Reminder 2: ${fD(r2)} ${fT(r2)}, ${st(r2)}</li><li>Recipients: ${rc} account${rc===1?"":"s"} with reminders on (in this browser)</li></ul><button class="btn ghost" data-del="${esc(x.id)}">Remove</button></div>`}).join(""):`<p class="note">No sessions yet. Schedule one with the form.</p>`;
- const n=upcoming()[0];$("amail").textContent=n?`Subject: Reminder: ${n.title}, ${fD(when(n))} at ${fT(when(n))}\n\nHi [first name],\n\nYour live session "${n.title}" starts on ${fD(when(n))} at ${fT(when(n))} and lasts ${n.dur} minutes.\n\n${n.desc||""}\n\nJoin here: ${n.link||"[meeting link]"}\n\nSee you there!\n\nYou get this email because you're on an In Control journey. Turn off reminders in your journey.`:"Schedule a session to see the reminder email."};
+ const n=upcoming()[0];$("amail").textContent=n?`Subject: Reminder: ${n.title}, ${fD(when(n))} at ${fT(when(n))}\n\nHi [first name],\n\nYour live session "${n.title}" starts on ${fD(when(n))} at ${fT(when(n))} and lasts ${n.dur} minutes.\n\n${n.desc||""}\n\nJoin here: ${n.link||"[meeting link]"}\n\nSee you there!\n\nYou get this email because you're on an In Charge of AI journey. Turn off reminders in your journey.`:"Schedule a session to see the reminder email."};
 $("af").addEventListener("submit",e=>{e.preventDefault();const t=$("at").value.trim(),d=$("ad").value,tm=$("ati").value;let m="";if(!t)m="Please add a title.";else if(!d||!tm)m="Please choose a date and time.";else if(new Date(`${d}T${tm}`).getTime()<Date.now())m="That moment is in the past.";$("aer").textContent=m;if(m)return;
  live.push({id:Date.now().toString(36),title:t,date:d,time:tm,dur:+$("adu").value,desc:$("ade").value.trim(),link:$("al").value.trim()});store.set("icLive",live);$("af").reset();$("ati").value="19:30";renderAdmin();renderMods();$("aer").textContent="Scheduled. It now shows on every journey timeline."});
 const route=()=>{const a=location.hash==="#admin";document.body.classList.toggle("adm",a);$("admin").hidden=!a;if(a){renderAdmin();window.scrollTo(0,0)}};

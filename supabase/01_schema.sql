@@ -1,4 +1,4 @@
--- In Control: database setup. Paste into Supabase > SQL Editor and press Run, once.
+-- In Charge of AI: database setup. Paste into Supabase > SQL Editor and press Run, once.
 
 -- 1. Profiles: one row per person, created automatically when they sign up.
 create table public.profiles (

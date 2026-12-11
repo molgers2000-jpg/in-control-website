@@ -1,26 +1,40 @@
-# Connecting Supabase and Resend
+# Setting up inchargeofai.com, Supabase and Resend
 
-About 30 to 45 minutes of clicking. Never paste secret keys (Supabase secret/service key, Resend API key) in chat or in this repository. The Supabase **Project URL** and **publishable key** are safe to share: they are meant to be in the website.
+Never paste secret keys (Supabase secret/service key, Resend API key) in chat or in this repository. The Supabase **Project URL** and **publishable key** are safe to share: they are meant to be in the website.
+
+## 0. Point the domain at the website (GitHub Pages)
+At the company where you bought inchargeofai.com, open the DNS settings and add:
+
+| Type | Name / host | Value |
+|---|---|---|
+| CNAME | `www` | `molgers2000-jpg.github.io` |
+| A | `@` | `185.199.108.153` |
+| A | `@` | `185.199.109.153` |
+| A | `@` | `185.199.110.153` |
+| A | `@` | `185.199.111.153` |
+
+Remove any existing "parking" A or CNAME records for `@` and `www` first. Then in GitHub: repository **Settings > Pages > Custom domain**, enter `www.inchargeofai.com`, Save. When the check turns green (minutes to a few hours), tick **Enforce HTTPS** (can take up to 24 hours to appear). Both `inchargeofai.com` and `www.inchargeofai.com` will then open the site.
+Recommended: verify the domain in your GitHub account (Settings > Pages under your profile > Add a domain) so nobody else can claim it.
 
 ## 1. Supabase project
-1. Create an account at supabase.com and a **new project**. Pick region **Central EU (Frankfurt)** or another EU region (GDPR). Save the database password in your password manager.
+1. Create an account at supabase.com and a **new project**. Pick an EU region such as **Central EU (Frankfurt)** (GDPR). Save the database password in your password manager.
 2. **SQL Editor** > New query > paste `01_schema.sql` > Run.
-3. **Authentication > URL Configuration**: set Site URL to `https://molgers2000-jpg.github.io/in-control-website/` and add the same address under Redirect URLs.
+3. **Authentication > URL Configuration**: Site URL `https://www.inchargeofai.com/`. Under Redirect URLs add `https://www.inchargeofai.com/**` and `https://molgers2000-jpg.github.io/in-control-website/**`.
 4. **Project Settings > API Keys**: copy the **Project URL** and the **publishable key** (starts with `sb_publishable_`) and send them to Claude.
 
-## 2. Resend
+## 2. Resend (email from @inchargeofai.com)
 1. Create an account at resend.com.
-2. **Domains** > Add domain. Resend can only send to other people from a domain you own and verify, so this needs your domain (add the DNS records it shows at your domain provider). Choose the EU region if offered.
-3. **API Keys** > Create API key (sending access). Keep it for step 4, do not share it.
-4. Login emails through Resend: in Supabase **Authentication > Emails > SMTP Settings**, enable custom SMTP and copy host, port, username and password from Resend's SMTP page. Sender for example `login@yourdomain.com`, name `In Control`. Without this, Supabase's built-in email has strict hourly limits and fixed templates.
+2. **Domains** > Add domain > `inchargeofai.com` (choose the EU region if offered). Resend shows a few DNS records (MX, TXT for SPF and DKIM). Add them at your domain provider, next to the ones from step 0, then press Verify in Resend.
+3. **API Keys** > Create API key with sending access. Keep it for step 3, do not share it.
+4. Login emails: in Supabase **Authentication > Emails > SMTP Settings**, enable custom SMTP and copy host, port, username and password from Resend's SMTP page. Sender email `login@inchargeofai.com`, sender name `In Charge of AI`.
 
 ## 3. Reminder function
 1. Supabase **Edge Functions** > Deploy a new function > Via editor. Name it `send-reminders`, paste `functions/send-reminders/index.ts`, deploy.
 2. In the function's settings, switch **off** "Verify JWT" (it is protected by its own secret instead).
 3. **Edge Functions > Secrets**, add:
    - `RESEND_API_KEY`: the key from Resend
-   - `REMINDER_FROM`: e.g. `In Control <reminders@yourdomain.com>`
-   - `SITE_URL`: `https://molgers2000-jpg.github.io/in-control-website/`
+   - `REMINDER_FROM`: `In Charge of AI <sessions@inchargeofai.com>`
+   - `SITE_URL`: `https://www.inchargeofai.com/`
    - `CRON_SECRET`: a long random string you make up
 4. **Database > Extensions**: enable `pg_cron` and `pg_net`.
 5. SQL Editor: open `03_schedule.sql`, fill in your project address and the same `CRON_SECRET`, Run. Reminders are now checked every 15 minutes.
@@ -29,4 +43,4 @@ About 30 to 45 minutes of clicking. Never paste secret keys (Supabase secret/ser
 After the website is connected, log in once with your own email, then run `02_make_me_admin.sql` with your email filled in. The admin page (`#admin`) then saves sessions for everyone.
 
 ## Privacy notice
-Add Supabase and Resend as processors in the privacy notice and accept their data processing agreements (both offer one in their dashboards).
+Add Supabase and Resend as processors in the privacy notice and accept their data processing agreements (both offer one in their dashboards). A mailbox such as privacy@inchargeofai.com is handy as the contact address; Resend only sends, so receiving mail needs a mail provider.

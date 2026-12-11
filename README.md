@@ -1,4 +1,4 @@
-# In Control (working name)
+# In Charge of AI
 
 First demo version of an AI career resilience website: landing page, persona quiz, sign-up, results and learning path.
 

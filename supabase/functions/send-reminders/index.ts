@@ -1,6 +1,6 @@
 // Sends live session reminders: 3 days before and 1 hour before.
 // Runs every 15 minutes (see 03_schedule.sql). Needs these function secrets:
-// RESEND_API_KEY, REMINDER_FROM (e.g. "In Control <reminders@yourdomain.com>"), SITE_URL, CRON_SECRET.
+// RESEND_API_KEY, REMINDER_FROM (e.g. "In Charge of AI <reminders@yourdomain.com>"), SITE_URL, CRON_SECRET.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
 ${s.description ? `<p>${esc(s.description)}</p>` : ""}
 ${link ? `<p><a href="${esc(link)}">Join the session</a></p>` : ""}
 <p>See you there!</p>
-<p style="color:#5b6670;font-size:13px">You get this email because you are on an In Control journey. <a href="${esc(site)}#program">Turn off reminders</a> in your journey.</p>`,
+<p style="color:#5b6670;font-size:13px">You get this email because you are on an In Charge of AI journey. <a href="${esc(site)}#program">Turn off reminders</a> in your journey.</p>`,
         }));
         const r = await fetch("https://api.resend.com/emails/batch", {
           method: "POST",
