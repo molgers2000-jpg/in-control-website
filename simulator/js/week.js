@@ -13,7 +13,7 @@ export const initWeek = ctx => { X = ctx };
 /* ---------- state and access ---------- */
 const W = () => { const s = S.get(); if (!s.week) s.week = { days: {}, tests: [], achievements: {}, checklist: false }; return s.week };
 const PROD = /(^|\.)inchargeofai\.com$|github\.io$/.test(location.hostname);
-export const previewAccess = () => !CONFIG.paymentsOpen && (!PROD || !!S.get().preview);
+export const previewAccess = () => !CONFIG.payments.open && (!PROD || !!S.get().preview);
 export const owns = p => !!(S.get().entitlements || {})[p] || previewAccess();
 export const dayDone = id => !!W().days[id]?.done;
 export const nextDay = () => WEEK.find(d => !dayDone(d.id)) || null;
@@ -21,8 +21,8 @@ export const checker = () => W().achievements.checker || null;
 export function dayState(id) {
   const i = WEEK.findIndex(d => d.id === id), d = WEEK[i];
   if (!d) return "none";
-  if (i > 0 && !dayDone(WEEK[i - 1].id)) return "later";
   if (!d.free && !owns("think")) return "locked";
+  if (i > 0 && !dayDone(WEEK[i - 1].id)) return "later";
   return dayDone(id) ? "done" : "open";
 }
 const st = (extra = {}) => ({ days: W().days, agreements: S.get().agreements || {}, ...extra });

@@ -3,7 +3,8 @@
 export const CONFIG = {
   assistantName: "Sam",
   currency: "€",
-  paymentsOpen: false, // true once a payment provider is connected (test mode first)
+  // Stripe. Set open: true after the setup steps in supabase/SETUP.md (section 9). mode "test" shows the test card hint.
+  payments: { open: false, mode: "test", provider: "stripe" },
   products: {
     think:    { order: 1, verb: "Think",    title: "Can I trust AI?",            promise: "I want to feel confident using AI.",                                         achievement: "Checker",    price: 9,  unit: "Answer",   status: "building" },
     create:   { order: 2, verb: "Create",   title: "Can I make AI work for me?", promise: "I want to produce better work with AI.",                                     achievement: "Pilot",      price: 29, unit: "Task",     status: "planned" },

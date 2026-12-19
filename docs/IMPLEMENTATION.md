@@ -35,8 +35,11 @@ Status per phase of [SPEC.md](SPEC.md). [x] done, [~] partly, [ ] not started. U
 - [x] Verification checklist (copy, add to toolkit, included in the exported manual), Meet your Monday self from real answers
 - [x] Create preview: open text first instruction, Sam responds to purpose and audience, honest "in development" note
 - [x] Access rules: Monday free; Tuesday to Friday need Think; days unlock in order, no time gates; preview access on non production hosts or with `?preview=1` while payments are closed
-- [ ] Accounts in the simulator (reuse Supabase magic link), move progress to `07_simulator.sql`
-- [ ] Stripe test mode (Menno chose Stripe, 19 Dec): Checkout session edge function, webhook writes `entitlements`, migration of old demo purchases
+- [x] Log in inside the simulator (Supabase magic link, menu), entitlements loaded after login
+- [ ] Move progress (receipts, manual, achievements) from the browser to `07_simulator.sql`
+- [x] Stripe test mode code (Menno chose Stripe, 19 Dec): `create-checkout` (price from the products table, invoice, billing country) and `stripe-webhook` (signature checked, idempotent) write `entitlements` (`08_payments.sql`); thank you page waits for access; test card hint
+- [ ] Stripe switched on: needs Menno's setup (SETUP.md section 9), then `payments.open = true`
+- [ ] Migration of old demo purchases (none are real payments; map only if Menno wants)
 - [ ] Verifiable achievement records (server side assessment), certificate and LinkedIn share
 - [ ] Working world variants for the Think week (currently one shared workplace story for everyone)
 - [ ] Optional 14 question diagnostic ported without levels (placement only)
@@ -95,3 +98,11 @@ Status per phase of [SPEC.md](SPEC.md). [x] done, [~] partly, [ ] not started. U
 **7. Needs external setup.** A Stripe account in test mode: Menno adds the test secret key and webhook secret as Supabase secrets (steps will be in `supabase/SETUP.md`).
 
 **8. Next.** Phase 2 part 2: accounts plus Stripe test mode.
+
+# Phase 2 report, part 2 (19 December 2026)
+
+**Implemented.** Stripe test mode payments and accounts. `supabase/08_payments.sql` (products with prices, entitlements, read only for the owner), edge functions `create-checkout` and `stripe-webhook`, log in from the simulator menu or at checkout, a thank you page that waits for access, and `payments` settings in `config.js`. When payments are open, preview access switches off and Tuesday to Friday need the Think entitlement.
+
+**Not tested end to end.** This container can't reach Supabase or Stripe. Tested here: the closed and open payment screens, locked days, and the full week in preview. The live flow needs Menno's setup, then one test purchase with card 4242.
+
+**Needs Menno.** SETUP.md section 9: run 08, create a Stripe test account, deploy two functions, add two secrets and the webhook, and add the simulator redirect URL.

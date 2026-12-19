@@ -3,28 +3,7 @@
 -- Design rules: content is versioned, every decision is stored with who did what (agency),
 -- payments buy entitlements, achievements are only written by the assessment function, never by the client.
 
--- Catalogue: products and prices live in data, not code.
-create table if not exists public.products (
-  id text primary key,                       -- think, create, delegate, lead, society_month, society_year, event_masterclass ...
-  kind text not null check (kind in ('experience','membership','event','specialist')),
-  title text not null,
-  price_cents int not null,
-  currency text not null default 'EUR',
-  achievement text,                          -- Checker, Pilot, AI Manager, Navigator
-  sort int not null default 0,
-  active boolean not null default true
-);
-
--- What a person may access, from a purchase, a trial, an employer credit or a migration of an old purchase.
-create table if not exists public.entitlements (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users(id) on delete cascade,
-  product_id text not null references public.products(id),
-  source text not null check (source in ('purchase','trial','corporate','migration','gift','demo')),
-  starts_at timestamptz not null default now(),
-  ends_at timestamptz,                       -- null = permanent (one time purchases)
-  created_at timestamptz not null default now()
-);
+-- Products and entitlements are in 08_payments.sql (ready to run).
 
 -- Authored scenarios. Versioned so old attempts stay explainable after content changes.
 create table if not exists public.scenarios (
@@ -94,8 +73,6 @@ create table if not exists public.preferences (
   email_live boolean not null default true
 );
 
-alter table public.products enable row level security;
-alter table public.entitlements enable row level security;
 alter table public.scenarios enable row level security;
 alter table public.attempts enable row level security;
 alter table public.decisions enable row level security;
@@ -103,9 +80,7 @@ alter table public.achievements enable row level security;
 alter table public.manual_items enable row level security;
 alter table public.preferences enable row level security;
 
-create policy "products readable" on public.products for select using (true);
 create policy "published scenarios readable" on public.scenarios for select using (published_at is not null or public.is_admin());
-create policy "own entitlements" on public.entitlements for select using (user_id = auth.uid() or public.is_admin());
 create policy "own attempts" on public.attempts for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "own decisions" on public.decisions for all
   using (exists (select 1 from public.attempts a where a.id = attempt_id and a.user_id = auth.uid()))
@@ -113,13 +88,4 @@ create policy "own decisions" on public.decisions for all
 create policy "own achievements read" on public.achievements for select using (user_id = auth.uid() or public.is_admin());
 create policy "own manual" on public.manual_items for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "own preferences" on public.preferences for all using (user_id = auth.uid()) with check (user_id = auth.uid());
--- No insert policy on entitlements or achievements: only server functions (payment webhook, assessment) write them.
-
-insert into public.products (id, kind, title, price_cents, achievement, sort) values
-  ('think','experience','Can I trust AI?',900,'Checker',1),
-  ('create','experience','Can I make AI work for me?',2900,'Pilot',2),
-  ('delegate','experience','Can I delegate work to AI?',4900,'AI Manager',3),
-  ('lead','experience','Can I lead a digital team?',6900,'Navigator',4),
-  ('society_month','membership','Navigator Society, monthly',900,null,10),
-  ('society_year','membership','Navigator Society, yearly',8900,null,11)
-on conflict (id) do nothing;
+-- No insert policy on achievements: only a server side assessment function writes them.

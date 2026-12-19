@@ -17,6 +17,50 @@ const sb = (/(^|\.)inchargeofai\.com$|github\.io$/.test(location.hostname) && wi
 const clean = s => s == null ? null : String(s).toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 40);
 export function track(ev, detail) { try { if (sb) sb.from("events").insert({ event: clean(ev), detail: clean(detail) }).then(({ error }) => error && console.warn("track", error.message)) } catch (e) {} }
 
+/* ---------- Account and access (Supabase magic link, Stripe via edge functions) ---------- */
+let user = null;
+async function refreshAccess() {
+  if (!sb) return;
+  const { data: { session } } = await sb.auth.getSession(); user = session?.user || null;
+  $("#acctBtn").textContent = user ? "Log out" : "Log in";
+  if (!user) return;
+  const { data, error } = await sb.from("entitlements").select("product_id");
+  if (error) return console.warn("entitlements", error.message);
+  S.update(s => { s.entitlements = {}; (data || []).forEach(e => s.entitlements[e.product_id] = true) });
+}
+function loginDialog(why = "") {
+  if (!sb) return openDialog(`<h2>Log in</h2><p>Accounts work on inchargeofai.com. In this preview everything stays in your browser.</p>`);
+  openDialog(`<h2>Log in</h2>${why ? `<p>${esc(why)}</p>` : ""}<p>Enter your email and we'll send you a login link. No password needed.</p>
+    <form id="lgf" novalidate><label class="lab" for="lem">Email</label><input type="text" inputmode="email" autocomplete="email" id="lem"><p class="small" id="lgm" role="status" style="margin:8px 0 0"></p>
+    <p class="small">We use your email only to log you in and give you access to what you bought, as described in the <a href="../#privacy">privacy notice</a>.</p>
+    <div class="actions" style="margin-top:8px"><button class="btn" type="submit" id="lgb">Send me a login link</button></div></form>`, d => {
+    d.querySelector("#lgf").addEventListener("submit", async e => { e.preventDefault();
+      const em = d.querySelector("#lem").value.trim(), m = d.querySelector("#lgm");
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { m.textContent = "Please enter a valid email address."; return }
+      d.querySelector("#lgb").disabled = true;
+      const { error } = await sb.auth.signInWithOtp({ email: em, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
+      d.querySelector("#lgb").disabled = false;
+      m.textContent = error ? "That didn't work: " + error.message : `Check your inbox: we sent a login link to ${em}.`;
+      track(error ? "sim_login_error" : "sim_login_sent") });
+  });
+}
+async function buy(product) {
+  track("sim_buy_click", product);
+  if (!CONFIG.payments.open || !sb) return toast("Payments aren't open yet.");
+  if (!user) return loginDialog(`To keep your ${CONFIG.products[product].verb} week on any device, we need your email first.`);
+  const b = $("#buy"); if (b) { b.disabled = true; b.textContent = "Opening secure checkout…" }
+  const { data, error } = await sb.functions.invoke("create-checkout", { body: { product } });
+  if (error || !data?.url) { if (b) { b.disabled = false; b.textContent = "Try again" } return toast(data?.error || "Checkout could not start. Please try again.") }
+  location.href = data.url;
+}
+async function drawPaid(product) {
+  show(`<section class="stage rise"><p class="kick">Payment received</p><h1>Thank you.</h1><p class="lede" id="pm">Setting up your ${esc(CONFIG.products[product]?.verb || "")} week…</p></section>`, "today");
+  for (let i = 0; i < 10; i++) { await refreshAccess(); if (S.get().entitlements?.[product]) break; await new Promise(r => setTimeout(r, 1500)) }
+  const ok = !!S.get().entitlements?.[product]; track(ok ? "sim_paid" : "sim_paid_pending", product);
+  $("#pm").textContent = ok ? "Your week is ready. Your access stays yours; the achievement you earn by passing Friday." : "Your payment is in, but access is taking longer than usual. Refresh this page in a minute, or email us and we'll sort it out.";
+  if (ok) $("#pm").insertAdjacentHTML("afterend", `<div class="actions"><a class="btn" href="#/think">Go to my week</a></div>`);
+}
+
 const done = () => !!S.lastAttempt("discovery");
 const greet = () => { const h = new Date().getHours(); return h < 12 ? "Good morning." : h < 18 ? "Good afternoon." : "Good evening." };
 
@@ -179,9 +223,10 @@ function drawThink() {
     <ol class="week">${WEEK.map(d => { const s = dayState(d.id); return `<li><span class="d">${d.day.slice(0, 3)}</span><span class="n">${esc(d.title)}${d.free ? ` <span class="badge">Free</span>` : ""}</span><span class="s">${s === "open" || s === "done" ? `<a class="btn sm ${s === "done" ? "ghost" : ""}" href="#/play/${d.id}">${s === "done" ? "Replay" : "Play"}</a>` : `<span class="small">${label[s]}</span>`}</span></li>` }).join("")}</ol>
     <div class="card paper"><p class="lab">What you keep</p><p style="margin:0">Your Decision Receipts, a personal verification checklist, a chapter for your AI Operating Manual, and the <b>${esc(p.achievement)}</b> achievement once you pass Friday's test.</p></div>
     ${owns("think") ? (previewAccess() ? `<p class="small"><span class="dev">Preview access</span> Payments aren't open yet, so the whole week is open for testing. Nothing is charged.</p>` : `<p class="small"><span class="badge ok">Yours</span> You own the Think week.</p>`)
-      : `<div class="card"><p class="lab">One time price</p><p style="font-size:28px;font-weight:800;margin:0">${price("think")}</p><p class="small" style="margin:4px 0 12px">Yours to keep, no subscription. Paying gives you the week; the achievement is earned by passing it, with free retries.</p><p class="small" style="margin:0">Payments open soon. Monday is free to play now.</p></div>`}
+      : `<div class="card"><p class="lab">One time price</p><p style="font-size:28px;font-weight:800;margin:0">${price("think")}</p><p class="small" style="margin:4px 0 12px">Yours to keep, no subscription. Paying gives you the week; the achievement is earned by passing it, with free retries.</p>${CONFIG.payments.open ? `<button class="btn" id="buy">Get the week, ${price("think")}</button>${CONFIG.payments.mode === "test" ? `<p class="small" style="margin:10px 0 0"><span class="dev">Test mode</span> No money is taken. Use card 4242 4242 4242 4242, any future date, any code.</p>` : ""}` : `<p class="small" style="margin:0">Payments open soon. Monday is free to play now.</p>`}</div>`}
     <div class="actions"><a class="btn ghost" href="#/today">Back to Today</a></div>
   </section>`, "today");
+  $("#buy")?.addEventListener("click", () => buy("think"));
 }
 
 /* ---------- Today ---------- */
@@ -298,7 +343,7 @@ function wireMenu() {
   document.addEventListener("click", e => { if (!m.hidden && !m.contains(e.target)) close() });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !m.hidden) { close(); b.focus() } });
   m.addEventListener("click", e => { const a = e.target.closest("[data-m]"); if (!a) return; close();
-    ({ world: () => drawContexts(true), privacy, sam: aboutSam })[a.dataset.m]() });
+    ({ world: () => drawContexts(true), privacy, sam: aboutSam, acct: async () => { if (user) { await sb.auth.signOut(); user = null; $("#acctBtn").textContent = "Log in"; toast("Logged out") } else loginDialog() } })[a.dataset.m]() });
 }
 
 /* ---------- Footer, router ---------- */
@@ -317,6 +362,7 @@ function route() {
   if (r === "day") return drawDayReceipt(id);
   if (r === "checker") return drawChecker();
   if (r === "create-preview") return drawCreatePreview();
+  if (r === "paid") return drawPaid(id);
   if (r === "discover" || !done()) { if (run) return drawMoment(); return startDiscovery(r === "discover" && done()) }
   return drawToday();
 }
@@ -326,3 +372,4 @@ initWeek({ show, track, go }); wireMenu(); $("#aboutSamBtn").textContent = `Abou
 window.addEventListener("hashchange", route);
 track("sim_view");
 route();
+if (sb) { refreshAccess().then(() => { if (S.get().entitlements && Object.keys(S.get().entitlements).length) route() }); sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN") refreshAccess() }) }

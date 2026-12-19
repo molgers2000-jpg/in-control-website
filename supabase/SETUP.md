@@ -61,3 +61,16 @@ SQL Editor: open `06_public_count.sql`, Run. From 25 finished checks in 30 days,
 
 ## Privacy notice
 Add Supabase and Resend as processors in the privacy notice and accept their data processing agreements (both offer one in their dashboards). A mailbox such as privacy@inchargeofai.com is handy as the contact address; Resend only sends, so receiving mail needs a mail provider.
+
+## 9. Payments with Stripe (test mode first)
+Paying gives access to a simulator. Achievements are never bought: they are earned by passing the test.
+
+1. **Database:** SQL Editor > paste `08_payments.sql` > Run. This creates `products` (prices live here: Think €9, Create €29, Delegate €49, Lead €69) and `entitlements`.
+2. **Stripe account:** sign up at stripe.com and stay in **Test mode** (switch at the top of the dashboard). Under Developers > API keys, copy the **Secret key** (`sk_test_...`).
+3. **Checkout function:** Supabase > Edge Functions > Deploy a new function > Via editor. Name `create-checkout`, paste `functions/create-checkout/index.ts`, deploy (keep "Verify JWT" on).
+4. **Webhook function:** deploy `stripe-webhook` the same way from `functions/stripe-webhook/index.ts`, and turn **Verify JWT off** for this one (Stripe calls it, not a logged in person).
+5. **Stripe webhook:** Stripe > Developers > Webhooks > Add endpoint. URL: `https://zpqalazhhkuyusiekjkt.supabase.co/functions/v1/stripe-webhook`. Events: `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Copy the **Signing secret** (`whsec_...`).
+6. **Secrets:** Supabase > Edge Functions > Secrets, add `STRIPE_SECRET_KEY` (the `sk_test_...`) and `STRIPE_WEBHOOK_SECRET` (the `whsec_...`). `SITE_URL` is already set.
+7. **Login links for the simulator:** Supabase > Authentication > URL Configuration > Redirect URLs, add `https://www.inchargeofai.com/simulator/`.
+8. **Switch on:** tell Claude, or set `payments: { open: true, mode: "test" }` in `simulator/js/config.js`. Test with card 4242 4242 4242 4242, any future date, any code. Watch the payment in Stripe and the new row in the `entitlements` table.
+9. **Going live later:** in Stripe switch to live keys, replace both secrets, add the live webhook, then set `mode: "live"`. Optional: turn on Stripe Tax and set the secret `STRIPE_AUTOMATIC_TAX` to `on`. Invoices are created for every payment (Stripe charges a small fee for each invoice).
