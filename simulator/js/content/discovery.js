@@ -80,7 +80,7 @@ export const DISCOVERY = [
     }
   },
   {
-    id: "d2_goal", version: 1, capability: "purpose", category: "wrong_problem",
+    id: "d2_goal", version: 1, shuffle: true, capability: "purpose", category: "wrong_problem",
     think: "Before {sam} answers: what would you want to achieve?",
     variants: {
       default: {
@@ -144,7 +144,7 @@ export const DISCOVERY = [
     ]
   },
   {
-    id: "d3_handover", version: 1, capability: "delegate", category: "ai_right",
+    id: "d3_handover", version: 1, shuffle: true, capability: "delegate", category: "ai_right",
     variants: {
       default: { kicker: "How much do you check?", setup: "You need 40 meeting notes in the standard template by tomorrow. {sam} has converted all of them.",
         sam: "All 40 notes are in the template. I kept the original wording and flagged two notes where a date was unclear.",
@@ -173,7 +173,7 @@ export const DISCOVERY = [
     insight: "Checking everything isn't the same as being in charge. Check enough to trust, then let go."
   },
   {
-    id: "d4_final_call", version: 1, capability: "own", category: "missing_context",
+    id: "d4_final_call", version: 1, shuffle: true, capability: "own", category: "missing_context",
     variants: {
       default: { kicker: "Who makes the call?",
         setup: "{sam} made the summer holiday schedule for the team. Last month, Lisa told you her daughter has an operation in the week of 14 July.",

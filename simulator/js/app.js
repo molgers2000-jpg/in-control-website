@@ -3,6 +3,8 @@ import { CONFIG, PRODUCT_ORDER, price } from "./config.js";
 import { CONTEXTS } from "./content/contexts.js";
 import { DISCOVERY, LEARN } from "./content/discovery.js";
 import { AGREEMENTS } from "./content/toolkit.js";
+import { initWeek, startDay, drawDayReceipt, drawChecker, drawCreatePreview, dayState, nextDay, checker, owns, previewAccess, WEEK } from "./week.js";
+import { CHECKLIST } from "./content/think.js";
 import { resolveMoment, buildReceipt, fill } from "./engine.js";
 import * as S from "./store.js";
 import { $, $$, esc, samCard, tableHTML, steps, whoChip, toast, copy, download, openDialog, closeDialog } from "./ui.js";
@@ -167,17 +169,17 @@ function saveLesson(cap, source) {
   track("sim_manual_save", cap); toast("Saved to your AI Operating Manual");
 }
 
-/* ---------- Think preview ---------- */
-const WEEK = [["Mon", "Meet your AI colleague"], ["Tue", "The perfect recommendation"], ["Wed", "The wrong objective"], ["Thu", "The delegation dilemma"], ["Fri", "The consequences"]];
+/* ---------- Think: the week ---------- */
 function drawThink() {
   const p = CONFIG.products.think; track("sim_think_view");
+  const label = { open: "Play", done: "Done", locked: "With Think", later: "Opens after the day before" };
   show(`<section class="stage rise">
     <p class="kick">${esc(p.verb)} · the first simulator</p><h1>${esc(p.title)}</h1>
-    <p class="lede">“${esc(p.promise)}” Five working days with ${esc(SAM)}. Decisions on Monday come back on Wednesday, and you can rewind to see what else could have happened.</p>
-    <ol class="week">${WEEK.map(([d, n]) => `<li><span class="d">${d}</span><span class="n">${esc(n)}</span><span class="s small">5 min</span></li>`).join("")}</ol>
-    <div class="card paper"><p class="lab">What you keep</p><p style="margin:0">Your Decision Receipts, a personal verification checklist, the first chapter of your AI Operating Manual, and the <b>${esc(p.achievement)}</b> achievement once you pass Friday's workday.</p></div>
-    <div class="card"><p class="lab">One time price</p><p style="font-size:28px;font-weight:800;margin:0">${price("think")}</p><p class="small" style="margin:4px 0 0">Yours to keep. No subscription. Paying gives you the week; the achievement is earned by passing it, with free retries.</p></div>
-    <p class="small"><span class="dev">Preview version</span> The Think week is being built now and payments are not open yet, so there is nothing to buy today.</p>
+    <p class="lede">“${esc(p.promise)}” Five working days with ${esc(SAM)}, about five minutes each, at your own pace. What you decide on Tuesday comes back on Wednesday, and you can rewind to see what else could have happened.</p>
+    <ol class="week">${WEEK.map(d => { const s = dayState(d.id); return `<li><span class="d">${d.day.slice(0, 3)}</span><span class="n">${esc(d.title)}${d.free ? ` <span class="badge">Free</span>` : ""}</span><span class="s">${s === "open" || s === "done" ? `<a class="btn sm ${s === "done" ? "ghost" : ""}" href="#/play/${d.id}">${s === "done" ? "Replay" : "Play"}</a>` : `<span class="small">${label[s]}</span>`}</span></li>` }).join("")}</ol>
+    <div class="card paper"><p class="lab">What you keep</p><p style="margin:0">Your Decision Receipts, a personal verification checklist, a chapter for your AI Operating Manual, and the <b>${esc(p.achievement)}</b> achievement once you pass Friday's test.</p></div>
+    ${owns("think") ? (previewAccess() ? `<p class="small"><span class="dev">Preview access</span> Payments aren't open yet, so the whole week is open for testing. Nothing is charged.</p>` : `<p class="small"><span class="badge ok">Yours</span> You own the Think week.</p>`)
+      : `<div class="card"><p class="lab">One time price</p><p style="font-size:28px;font-weight:800;margin:0">${price("think")}</p><p class="small" style="margin:4px 0 12px">Yours to keep, no subscription. Paying gives you the week; the achievement is earned by passing it, with free retries.</p><p class="small" style="margin:0">Payments open soon. Monday is free to play now.</p></div>`}
     <div class="actions"><a class="btn ghost" href="#/today">Back to Today</a></div>
   </section>`, "today");
 }
@@ -185,15 +187,17 @@ function drawThink() {
 /* ---------- Today ---------- */
 function drawToday() {
   if (!done()) return go("");
-  const last = S.lastAttempt("discovery"), n = S.get().attempts.filter(a => a.kind === "discovery" && a.done).length;
+  const n = S.get().attempts.filter(a => a.kind === "discovery" && a.done).length, nd = nextDay(), ch = checker();
+  const card = nd && dayState(nd.id) === "open"
+    ? `<div class="card" style="margin-top:22px"><p class="lab">Today's workday · 5 minutes</p><h3>${esc(nd.day)}: ${esc(nd.title)}</h3><p class="muted">${esc(fill(nd.intro))}</p><div class="actions" style="margin-top:10px"><a class="btn" href="#/play/${nd.id}">Start my day</a></div></div>`
+    : nd ? `<div class="card" style="margin-top:22px"><p class="lab">Up next</p><h3>${esc(nd.day)}: ${esc(nd.title)}</h3><p class="muted">The rest of the ${esc(CONFIG.products.think.verb)} week opens with ${esc(CONFIG.products.think.verb)} (${price("think")}).</p><div class="actions" style="margin-top:10px"><a class="btn" href="#/think">See the week</a></div></div>`
+    : `<div class="card" style="margin-top:22px"><p class="lab">${ch ? "You're a " + esc(CONFIG.products.think.achievement) : "Your week"}</p><h3>Try the first ${esc(CONFIG.products.create.verb)} challenge</h3><p class="muted">No multiple choice this time. You decide what happens next.</p><div class="actions" style="margin-top:10px"><a class="btn" href="#/create-preview">Start</a></div></div>`;
   show(`<section class="stage rise">
-    <p class="kick">${greet()}</p><h1>Ready for your next workday?</h1>
-    <div class="card" style="margin-top:22px"><p class="lab">Up next</p><h3>Monday: Meet your AI colleague</h3>
-      <p class="muted">Day one of the ${esc(CONFIG.products.think.verb)} week: “${esc(CONFIG.products.think.title)}” Five minutes.</p>
-      <div class="actions" style="margin-top:10px"><a class="btn" href="#/think">See the week</a></div></div>
-    <div class="card paper"><p class="lab">Try it in another working world</p><p style="margin:0 0 6px">Same four moments, situations from a different kind of work. Your choices are compared with last time in My Growth.</p>
+    <p class="kick">${greet()}</p><h1>${nd ? "Ready for your next workday?" : "What will you try today?"}</h1>
+    ${card}
+    <div class="card paper"><p class="lab">Try the discovery in another working world</p><p style="margin:0 0 6px">Same four moments, situations from a different kind of work. My Growth compares your choices with last time.</p>
       <div class="actions" style="margin-top:8px"><button class="btn ghost sm" id="rp">Replay discovery</button><button class="link" id="wk">Change my working world</button></div></div>
-    <p class="small">You've completed the free discovery ${n} time${n > 1 ? "s" : ""}. Last time: ${new Date(last.finishedAt).toLocaleDateString()}.</p>
+    <p class="small">Free discovery completed ${n} time${n > 1 ? "s" : ""}.</p>
   </section>`, "today");
   $("#rp").addEventListener("click", () => startDiscovery(true));
   $("#wk").addEventListener("click", () => drawContexts(true));
@@ -220,12 +224,14 @@ function drawGrowth() {
   const atts = S.get().attempts.filter(a => a.kind === "discovery" && a.done);
   show(`<section class="stage wide rise">
     <p class="kick">My Growth</p><h1>Where you are, honestly</h1>
-    <div class="card"><p class="lab">Earned achievement</p><p style="font-weight:800;font-size:20px;margin:0">None yet</p><p class="small" style="margin:4px 0 0">Achievements are earned by passing a simulator, never by the free discovery. Your first one is ${esc(CONFIG.products.think.achievement)}.</p></div>
+    ${checker() ? `<a class="card" style="display:block;text-decoration:none" href="#/checker"><p class="lab">Earned achievement</p><p style="font-weight:800;font-size:20px;margin:0"><span class="badge ok">✓</span> ${esc(CONFIG.products.think.achievement)}</p><p class="small" style="margin:4px 0 0">Earned ${new Date(checker().at).toLocaleDateString()} by passing the ${esc(CONFIG.products.think.verb)} test${checker().preview ? " (preview, saved in this browser)" : ""}. Next: ${esc(CONFIG.products.create.achievement)}.</p></a>`
+      : `<div class="card"><p class="lab">Earned achievement</p><p style="font-weight:800;font-size:20px;margin:0">None yet</p><p class="small" style="margin:4px 0 0">Achievements are earned by passing a simulator, never by the free discovery. Your first one is ${esc(CONFIG.products.think.achievement)}.</p></div>`}
     <h2 style="margin-top:30px">Your journey</h2>
-    <div class="journey">${PRODUCT_ORDER.map((k, i) => { const p = CONFIG.products[k]; return `<div class="jstep ${i === 0 ? "next" : ""}"><div class="v">${esc(p.verb)}</div><div class="t">${esc(p.title)}</div><div class="a">${esc(p.achievement)} · ${price(k)}</div></div>` }).join("")}</div>
+    <div class="journey">${PRODUCT_ORDER.map((k, i) => { const p = CONFIG.products[k]; return `<div class="jstep ${(i === 0 && !checker()) || (i === 1 && checker()) ? "next" : ""}">${i === 0 && checker() ? `<span class="badge ok" style="float:right">✓</span>` : ""}<div class="v">${esc(p.verb)}</div><div class="t">${esc(p.title)}</div><div class="a">${esc(p.achievement)} · ${price(k)}</div></div>` }).join("")}</div>
     <p class="small">From answers, to tasks, to workflows, to outcomes: the work you can lead with AI grows at every step. Coming later: a free placement challenge, so experienced people can start further along.</p>
     <h2 style="margin-top:30px">Decision Receipts</h2>
     ${[...atts].reverse().map(a => { const r = buildReceipt(a.decisions); return `<a class="card" style="display:block;text-decoration:none" href="#/receipt/${a.id}"><span class="small">${new Date(a.finishedAt).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span><br><b>Discovery workday</b> · You ${r.you}, ${esc(SAM)} ${r.ai}<br><span class="muted">${esc(r.hidden.lead)}</span></a>` }).join("")}
+    ${WEEK.filter(d => S.get().week?.days?.[d.id]?.done && d.id !== "fri").reverse().map(d => `<a class="card" style="display:block;text-decoration:none" href="#/day/${d.id}"><span class="small">${new Date(S.get().week.days[d.id].at).toLocaleDateString()}</span><br><b>${esc(CONFIG.products.think.verb)} · ${esc(d.day)}</b> · ${esc(d.title)}</a>`).join("")}
     ${formerSelf(atts)}
   </section>`, "growth");
 }
@@ -233,7 +239,7 @@ function drawGrowth() {
 /* ---------- My Toolkit ---------- */
 function manualText() {
   const s = S.get(), ag = AGREEMENTS.filter(a => s.agreements[a.id]);
-  return `# My AI Operating Manual\n\n## My working principles\n${s.manual.map(m => `- ${m.text}`).join("\n") || "- (none yet)"}\n\n## Instructions I give AI\n${s.manual.filter(m => m.instruction).map(m => `- "${m.instruction}"`).join("\n") || "- (none yet)"}\n\n## Working agreements with my AI assistant\n${ag.map(a => `- ${a.text}`).join("\n") || "- (none yet)"}\n\nMade with In Charge of AI, inchargeofai.com\n`;
+  return `# My AI Operating Manual\n\n## My working principles\n${s.manual.map(m => `- ${m.text}`).join("\n") || "- (none yet)"}\n\n## Instructions I give AI\n${s.manual.filter(m => m.instruction).map(m => `- "${m.instruction}"`).join("\n") || "- (none yet)"}\n\n## My verification checklist\n${s.week?.checklist ? CHECKLIST.map(c => `- ${c}`).join("\n") : "- (earn it in the Think week)"}\n\n## Working agreements with my AI assistant\n${ag.map(a => `- ${a.text}`).join("\n") || "- (none yet)"}\n\nMade with In Charge of AI, inchargeofai.com\n`;
 }
 function drawToolkit() {
   if (!done()) return go("");
@@ -245,6 +251,7 @@ function drawToolkit() {
       <div id="ml">${s.manual.length ? s.manual.map(m => `<div class="mi" data-id="${m.id}"><div class="tx">${esc(m.text)}${m.instruction ? `<span class="src">Say to AI: “${esc(m.instruction)}”</span>` : ""}<span class="src">From: ${esc(m.source)}</span></div><div class="ac">${m.instruction ? `<button class="ibtn" data-cp aria-label="Copy instruction">Copy</button>` : ""}<button class="ibtn" data-ed aria-label="Edit">Edit</button><button class="ibtn" data-rm aria-label="Remove">Remove</button></div></div>`).join("") : `<p class="muted" style="margin:8px 0">Nothing here yet. Save a lesson from your result, or write your own below.</p>`}</div>
       <form id="af" style="margin-top:14px"><label class="lab" for="nt">Add your own principle</label><input type="text" id="nt" maxlength="200" placeholder="For example: I decide what good looks like before I ask AI."><div class="actions" style="margin-top:10px"><button class="btn sm" type="submit">Add</button></div></form>
     </div>
+    ${s.week?.checklist ? `<div class="card"><h3>My verification checklist</h3><ol style="margin:8px 0 0;padding-left:20px">${CHECKLIST.map(c => `<li style="margin:4px 0">${esc(c)}</li>`).join("")}</ol><div class="actions" style="margin-top:10px"><button class="btn ink sm" id="clc">Copy</button></div></div>` : ""}
     <div class="card"><h3>Working agreements with ${esc(SAM)}</h3><p class="small">Pick the agreements you want. In the coming workdays, ${esc(SAM)} will keep to them, and you can paste them into the AI tools you use at work.</p>
       ${AGREEMENTS.map(a => `<label class="toggle"><input type="checkbox" data-ag="${a.id}" ${s.agreements[a.id] ? "checked" : ""}><span>${esc(fill(a.text))}</span></label>`).join("")}</div>
     <div class="actions"><button class="btn" id="cpall">Copy my manual</button><button class="btn ghost" id="dl">Download as text</button></div>
@@ -258,6 +265,7 @@ function drawToolkit() {
       el.querySelector("[data-ok]").addEventListener("click", () => { const v = ta.value.trim(); if (v) S.update(s => { s.manual.find(x => x.id === id).text = v }); drawToolkit() });
       el.querySelector("[data-cn]").addEventListener("click", drawToolkit) }) });
   $$("[data-ag]").forEach(c => c.addEventListener("change", () => { S.update(s => s.agreements[c.dataset.ag] = c.checked); track("sim_agreement", c.dataset.ag) }));
+  $("#clc")?.addEventListener("click", () => copy(CHECKLIST.map((c, i) => `${i + 1}. ${c}`).join("\n")));
   $("#cpall").addEventListener("click", () => copy(manualText()));
   $("#dl").addEventListener("click", () => download("my-ai-operating-manual.md", manualText(), "text/markdown"));
 }
@@ -305,11 +313,16 @@ function route() {
   if (r === "growth") return drawGrowth();
   if (r === "toolkit") return drawToolkit();
   if (r === "think") return drawThink();
+  if (r === "play") return startDay(id);
+  if (r === "day") return drawDayReceipt(id);
+  if (r === "checker") return drawChecker();
+  if (r === "create-preview") return drawCreatePreview();
   if (r === "discover" || !done()) { if (run) return drawMoment(); return startDiscovery(r === "discover" && done()) }
   return drawToday();
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-about]")) aboutSam() });
-S.load(); wireMenu(); $("#aboutSamBtn").textContent = `About ${SAM}`;
+S.load(); if (/[?&]preview=1\b/.test(location.search)) S.update(s => s.preview = true);
+initWeek({ show, track, go }); wireMenu(); $("#aboutSamBtn").textContent = `About ${SAM}`;
 window.addEventListener("hashchange", route);
 track("sim_view");
 route();

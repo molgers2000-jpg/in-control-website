@@ -25,14 +25,20 @@ Status per phase of [SPEC.md](SPEC.md). [x] done, [~] partly, [ ] not started. U
 - [ ] Switch the homepage to the simulator (Menno's decision; until then the live quiz still awards levels)
 
 ## Phase 2: Think, the first paid product (€9)
-- [ ] Five connected workdays (Mon to Fri) with Sam, about 5 minutes each
-- [ ] Delayed consequences (Monday choice returns on Wednesday) and rewind
-- [ ] Sam reads working agreements and adapts (Invisible Handover v1)
-- [ ] Personal verification checklist, AI awareness profile, manual chapter 1
-- [ ] Checker assessment (4 new challenges, 3 to pass, free retries, new variations) and earned record
-- [ ] Free Monday preview, then Create opening challenge as preview after Checker
+- [x] Five connected workdays (Mon to Fri) with Sam, about 5 minutes each (`simulator/js/content/think.js`, runner `simulator/js/week.js`)
+- [x] New interaction types: inspect details, think first, confidence, working agreements, assign tasks (me / Sam / Sam and I check), human override of an automated run
+- [x] Delayed consequences (Tuesday tool choice returns on Wednesday, with a mixed outcome for the good choice) and rewind to see the other Tuesday
+- [x] Sam reads working agreements and adapts (evidence on Tuesday, goal first on Wednesday, approval boundary pauses the run on Thursday)
+- [x] Day receipts with the hidden handover, discovered / do differently / use tomorrow, save to manual
+- [x] Friday: week receipt, Checker test (4 new situations drawn from 8, always one where AI is right, answers shuffled, 3 to pass), specific feedback, free retry with new situations
+- [x] Checker achievement only from passing the test; marked "preview, saved in this browser" until accounts exist
+- [x] Verification checklist (copy, add to toolkit, included in the exported manual), Meet your Monday self from real answers
+- [x] Create preview: open text first instruction, Sam responds to purpose and audience, honest "in development" note
+- [x] Access rules: Monday free; Tuesday to Friday need Think; days unlock in order, no time gates; preview access on non production hosts or with `?preview=1` while payments are closed
 - [ ] Accounts in the simulator (reuse Supabase magic link), move progress to `07_simulator.sql`
-- [ ] Payments in test mode (provider to choose: Mollie or Stripe), entitlements, migration of old demo purchases
+- [ ] Stripe test mode (Menno chose Stripe, 19 Dec): Checkout session edge function, webhook writes `entitlements`, migration of old demo purchases
+- [ ] Verifiable achievement records (server side assessment), certificate and LinkedIn share
+- [ ] Working world variants for the Think week (currently one shared workplace story for everyone)
 - [ ] Optional 14 question diagnostic ported without levels (placement only)
 
 ## Phase 3: Create, Delegate, Lead
@@ -69,3 +75,23 @@ Status per phase of [SPEC.md](SPEC.md). [x] done, [~] partly, [ ] not started. U
 **7. Needs external setup.** Nothing for Phase 1. Phase 2 needs a payment provider account (test mode) and running `07_simulator.sql` once reviewed.
 
 **8. Next.** Phase 2: the Think week, starting with Monday as a free preview.
+
+---
+
+# Phase 2 report, part 1 (19 December 2026)
+
+**1. Implemented.** The playable Think week: five days, eleven scenes, six interaction types, a delayed consequence with rewind, agreements that change how Sam behaves later, day receipts, the Friday Checker test with free retries, the verification checklist and a Create preview.
+
+**2. Files.** New: `simulator/js/week.js`, `simulator/js/content/think.js`. Changed: `simulator/js/app.js` (routes play, day, checker, create-preview; Today, Growth, Toolkit), `engine.js` and `discovery.js` (shuffled answer order), `ui.js`, `app.css`.
+
+**3. Preserved.** Phase 1 discovery and all live pages unchanged in behaviour.
+
+**4. Assumptions.** One shared fictional workplace (manager Jordan, Kim from Legal) for the week, written to fit most jobs; per world variants later. Scenario texts are Claude's drafts. Until payments open, the week is open in preview mode off the live domain, and on the live domain only with `?preview=1`. Achievements earned in preview are labelled as such.
+
+**5. Tested.** Playwright at 390 px and 1280 px: discovery, Monday to Thursday with every scene type, the agreement driven auto pause, rewind dialog, a failed test (0 of 4) then a pass on new situations, checklist to toolkit, Create preview, Growth and Toolkit. No console errors, no horizontal overflow.
+
+**6. Incomplete.** Accounts, Stripe, server side achievements, Think variants per working world, scenario admin.
+
+**7. Needs external setup.** A Stripe account in test mode: Menno adds the test secret key and webhook secret as Supabase secrets (steps will be in `supabase/SETUP.md`).
+
+**8. Next.** Phase 2 part 2: accounts plus Stripe test mode.

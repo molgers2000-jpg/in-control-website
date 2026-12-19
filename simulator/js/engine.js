@@ -2,6 +2,7 @@
 // Pure functions only. No DOM, no storage, so the same logic can run on a server later.
 import { CONFIG } from "./config.js";
 import { pickVariant } from "./content/contexts.js";
+import { shuffle } from "./ui.js";
 import { CATEGORY, LEARN } from "./content/discovery.js";
 
 export const fill = (s, vars = {}) => String(s ?? "").replace(/\{(\w+)\}/g, (m, k) => k === "sam" ? CONFIG.assistantName : (vars[k] ?? m));
@@ -22,6 +23,7 @@ export function resolveMoment(sc, contexts) {
     const label = typeof v[o.id] === "string" ? v[o.id] : o.label;
     return { id: o.id, q: o.q, label: fill(label, vars), head: fill(head, vars), body: fill(body, vars), agency: o.agency.map(([t, w]) => [fill(t, vars), w]) };
   });
+  if (sc.shuffle) m.options = shuffle(m.options);
   return m;
 }
 
