@@ -1,0 +1,108 @@
+# Implementation checklist
+
+Status per phase of [SPEC.md](SPEC.md). [x] done, [~] partly, [ ] not started. Update this file in every PR.
+
+## Phase 1: the new foundation (PR "Human Agency Simulator, phase 1")
+- [x] Audit of the existing application ([AUDIT.md](AUDIT.md))
+- [x] Isolated redesign at `/simulator/` (live homepage untouched, `noindex`)
+- [x] New design system (`simulator/app.css`): white, off white, ink, yellow, soft yellow insights, blue gray for AI, green only for real completion, Manrope
+- [x] Simple navigation: Today, My Growth, My Toolkit (top on desktop, bottom on phones), discreet menu; hidden during the first discovery
+- [x] Free discovery: supplier moment plus purpose, delegation and accountability moments, about 3 minutes, no account
+- [x] Four of the five situation types used, never announced in advance (AI wrong on a fact, wrong problem, AI right, missing context / needs a person)
+- [x] Personalization after the first decision, multi select, skippable, changeable from the menu; 6 working worlds plus a default for every moment after the first
+- [x] Sam: configurable name, switch derived mark, always labelled as simulated, "About Sam" explains limits
+- [x] Think First mechanic in moment 2 (choose your goal before Sam speaks)
+- [x] Decision Receipt: who did what, the hidden delegation insight, "what was really going on" on expand
+- [x] Free result: habits, strengths, blind spot, discovered / do differently / use tomorrow, copy and save to manual, preview of Think
+- [x] No achievement, level or certificate from the free discovery (Growth shows "None yet")
+- [x] AI Operating Manual v0: add, edit, remove, copy instruction, copy all, download as Markdown
+- [x] Working agreements with Sam (5 toggles, stored)
+- [x] Meet your former self from real replays only, honest wording when there is no improvement
+- [x] Privacy: data stays in the browser, research consent off by default, download and delete my data
+- [x] Prices, products, live entitlements and level test rule in one config file
+- [x] Anonymous funnel events into the existing `events` table (sim_view, sim_start, sim_choice, sim_ctx, sim_done, ...)
+- [x] Data model draft for Phase 2 (`supabase/07_simulator.sql`, not run)
+- [ ] Switch the homepage to the simulator (Menno's decision; until then the live quiz still awards levels)
+
+## Phase 2: Think, the first paid product (€9)
+- [x] Five connected workdays (Mon to Fri) with Sam, about 5 minutes each (`simulator/js/content/think.js`, runner `simulator/js/week.js`)
+- [x] New interaction types: inspect details, think first, confidence, working agreements, assign tasks (me / Sam / Sam and I check), human override of an automated run
+- [x] Delayed consequences (Tuesday tool choice returns on Wednesday, with a mixed outcome for the good choice) and rewind to see the other Tuesday
+- [x] Sam reads working agreements and adapts (evidence on Tuesday, goal first on Wednesday, approval boundary pauses the run on Thursday)
+- [x] Day receipts with the hidden handover, discovered / do differently / use tomorrow, save to manual
+- [x] Friday: week receipt, Checker test (4 new situations drawn from 8, always one where AI is right, answers shuffled, 3 to pass), specific feedback, free retry with new situations
+- [x] Checker achievement only from passing the test; marked "preview, saved in this browser" until accounts exist
+- [x] Verification checklist (copy, add to toolkit, included in the exported manual), Meet your Monday self from real answers
+- [x] Create preview: open text first instruction, Sam responds to purpose and audience, honest "in development" note
+- [x] Access rules: Monday free; Tuesday to Friday need Think; days unlock in order, no time gates; preview access on non production hosts or with `?preview=1` while payments are closed
+- [x] Log in inside the simulator (Supabase magic link, menu), entitlements loaded after login
+- [ ] Move progress (receipts, manual, achievements) from the browser to `07_simulator.sql`
+- [x] Stripe test mode code (Menno chose Stripe, 19 Dec): `create-checkout` (price from the products table, invoice, billing country) and `stripe-webhook` (signature checked, idempotent) write `entitlements` (`08_payments.sql`); thank you page waits for access; test card hint
+- [ ] Stripe switched on: needs Menno's setup (SETUP.md section 9), then `payments.open = true`
+- [ ] Migration of old demo purchases (none are real payments; map only if Menno wants)
+- [ ] Verifiable achievement records (server side assessment), certificate and LinkedIn share
+- [ ] Working world variants for the Think week (currently one shared workplace story for everyone)
+- [ ] Optional 14 question diagnostic ported without levels (placement only)
+
+## Phase 3: Create, Delegate, Lead
+- [ ] Create (open text instructions, quality criteria), Delegate (workflow design, exceptions, approvals), Lead (several assistants that disagree)
+- [ ] Practical assessments, experienced route placement challenge, certificates with verify codes, LinkedIn sharing
+- [ ] Growth history, Meet your former self per level
+
+## Phase 4: Live with Menno
+- [ ] Event types, calendar, registration, capacity, waiting list, eligibility, invitations, live voting, replays (reuse live_sessions and reminder emails)
+- [ ] Golden Invitation (suggested, Menno approves), Friday Decision
+
+## Phase 5: Navigator Society
+- [ ] Membership €9 / €89 with honest trial, monthly challenge, Collective Intelligence, circles, Bring Your Dilemma, roles, quarterly benchmark, living manual
+
+## Phase 6: Scale
+- [ ] Specialist simulators, corporate credits and aggregate insights, research dashboard, Summit
+
+---
+
+# Phase 1 report (19 December 2026)
+
+**1. Implemented.** A working free discovery at `/simulator/`: four moments with Sam, a personalization question, the Decision Receipt, an honest habits result with a reusable instruction, Today, My Growth (journey, receipts, former self), My Toolkit (manual and agreements), privacy controls and a Think preview page.
+
+**2. Files.** New: `simulator/index.html`, `simulator/app.css`, `simulator/js/{app,engine,store,ui,config}.js`, `simulator/js/content/{discovery,contexts,toolkit}.js`, `docs/{SPEC,AUDIT,IMPLEMENTATION}.md`, `supabase/07_simulator.sql`. Changed: `README.md`. Not changed: `index.html` and every live page.
+
+**3. Preserved.** The whole live site, accounts, emails, admin and events. The simulator reuses the logo, Manrope, the supplier moment and the anonymous events table.
+
+**4. Assumptions.** Built as a separate page so production stays safe. Progress stays in the browser in Phase 1 (no account needed for free). Moment 1 is the same for everyone because personalization is asked after it. The free result describes habits only. Scenario texts are Claude's drafts for Menno to review. "AI Manager" and all prices follow the brief.
+
+**5. Tested.** Playwright on desktop 1280 px and phone 390 px: full first run, personalization, all option types, receipt, result, save to manual, Today, replay, former self, toolkit add / edit / agreements, Think page; no console errors, no horizontal overflow.
+
+**6. Incomplete.** Think week itself, payments, accounts inside the simulator, assessment and achievements, admin for scenarios. The live homepage still awards levels until the switch.
+
+**7. Needs external setup.** Nothing for Phase 1. Phase 2 needs a payment provider account (test mode) and running `07_simulator.sql` once reviewed.
+
+**8. Next.** Phase 2: the Think week, starting with Monday as a free preview.
+
+---
+
+# Phase 2 report, part 1 (19 December 2026)
+
+**1. Implemented.** The playable Think week: five days, eleven scenes, six interaction types, a delayed consequence with rewind, agreements that change how Sam behaves later, day receipts, the Friday Checker test with free retries, the verification checklist and a Create preview.
+
+**2. Files.** New: `simulator/js/week.js`, `simulator/js/content/think.js`. Changed: `simulator/js/app.js` (routes play, day, checker, create-preview; Today, Growth, Toolkit), `engine.js` and `discovery.js` (shuffled answer order), `ui.js`, `app.css`.
+
+**3. Preserved.** Phase 1 discovery and all live pages unchanged in behaviour.
+
+**4. Assumptions.** One shared fictional workplace (manager Jordan, Kim from Legal) for the week, written to fit most jobs; per world variants later. Scenario texts are Claude's drafts. Until payments open, the week is open in preview mode off the live domain, and on the live domain only with `?preview=1`. Achievements earned in preview are labelled as such.
+
+**5. Tested.** Playwright at 390 px and 1280 px: discovery, Monday to Thursday with every scene type, the agreement driven auto pause, rewind dialog, a failed test (0 of 4) then a pass on new situations, checklist to toolkit, Create preview, Growth and Toolkit. No console errors, no horizontal overflow.
+
+**6. Incomplete.** Accounts, Stripe, server side achievements, Think variants per working world, scenario admin.
+
+**7. Needs external setup.** A Stripe account in test mode: Menno adds the test secret key and webhook secret as Supabase secrets (steps will be in `supabase/SETUP.md`).
+
+**8. Next.** Phase 2 part 2: accounts plus Stripe test mode.
+
+# Phase 2 report, part 2 (19 December 2026)
+
+**Implemented.** Stripe test mode payments and accounts. `supabase/08_payments.sql` (products with prices, entitlements, read only for the owner), edge functions `create-checkout` and `stripe-webhook`, log in from the simulator menu or at checkout, a thank you page that waits for access, and `payments` settings in `config.js`. When payments are open, preview access switches off and Tuesday to Friday need the Think entitlement.
+
+**Not tested end to end.** This container can't reach Supabase or Stripe. Tested here: the closed and open payment screens, locked days, and the full week in preview. The live flow needs Menno's setup, then one test purchase with card 4242.
+
+**Needs Menno.** SETUP.md section 9: run 08, create a Stripe test account, deploy two functions, add two secrets and the webhook, and add the simulator redirect URL.
