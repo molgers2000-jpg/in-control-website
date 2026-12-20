@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
     "invoice_creation[enabled]": "true",
     "automatic_tax[enabled]": Deno.env.get("STRIPE_AUTOMATIC_TAX") === "on" ? "true" : "false",
     success_url: `${site}#/paid/${p.id}`,
-    cancel_url: `${site}#/think`,
+    cancel_url: `${site}#/unlock`,
   });
   const r = await fetch("https://api.stripe.com/v1/checkout/sessions", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/x-www-form-urlencoded" }, body: f });
   const s = await r.json();

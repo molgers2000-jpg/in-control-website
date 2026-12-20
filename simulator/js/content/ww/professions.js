@@ -1,14 +1,14 @@
 // Personalisation survey data. Fields > roles > everyday activities.
-// pack: which scenario pack plays (receptionist is the complete reference journey; others use the general pack for now).
+// pack: which scenario pack plays. Own weeks: receptionist (the reference journey), nurse, teacher and retail. Every other role plays the general week.
 // Fictional only. We never ask for an employer, customers or business data.
 
 const acts = (...a) => a.map(([id, label]) => ({ id, label }));
 const GENERIC = acts(["reply", "Reply to customers or colleagues"], ["plan", "Plan and organise work"], ["report", "Prepare reports or documents"], ["decide", "Make decisions with others"]);
 
 export const FIELDS = [
-  { id: "healthcare", label: "Healthcare", roles: ["Nurse", "Doctor", "Care assistant", "Medical secretary", "Pharmacist"] ,
+  { id: "healthcare", label: "Healthcare", roles: [{ label: "Nurse", pack: "nurse" }, "Doctor", { label: "Care assistant", pack: "nurse" }, { label: "Medical secretary", pack: "nurse" }, "Pharmacist"] ,
     acts: acts(["patients", "Talk with patients and families"], ["records", "Update patient records"], ["handover", "Prepare shift handovers"], ["plan", "Plan appointments"]) },
-  { id: "education", label: "Education", roles: ["Teacher", "Teaching assistant", "School leader", "Student counsellor", "Trainer"],
+  { id: "education", label: "Education", roles: [{ label: "Teacher", pack: "teacher" }, { label: "Teaching assistant", pack: "teacher" }, { label: "School leader", pack: "teacher" }, { label: "Student counsellor", pack: "teacher" }, "Trainer"],
     acts: acts(["lessons", "Prepare lessons"], ["feedback", "Give feedback on work"], ["parents", "Write to parents or students"], ["plan", "Plan schedules"]) },
   { id: "hospitality", label: "Hospitality",
     roles: [
@@ -24,7 +24,7 @@ export const FIELDS = [
     acts: acts(["inspect", "Inspect or maintain"], ["reports", "Write reports"], ["customers", "Help customers"], ["plan", "Plan work"]) },
   { id: "government", label: "Government", roles: ["Policy adviser", "Case worker", "Administrative officer", "Inspector", "Manager"],
     acts: acts(["cases", "Handle cases"], ["letters", "Write letters"], ["policy", "Prepare policy notes"], ["citizens", "Help citizens"]) },
-  { id: "retail", label: "Retail", roles: ["Shop assistant", "Store manager", "Buyer", "Customer service", "Visual merchandiser"],
+  { id: "retail", label: "Retail", roles: [{ label: "Shop assistant", pack: "retail" }, { label: "Store manager", pack: "retail" }, "Buyer", { label: "Customer service", pack: "retail" }, { label: "Visual merchandiser", pack: "retail" }],
     acts: acts(["customers", "Help customers"], ["stock", "Manage stock"], ["plan", "Plan staff"], ["complaints", "Handle complaints"]) },
   { id: "manufacturing", label: "Manufacturing", roles: ["Operator", "Quality inspector", "Maintenance technician", "Production planner", "Team leader"],
     acts: acts(["quality", "Check quality"], ["maintain", "Maintain machines"], ["plan", "Plan production"], ["reports", "Write shift reports"]) },

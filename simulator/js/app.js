@@ -58,7 +58,7 @@ function loginDialog(why = "", back = "") {
 async function buy(product) {
   track("sim_buy_click", product);
   if (!CONFIG.payments.open || !sb) return toast("Payments aren't open yet.");
-  if (!user) return loginDialog(`To keep your ${CONFIG.products[product].verb} week on any device, we need your email first.`);
+  if (!user) return loginDialog(`To keep your ${CONFIG.products[product].verb} week on any device, we need your email first.`, "unlock");
   const b = $("#buy"); if (b) { b.disabled = true; b.textContent = "Opening secure checkout…" }
   const { data, error } = await sb.functions.invoke("create-checkout", { body: { product } });
   if (error || !data?.url) { if (b) { b.disabled = false; b.textContent = "Try again" } return toast(data?.error || "Checkout could not start. Please try again.") }

@@ -4,6 +4,9 @@
 
 const VOCAB = {
   receptionist: { g: "guest", ag: "a guest", gs: "guests", G: "Guest", sys: "booking system", bk: "booking", abk: "a booking", bks: "bookings", stay: "stay", who: "a hotel guest", upg: "room upgrades", visit: "arrival", Visit: "Arrival", rate: "rate", desk: "reception", team: "evening team", topic0: "Guest privacy", scen: "booking" },
+  nurse: { g: "patient", ag: "a patient", gs: "patients", G: "Patient", sys: "patient record system", bk: "appointment", abk: "an appointment", bks: "appointments", stay: "appointment", who: "a patient", upg: "extra appointment slots", visit: "visit", Visit: "Visit", rate: "fee", desk: "the clinic desk", team: "next shift", topic0: "Patient privacy", scen: "appointment" },
+  teacher: { g: "parent", ag: "a parent", gs: "parents", G: "Parent", sys: "school system", bk: "meeting", abk: "a meeting", bks: "meetings", stay: "meeting", who: "a parent", upg: "places on school activities", visit: "visit", Visit: "Visit", rate: "fee", desk: "the school office", team: "colleague who covers your class", topic0: "Student and family privacy", scen: "parent meeting" },
+  retail: { g: "customer", ag: "a customer", gs: "customers", G: "Customer", sys: "order system", bk: "order", abk: "an order", bks: "orders", stay: "delivery", who: "a customer", upg: "workshop places", visit: "visit", Visit: "Visit", rate: "price", desk: "the shop floor", team: "next shift", topic0: "Customer privacy", scen: "delivery" },
   general: { g: "customer", ag: "a customer", gs: "customers", G: "Customer", sys: "your system", bk: "appointment", abk: "an appointment", bks: "appointments", stay: "appointment", who: "a customer", upg: "course places", visit: "visit", Visit: "Visit", rate: "price", desk: "the front desk", team: "next shift", topic0: "Customer privacy", scen: "appointment" }
 };
 const T = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m);

@@ -473,12 +473,13 @@ export function drawUnlock() {
         <p>Now discover how to get better results from AI, spot mistakes, recognise unfair recommendations and stay in control of important decisions.</p>
         <p><b>Four more simulated workdays. Four new skills. One complete workweek.</b></p>
         <p class="cvp">${price(WW.product)} total · Continue at your own pace</p>
-        <div class="lchoices"><button class="btn" id="unl">Unlock the rest of my week ${DI.arrow}</button></div>
+        <div class="lchoices">${CONFIG.payments.open ? `<button class="btn" id="unl">Unlock the rest of my week ${DI.arrow}</button>` : `<button class="btn" id="unl" disabled>Payments open soon</button>`}</div>
+        ${CONFIG.payments.open ? "" : `<p class="small center">We're setting up secure payments. Until then you can replay Monday as often as you like, and everything you earned stays yours.</p>`}
         <p class="small center">A one time payment, no subscription. What you earned on Monday stays yours. Badges are earned by playing, never bought.</p>
       </div>
     </article></div></section>`, "today");
   fitJourney();
-  $("#unl").addEventListener("click", () => X.buy(WW.product));
+  if (CONFIG.payments.open) $("#unl").addEventListener("click", () => X.buy(WW.product));
 }
 
 /* ---------- for the landing card and toolkit ---------- */

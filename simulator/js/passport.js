@@ -83,7 +83,7 @@ async function register() {
   const c = cert();
   try {
     const { data, error } = await A.sb.rpc("issue_certificate", { p_id: c.id, p_name: c.name, p_completed: c.issued.slice(0, 10), p_points: A.totalPts() });
-    if (error || !data) { console.warn("issue_certificate", error?.message); return false }
+    if (error || !data) { console.warn("issue_certificate", error?.message); return /needs the full week/.test(error?.message || "") ? "unpaid" : false }
     S.update(s => { s.ww.cert.id = data; s.ww.cert.registered = new Date().toISOString() });   // an earlier registration on another device keeps its id
     return true;
   } catch (e) { return false }
@@ -134,13 +134,14 @@ export function drawCertificate() {
   $("#cnf").addEventListener("submit", async e => { e.preventDefault(); const v = $("#cn").value.trim().replace(/\s+/g, " ");
     if (cert().registered && v.length < 2) { toast("A verified certificate needs a name"); return $("#cn").focus() }
     S.update(s => s.ww.cert.name = v); X.track("cert_name");
-    if (cert().registered && A.sb && A.user()) { const ok = await register(); toast(ok ? "Name updated, also online" : "Name updated here. Online update didn't work, try again later.") } else toast(v ? "Name added" : "Name removed");
+    if (cert().registered && A.sb && A.user()) { const ok = await register(); toast(ok === true ? "Name updated, also online" : "Name updated here. Online update didn't work, try again later.") } else toast(v ? "Name added" : "Name removed");
     drawCertificate() });
   $("#creg")?.addEventListener("click", async () => {
     if (!cert().name || cert().name.length < 2) { toast("Add your name first"); return $("#cn").focus() }
     if (!A.user()) return A.login("Log in to register your certificate, so others can check it online. We only use your email to log you in.", "certificate");
     const b = $("#creg"); b.disabled = true; b.textContent = "Registering…";
-    const ok = await register(); X.track(ok ? "cert_registered" : "cert_register_error");
+    const ok = await register(); X.track(ok === true ? "cert_registered" : "cert_register_error");
+    if (ok === "unpaid") { b.disabled = false; b.textContent = "Make it verifiable online"; return toast("This account doesn't own the full week yet. Log in with the email you paid with.") }
     if (!ok) { b.disabled = false; b.textContent = "Make it verifiable online"; return toast("That didn't work. Please try again in a moment.") }
     drawCertificate(); toast("Your certificate can now be checked online");
   });
