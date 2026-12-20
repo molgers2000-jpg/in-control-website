@@ -67,6 +67,12 @@ export function tendencies(decisions) {
 }
 
 const PRIORITY = ["d1_promise", "d2_goal", "d4_final_call", "d3_handover"];
+// One line per moment for the simple receipt: who really decided it.
+const OWNER = { good: "you", over: "you", ok: "sam", weak: "sam", lucky: "nobody" };
+export function momentSummary(decisions, scenarios) {
+  return decisions.map(d => { const sc = scenarios.find(x => x.id === d.id);
+    return { id: d.id, label: fill(sc?.label || d.id), who: OWNER[d.q] || "sam", note: d.q === "over" ? "more checking than needed" : d.q === "lucky" ? "nobody checked" : "", good: d.q === "good" } });
+}
 export function buildReceipt(decisions) {
   const lines = decisions.flatMap(d => d.agency.map(([task, who]) => ({ task, who, moment: d.id })));
   // The single most important hidden delegation: a decision AI made that the learner only approved.

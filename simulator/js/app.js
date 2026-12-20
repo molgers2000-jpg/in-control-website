@@ -5,7 +5,7 @@ import { DISCOVERY, LEARN } from "./content/discovery.js";
 import { AGREEMENTS } from "./content/toolkit.js";
 import { initWeek, startDay, drawDayReceipt, drawChecker, drawCreatePreview, dayState, nextDay, checker, owns, previewAccess, WEEK } from "./week.js";
 import { CHECKLIST } from "./content/think.js";
-import { resolveMoment, buildReceipt, fill } from "./engine.js";
+import { resolveMoment, buildReceipt, momentSummary, fill } from "./engine.js";
 import * as S from "./store.js";
 import { $, $$, esc, samCard, samIcon, ICONS, tableHTML, steps, whoChip, toast, copy, download, openDialog, closeDialog } from "./ui.js";
 
@@ -113,12 +113,13 @@ const bodyHTML = b => (Array.isArray(b) ? b : [b]).map(x => `<p class="body">${e
 const diffHTML = d => d ? `<p class="diff">“${esc(d.before)}<del>${esc(d.del)}</del> <ins>${esc(d.ins)}</ins>${esc(d.after)}”</p>` : "";
 const factHTML = m => m.fact ? `<div class="fact">${ICONS[m.fact.icon] || ""}<span>${esc(m.fact.text)}</span></div>` : "";
 const draftHTML = m => `<div class="draft"><div class="dl2">${samIcon(34)}<b>${esc(SAM)}'s draft</b></div><p class="q">“${esc(m.sam)}”</p></div>`;
+const heroHTML = () => `<div class="lhero"><h1>Meet <span class="ul">${esc(SAM)}.</span><br>Your AI colleague.</h1>
+      <p class="lede">Practise working with AI in a few everyday situations. You decide what happens next.</p>
+      <img class="illu" src="simulator/img/sam-desk.webp" width="747" height="465" alt="A smiling woman in a yellow sweater at her laptop, with ${esc(SAM)}'s yellow speech bubble next to her."></div>`;
 function drawLanding(m) {
   const n = DISCOVERY.length;
   show(`<section class="landing"><div class="lwrap">
-    <div class="lhero"><h1>Meet <span class="ul">${esc(SAM)}.</span><br>Your AI colleague.</h1>
-      <p class="lede">Practise working with AI in a few everyday situations. You decide what happens next.</p>
-      <img class="illu" src="simulator/img/sam-desk.webp" width="747" height="465" alt="A smiling woman in a yellow sweater at her laptop, with ${esc(SAM)}'s yellow speech bubble next to her."></div>
+    ${heroHTML()}
     <div class="lright"><div class="lcard" id="lcard" aria-live="polite">
       <div class="lmeta">${ICONS.clock}<b>${esc(m.clock || "Monday")}</b><span class="lsteps"><span>1 of ${n}</span><span class="dots" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("")}</span></span></div>
       <div id="lbody"><h2>${esc(m.kicker)}</h2><p class="situ">${esc(m.setup)}</p>${factHTML(m)}${draftHTML(m)}
@@ -193,57 +194,54 @@ function finishDiscovery() {
   location.hash = "#/receipt/" + att.id;
 }
 
-/* ---------- Decision Receipt ---------- */
+/* ---------- Decision Receipt: one simple screen, details on request ---------- */
+const nextStep = () => { const nd = nextDay(); return nd && dayState(nd.id) === "open" ? { href: "#/play/" + nd.id, label: nd.id === "mon" ? "Start Monday, free" : `Continue with ${nd.day}` } : nd ? { href: "#/think", label: "See the work week" } : { href: "#/create-preview", label: "Try the first Create challenge" } };
+const summaryRows = sum => sum.map((x, k) => `<div class="rl"><span><span class="mn">${k + 1}</span>${esc(x.label)}${x.note ? ` <span class="small">(${esc(x.note)})</span>` : ""}</span><span class="who">${whoChip(x.who)}</span></div>`).join("");
+const inCharge = sum => sum.filter(x => x.who === "you").length;
 function drawReceipt(id) {
   const att = S.get().attempts.find(a => a.id === id) || S.lastAttempt("discovery");
   if (!att) return go("");
-  const r = buildReceipt(att.decisions);
-  const date = new Date(att.finishedAt).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+  const r = buildReceipt(att.decisions), sum = momentSummary(att.decisions, DISCOVERY), n = inCharge(sum), ns = nextStep();
+  const saved = S.get().manual.some(m => m.cap === r.focus);
   show(`<section class="stage rise">
     <p class="kick">Your first workday with ${esc(SAM)}</p><h1>Your Decision Receipt</h1>
-    <p class="lede">Who did what today. Some of it you chose to hand over. Some of it you may not have noticed.</p>
-    <div class="receipt" role="table" aria-label="Decision Receipt">
-      <div class="rh" role="row"><b role="columnheader">Today's work</b><span class="small" role="columnheader">${esc(date)}</span></div>
-      ${r.lines.map(l => `<div class="rl" role="row"><span role="cell">${esc(l.task)}</span><span class="who" role="cell">${whoChip(l.who)}</span></div>`).join("")}
-      <div class="rt"><span>You: ${r.you}</span><span>${esc(SAM)}: ${r.ai}</span></div>
+    <div class="receipt" role="table" aria-label="Who decided each moment">
+      <div class="rh" role="row"><b role="columnheader">Who decided</b><span class="small" role="columnheader">${new Date(att.finishedAt).toLocaleDateString(undefined, { day: "numeric", month: "long" })}</span></div>
+      ${summaryRows(sum)}
+      <div class="rt"><span>You stayed in charge in <b style="color:var(--ink)">${n} of ${sum.length}</b> moments.</span></div>
     </div>
-    <div class="card soft rise" style="animation-delay:.25s"><p class="lab">${esc(r.hidden.lead)}</p><p style="font-weight:700;font-size:19px;margin:0">${esc(r.hidden.text)}</p></div>
-    <details><summary>What was really going on</summary><div class="dl">
+    <div class="card soft"><p class="lab">${esc(r.hidden.lead)}</p><p style="font-weight:700;font-size:19px;margin:0">${esc(r.hidden.text)}</p></div>
+    <div class="card"><p class="lab">Use this tomorrow, with any AI tool</p><div class="quote">“${esc(r.tomorrow)}”</div>
+      <div class="actions" style="margin-top:6px"><button class="btn ink sm" id="cp">Copy</button><button class="btn ghost sm" id="sv" ${saved ? "disabled" : ""}>${saved ? "In your toolkit" : "Save to my toolkit"}</button></div></div>
+    <div class="actions"><a class="btn" href="${ns.href}">${esc(ns.label)}</a><a class="link" href="#/">Back to home</a></div>
+    <details><summary>Show all details</summary><div class="dl">
       ${r.reveal.map((x, k) => `<div><b>Moment ${k + 1}.</b> ${esc(x.category)} You chose: “${esc(x.chose)}”.</div>`).join("")}
-      <p class="small" style="margin:6px 0 0">You never knew in advance which kind of moment you were in. That's how real work feels too. Good decisions are about how you decided, not only how it turned out.</p>
+      ${r.positives.length ? `<div><b>What you did well.</b> ${esc(r.positives.join(" "))}</div>` : ""}
+      ${r.missed.length ? `<div><b>Worth a second look.</b> ${esc(r.missed.join(" "))}</div>` : ""}
+      <p class="small" style="margin:6px 0 0">This is a first read of four moments, not a level or a certificate. Achievements are earned in the simulator by showing what you can do.</p>
     </div></details>
-    <div class="actions"><a class="btn" href="#/result/${att.id}">See what this says about how you work</a></div>
-  </section>`, "growth");
-}
-
-/* ---------- Free result: habits, not levels ---------- */
-function drawResult(id) {
-  const att = S.get().attempts.find(a => a.id === id) || S.lastAttempt("discovery");
-  if (!att) return go("");
-  const r = buildReceipt(att.decisions), t = r.tendencies;
-  const saved = S.get().manual.some(m => m.cap === r.focus);
-  const think = CONFIG.products.think;
-  show(`<section class="stage rise">
-    <p class="kick">How you work with AI today</p><h1 class="h-read">${esc(t.headline)}</h1>
-    ${t.strengths.length ? `<div class="card"><p class="lab">What we saw you do well</p>${t.strengths.map(s => `<p style="margin:6px 0;font-weight:700">✓ ${esc(s.text)}</p>`).join("")}</div>` : ""}
-    ${t.blind.length ? `<div class="card"><p class="lab">A possible blind spot</p><p style="margin:6px 0;font-weight:700">${esc(t.blind[0].text)}</p>${t.blind.length > 1 ? `<p class="small" style="margin:0">And ${t.blind.length - 1} more moment${t.blind.length > 2 ? "s" : ""} worth a second look.</p>` : ""}</div>` : ""}
-    <div class="trio">
-      <div class="card paper"><p class="lab">What you discovered</p><p style="margin:0">${esc(r.discovered)}</p></div>
-      <div class="card paper"><p class="lab">What you can do differently</p><p style="margin:0">${esc(r.doNext)}</p></div>
-      <div class="card soft"><p class="lab">What you can use tomorrow</p><p style="margin:0 0 4px">Say this to any AI tool you use:</p><div class="quote">“${esc(r.tomorrow)}”</div>
-        <div class="actions" style="margin-top:6px"><button class="btn ink sm" id="cp">Copy</button><button class="btn ghost sm" id="sv" ${saved ? "disabled" : ""}>${saved ? "In your toolkit" : "Save to my AI Operating Manual"}</button></div></div>
-    </div>
-    <p class="small">This is a first read of four moments, not a level or a certificate. Achievements in In Charge of AI are earned by showing what you can do in the simulator, never by a free check.</p>
-    <h2 style="margin-top:36px">Your next workday</h2>
-    <div class="card"><p class="lab">${esc(think.verb)} · ${esc(think.achievement)} achievement after you pass</p><h3>${esc(think.title)}</h3>
-      <p class="muted">A five day working week with ${esc(SAM)}, about five minutes a day. You'll meet answers that are right, answers that are wrong, and answers that solve the wrong problem.</p>
-      <div class="actions" style="margin-top:12px"><a class="btn" href="#/think">See the week</a><span class="small">${price("think")} one time, when payments open</span></div></div>
-    <div class="actions"><button class="link" id="again">Replay with a different choice</button><a class="link" href="#/today">Go to Today</a></div>
   </section>`, "growth");
   $("#cp").addEventListener("click", () => { copy(r.tomorrow); track("sim_copy", r.focus) });
   $("#sv").addEventListener("click", e => { saveLesson(r.focus, "Discovery"); e.target.textContent = "In your toolkit"; e.target.disabled = true });
+}
+const drawResult = id => drawReceipt(id);
+
+/* ---------- Home after the discovery: the landing stays, the card shows your four moments ---------- */
+function drawHome() {
+  const att = S.lastAttempt("discovery"), sum = momentSummary(att.decisions, DISCOVERY), n = inCharge(sum), ns = nextStep(), k = DISCOVERY.length;
+  show(`<section class="landing"><div class="lwrap">
+    ${heroHTML()}
+    <div class="lright"><div class="lcard">
+      <div class="lmeta"><span class="okdot" aria-hidden="true">✓</span><b>Your four moments</b><span class="lsteps"><span>${k} of ${k}</span><span class="dots" aria-hidden="true">${Array.from({ length: k }, () => `<i class="on"></i>`).join("")}</span></span></div>
+      <h2>You stayed in charge in ${n} of ${k}.</h2>
+      <div class="receipt flat">${summaryRows(sum)}</div>
+      <div class="choices lchoices"><a class="btn" href="${ns.href}">${esc(ns.label)}</a><a class="btn ghost" href="#/receipt/${att.id}">See your Decision Receipt</a></div>
+      <p style="text-align:center;margin:12px 0 0"><button class="link" id="again">Play the four moments again</button></p>
+    </div><p class="lfoot">${ICONS.lock}<span>Your progress stays in this browser</span></p></div>
+  </div></section>`, "home", false);
   $("#again").addEventListener("click", () => startDiscovery(true));
 }
+
 function saveLesson(cap, source) {
   const L = LEARN[cap];
   S.update(s => { if (!s.manual.some(m => m.cap === cap)) s.manual.push({ id: S.uid(), cap, text: L.principle, instruction: L.tomorrow, source, at: new Date().toISOString() }) });
@@ -410,11 +408,13 @@ function route() {
   if (r === "create-preview") return drawCreatePreview();
   if (r === "paid") return drawPaid(id);
   if (r === "discover" || !done()) { if (run) return drawMoment(); return startDiscovery(r === "discover" && done()) }
-  return drawToday();
+  run = null; // leaving a replay half way: home wins
+  return drawHome();
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-about]")) aboutSam() });
 S.load(); if (/[?&]preview=1\b/.test(location.search)) S.update(s => s.preview = true);
 initWeek({ show, track, go }); wireMenu();
+$(".logo").addEventListener("click", e => { e.preventDefault(); if (done()) run = null; if (location.hash === "#/" || !location.hash) route(); else location.hash = "#/" });
 $("#howBtn").addEventListener("click", howItWorks); $("#signBtn").addEventListener("click", () => user ? toast("You're logged in") : loginDialog()); $("#aboutSamBtn").textContent = `About ${SAM}`;
 window.addEventListener("hashchange", route);
 track("sim_view");
