@@ -250,7 +250,7 @@ function weekHTML() {
   const ns = !profile() ? { href: "#/setup", label: "Try Monday for free" } : !cur ? { href: "#/growth", label: "See my growth" } : { href: "#/week", label: dayDoneWW("mon") || cur.id !== "mon" ? `Continue with ${cur.day}` : "Continue my Monday" };
   return `${samHead()}<h2>${started ? "Welcome back." : "Let's work together."}</h2>
     <p class="situ">${started ? "Our week continues. I help with the work. You make the decisions." : "Practise working with me for a simulated week. I'll help with the work. You make the decisions."}</p>
-    <div class="dtiles">${tiles}</div><p class="dsub">1 hour a day · 4 rounds · Go at your own pace</p>${box}
+    <div class="dtiles">${tiles}</div><p class="dsub">5 days · 4 rounds a day · Go at your own pace</p>${box}
     <p class="dprice">${esc(priceLine)}</p>
     <div class="lchoices"><a class="btn" href="${ns.href}">${esc(ns.label)}</a></div>
     <div class="mini"><span>Your four moments</span><span class="mdots" aria-hidden="true">${sum.map(x => `<i class="w-${x.who}"></i>`).join("")}</span><a class="link" href="#/receipt/${att.id}">You decided ${n} of ${sum.length}</a><button class="link" id="again">Play again</button></div>`;

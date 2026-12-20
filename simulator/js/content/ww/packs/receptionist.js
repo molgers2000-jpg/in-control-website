@@ -1,5 +1,7 @@
 // Hospitality: hotel receptionist. The complete reference journey. All names and details are fictional.
 import { monday } from "./monday.js";
+import { tuesday, wednesday, thursday, friday } from "./days.js";
+import * as WK from "./rec_days.js";
 
 const v = {
   sam: "Sam", place: "Hotel Linde", team: "reception", person: "guest", persons: "guests", mailWord: "email", thing: "stay", itemWord: "room",
@@ -25,6 +27,8 @@ const v = {
   kitTitle: "A private reply to a date change", kitText: "Draft a reply to a guest asking to change dates. Leave names and booking details blank."
 };
 
+Object.assign(v, { tue: WK.tue, wed: WK.wed, thu: WK.thu, fri: WK.fri });
+
 export const PACK = {
   id: "receptionist", role: "Hotel receptionist", preview: {
     default: "We'll start with a guest who wants to change a booking.",
@@ -38,19 +42,19 @@ export const PACK = {
     mon: { title: "A change of booking", short: "Protect guest details", icon: "bell", img: "simulator/img/reservation.webp",
       intro: "A guest wants to change dates. Sam can help draft a reply. What does Sam really need to know?",
       end: "You'll be able to get help from AI without sharing private guest details.", build: () => monday(v) },
-    tue: { title: "The guest replies", short: "Give AI clear instructions", icon: "chat",
+    tue: { build: () => tuesday(v), title: "The guest replies", short: "Give AI clear instructions", icon: "chat",
       intro: "Elena replies: the new dates work, but can you guarantee the accessible room? Guide Sam to a clear answer without promising a room you can't confirm.",
       end: "You'll be able to give Sam instructions that get a useful answer the first time.", next: "The guest replies. Can you guide Sam to write a clear answer without promising a room?",
       rounds: ["Spot the vague request", "Add the goal, context and limits", "See what the guest does next", "Brief Sam on your own"] },
-    wed: { title: "The city guide", short: "Check AI's answers", icon: "doc",
+    wed: { build: () => wednesday(v), title: "The city guide", short: "Check AI's answers", icon: "doc",
       intro: "Guests ask about the city. Sam answers fast and sounds sure. Some of it is out of date, and one answer is simply wrong.",
       end: "You'll be able to check AI's answers before a guest relies on them.", next: "Sam answers guests' questions about the city. Which answers would you check?",
       rounds: ["Find what sounds too sure", "Check it against a source", "See what the guest experienced", "Check an answer on your own"] },
-    thu: { title: "The upgrade list", short: "Spot unfair suggestions", icon: "cal",
+    thu: { build: () => thursday(v), title: "The upgrade list", short: "Spot unfair suggestions", icon: "cal",
       intro: "Sam suggests which guests get tonight's free upgrades. The list looks efficient. Is it fair?",
       end: "You'll be able to spot unfair assumptions in AI suggestions and challenge them.", next: "Sam picks who gets tonight's upgrades. Is the list fair?",
       rounds: ["Look at who gets what", "Ask Sam why", "See who notices", "Make a fair call on your own"] },
-    fri: { title: "The busy Friday", short: "Know when to take over", icon: "flag",
+    fri: { build: () => friday(v), title: "The busy Friday", short: "Know when to take over", icon: "flag",
       intro: "A full house, a complaint at the desk and a decision only you can make. Everything from this week comes together.",
       end: "You'll be able to decide when to use AI, question it or take over.", next: "A full house and a complaint. When do you let Sam help, and when do you take over?",
       rounds: ["Sort what Sam can do", "Take over at the right moment", "Answer for your week", "The final challenge"] }

@@ -472,3 +472,10 @@ a.rrow:hover{border-color:var(--ink)}a.rrow:focus-visible{outline:3px solid var(
   .kitbox{gap:12px;padding:12px 14px;align-items:flex-start}.kitbox>svg{border:0;padding:0;width:22px}
   .samnote p,.kitbox p{font-size:16px}
 }
+/* Friday: the week replayed */
+.replay{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px;counter-reset:d}
+.replay li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.replay li .lab{margin:0 0 4px}
+.replay li p{margin:0 0 4px}
+.replay li .small{color:var(--ink2);margin:0}
+.fi.caught{outline:2px solid var(--y);background:var(--y-soft)}

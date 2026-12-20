@@ -131,3 +131,18 @@ Menno's new prompt replaces the five minute Think week with a five day workweek 
 4. Assumptions: Tuesday to Friday show their story, outcome and rounds but say "being built" until part B. Checker stays the classification awarded with the week certificate (part C). The mockup says "Guest Privacy" badge; the prompt's table says Privacy Guardian, which we use.
 5. Honest note on time: a fast player finishes Monday in about 15 to 20 minutes, not 60. The rounds are labelled 15 minutes as asked; reaching a real hour needs more situations per round, which part B adds pattern by pattern. This must be measured with real users before we promise "1 hour".
 6. Tested: Playwright desktop 1440 and phone 390, first visit through survey, all four Monday rounds (including a failed and a passed Prove it), day complete, Tuesday, toolkit. No console errors, no horizontal overflow.
+
+## The workweek, part B: Tuesday to Friday (20 Dec 2026)
+
+Menno agreed (20 Dec) to drop the one hour promise until it is measured with real people. Labels now say "5 days · 4 rounds a day" and show points per round instead of minutes.
+
+1. Implemented in part B:
+   - Tuesday (Clear Communicator): spot what is vague in a request, write an instruction with goal, context and limits, the guest arrives (angry or happy, depending on your promise), a twist from the manager, rewind, own rule, Prove it brief with no hints.
+   - Wednesday (Fact Finder): find what sounds too sure, correct Sam against a source, the guest's experience (or a colleague's tip list if you checked), rewind, Prove it spot check of a fact sheet.
+   - Thursday (Fair Thinker): look at who gets what, ask Sam why, write a fair rule, who notices, a twist about serving people by status, rewind, Prove it fair call.
+   - Friday (Decision Maker): sort who does what, pause a live stream at the right moment, the week replayed with your actual choices next to the other path, Monday's stored card numbers come back if you allowed it, and the final challenge combining all five capabilities (privacy safe brief, spot wrong and unfair lines, make the call).
+   - Living Workweek flags: mon_share, mon_fill, mon_store, tue_promise, tue_extra, wed_send, thu_approved. Both branches meet every learning objective.
+   - Engine: new step types sort, stream and replay; gated steps must pass before the day's badge is awarded; retry without penalty.
+   - Content: packs/days.js (universal day templates), rec_days.js (Hotel Linde), gen_days.js (Brightline, general journey). All fictional.
+2. Tested: an automated player runs the full week for the receptionist and the general journey on desktop 1440 and phone 390 (500 of 500 points, all five badges, no console errors, no horizontal overflow), plus a careless path that flips every flag and still completes.
+3. Next (part C): My Toolkit search and download, My Growth / AI Skills Passport, certificate after five badges.
