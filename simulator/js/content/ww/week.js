@@ -8,7 +8,7 @@ export const ROUND_MIN = 15;                          // planned minutes per rou
 
 export const WW = {
   id: "foundations", title: "Your week with Sam", product: "think",
-  certificate: "Certificate of Applied AI Literacy: Foundations", workload: "About 5 hours",
+  certificate: "Certificate of Applied AI Literacy: Foundations", workload: "5 simulated workdays, 20 rounds",
   days: [
     { id: "mon", day: "Monday", free: true, capability: "protect", skill: "Protect information",
       outcome: "Use AI while protecting sensitive information", badge: { id: "privacy", name: "Privacy Guardian", img: "simulator/img/badge-privacy.webp" } },

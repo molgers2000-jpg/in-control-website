@@ -155,7 +155,7 @@ function journey(sel) {
     <h1 class="jh">${esc(WW.title).replace("Sam", esc(SAM))}</h1>
     <p class="jr">${esc(roleLabel(p))} · <a href="#/setup">Edit</a></p><p class="jm">5 days · 4 rounds a day</p>
     <ol class="jl">${items}</ol>
-    <a class="jcert" href="#/growth"><img src="simulator/img/certificate.webp" width="120" height="96" alt=""><span><b>Week certificate</b><span>${n} of 5 badges earned</span></span></a>
+    <a class="jcert" href="${WW.days.every(d => dayDoneWW(d.id)) ? "#/certificate" : "#/growth"}"><img src="simulator/img/certificate.webp" width="120" height="96" alt=""><span><b>Week certificate</b><span>${n} of 5 badges earned</span></span></a>
   </details></aside>`;
 }
 const fitJourney = () => { const d = $("#jdet"); if (d && innerWidth < 900) d.open = false };
@@ -438,7 +438,7 @@ export function drawDayDone(id) {
   const d = dayDef(id), data = dayData(id), i = WW.days.indexOf(d), nx = WW.days[i + 1], nc = nx && content(nx.id);
   const left = D(id).prove?.left || [];
   const kit = data.complete.kit[0];
-  const cta = !nx ? `<a class="btn" href="#/growth">See my growth ${DI.arrow}</a>` : owned() ? `<a class="btn" href="#/week/${nx.id}">Go to ${esc(nx.day)} ${DI.arrow}</a>` : `<a class="btn" href="#/unlock">Preview ${esc(nx.day)} ${DI.arrow}</a>`;
+  const cta = !nx ? (WW.days.every(d => dayDoneWW(d.id)) ? `<a class="btn" href="#/certificate">Get my certificate ${DI.arrow}</a>` : `<a class="btn" href="#/growth">See my growth ${DI.arrow}</a>`) : owned() ? `<a class="btn" href="#/week/${nx.id}">Go to ${esc(nx.day)} ${DI.arrow}</a>` : `<a class="btn" href="#/unlock">Preview ${esc(nx.day)} ${DI.arrow}</a>`;
   X.show(`<section class="wwpage"><div class="wwwrap">${journey(nx ? nx.id : id)}
     <article class="wwcard donecard">
       <div class="wwmeta"><span class="dh"><span class="okc2">${DI.check}</span><b>${esc(d.day)} complete</b></span><span class="pts big">${DI.star}<span>+${dayPts(id)} points</span></span></div>
