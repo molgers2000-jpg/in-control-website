@@ -5,6 +5,7 @@ import { DISCOVERY, LEARN } from "./content/discovery.js";
 import { AGREEMENTS } from "./content/toolkit.js";
 import { initWeek, startDay, drawDayReceipt, drawChecker, drawCreatePreview, dayState, nextDay, checker, owns, previewAccess, WEEK } from "./week.js";
 import { CHECKLIST } from "./content/think.js";
+import { initWW, drawSetup, drawWeek, playRound, drawDayDone, drawUnlock, profile, currentDay, dayStatus, dayDoneWW, badgeCount, owned, wwKit, toggleFav, WW } from "./ww.js";
 import { resolveMoment, buildReceipt, momentSummary, fill } from "./engine.js";
 import * as S from "./store.js";
 import { $, $$, esc, samCard, samIcon, ICONS, tableHTML, steps, whoChip, toast, copy, download, openDialog, closeDialog } from "./ui.js";
@@ -57,8 +58,8 @@ async function drawPaid(product) {
   show(`<section class="stage rise"><p class="kick">Payment received</p><h1>Thank you.</h1><p class="lede" id="pm">Setting up your ${esc(CONFIG.products[product]?.verb || "")} week…</p></section>`, "today");
   for (let i = 0; i < 10; i++) { await refreshAccess(); if (S.get().entitlements?.[product]) break; await new Promise(r => setTimeout(r, 1500)) }
   const ok = !!S.get().entitlements?.[product]; track(ok ? "sim_paid" : "sim_paid_pending", product);
-  $("#pm").textContent = ok ? "Your week is ready. Your access stays yours; the achievement you earn by passing Friday." : "Your payment is in, but access is taking longer than usual. Refresh this page in a minute, or email us and we'll sort it out.";
-  if (ok) $("#pm").insertAdjacentHTML("afterend", `<div class="actions"><a class="btn" href="#/think">Go to my week</a></div>`);
+  $("#pm").textContent = ok ? "Your week is ready. Tuesday to Friday are open and stay yours. Badges are still earned by playing." : "Your payment is in, but access is taking longer than usual. Refresh this page in a minute, or email us and we'll sort it out.";
+  if (ok) $("#pm").insertAdjacentHTML("afterend", `<div class="actions"><a class="btn" href="#/week/tue">Go to my week</a></div>`);
 }
 
 const done = () => !!S.lastAttempt("discovery");
@@ -231,21 +232,19 @@ const wireNotice = () => $("#stay").addEventListener("click", () => { S.update(s
 /* ---------- Let's work together: the Think week, Monday free ---------- */
 function weekHTML() {
   const att = S.lastAttempt("discovery"), sum = momentSummary(att.decisions, DISCOVERY), n = inCharge(sum);
-  const nd = nextDay(), started = WEEK.some(d => dayState(d.id) === "done"), full = owns("think");
-  const tiles = WEEK.map(d => {
-    const s = dayState(d.id), now = nd && nd.id === d.id && s === "open", lbl = { done: "done", open: "open", locked: `comes with ${CONFIG.products.think.verb}`, later: "opens after the day before" }[s];
+  const cur = currentDay(), started = WW.days.some(d => dayDoneWW(d.id)) || !!profile(), full = owned();
+  const tiles = WW.days.map(d => {
+    const s = dayStatus(d.id), now = cur && cur.id === d.id, lbl = { done: "done", active: "today", available: "open", upcoming: "opens after the day before", purchase: "part of the full week" }[s];
     const inner = `<span>${esc(d.day.slice(0, 3))}</span>${s === "done" ? `<i aria-hidden="true">✓</i>` : ""}`;
-    return s === "open" || s === "done" ? `<a class="dtile ${s}${now ? " now" : ""}" href="#/play/${d.id}" aria-label="${esc(d.day)}, ${lbl}">${inner}</a>` : `<span class="dtile ${s}" aria-label="${esc(d.day)}, ${lbl}" role="img">${inner}</span>`;
+    return `<a class="dtile ${s === "done" ? "done" : ""}${now ? " now" : ""}" href="${profile() ? "#/week/" + d.id : "#/setup"}" aria-label="${esc(d.day)}, ${lbl}">${inner}</a>`;
   }).join("");
-  const box = nd ? `<div class="fact nbox">${ICONS[nd.icon] || ICONS.cal}<div><b>${esc(nd.day)}: ${esc(nd.title)}</b><span>${esc(fill(nd.blurb || nd.intro))}</span></div></div>`
-    : `<div class="fact nbox">${ICONS.ok}<div><b>Your week is done</b><span>${checker() ? "You earned Checker." : "See how your week went."}</span></div></div>`;
+  const box = cur ? `<div class="fact nbox">${cur.id === "mon" ? ICONS.mail : ICONS.cal}<div><b>${esc(cur.day)}: ${esc(cur.skill)}</b><span>${esc(cur.id === "mon" && !profile() ? "A real request from your kind of work. You decide what I need to know." : cur.outcome + ".")}</span></div></div>`
+    : `<div class="fact nbox">${ICONS.ok}<div><b>Your week is done</b><span>${badgeCount()} of 5 badges earned.</span></div></div>`;
   const priceLine = !full ? `Monday is free. Tuesday to Friday costs ${price("think")} in total.` : previewAccess() ? "Preview: the full week is open for testing." : "You have the full week. It stays yours.";
-  const ns = !nd ? { href: "#/checker", label: "See your week" }
-    : dayState(nd.id) === "open" ? { href: "#/play/" + nd.id, label: nd.id === "mon" ? "Try Monday for free" : `Start ${nd.day}` }
-    : { href: "#/think", label: `Get the full week, ${price("think")}` };
+  const ns = !profile() ? { href: "#/setup", label: "Try Monday for free" } : !cur ? { href: "#/growth", label: "See my growth" } : { href: "#/week", label: dayDoneWW("mon") || cur.id !== "mon" ? `Continue with ${cur.day}` : "Continue my Monday" };
   return `${samHead()}<h2>${started ? "Welcome back." : "Let's work together."}</h2>
     <p class="situ">${started ? "Our week continues. I help with the work. You make the decisions." : "Practise working with me for a simulated week. I'll help with the work. You make the decisions."}</p>
-    <div class="dtiles">${tiles}</div><p class="dsub">5 minutes a day · Go at your own pace</p>${box}
+    <div class="dtiles">${tiles}</div><p class="dsub">1 hour a day · 4 rounds · Go at your own pace</p>${box}
     <p class="dprice">${esc(priceLine)}</p>
     <div class="lchoices"><a class="btn" href="${ns.href}">${esc(ns.label)}</a></div>
     <div class="mini"><span>Your four moments</span><span class="mdots" aria-hidden="true">${sum.map(x => `<i class="w-${x.who}"></i>`).join("")}</span><a class="link" href="#/receipt/${att.id}">You decided ${n} of ${sum.length}</a><button class="link" id="again">Play again</button></div>`;
@@ -253,7 +252,7 @@ function weekHTML() {
 const wireWeek = () => $("#again").addEventListener("click", () => startDiscovery(true));
 
 /* ---------- Decision Receipt: one simple screen, details on request ---------- */
-const nextStep = () => { const nd = nextDay(); return nd && dayState(nd.id) === "open" ? { href: "#/play/" + nd.id, label: nd.id === "mon" ? "Try Monday for free" : `Continue with ${nd.day}` } : nd ? { href: "#/think", label: "See the work week" } : { href: "#/create-preview", label: "Try the first Create challenge" } };
+const nextStep = () => !profile() ? { href: "#/setup", label: "Try Monday for free" } : { href: "#/week", label: "Continue my week" };
 const summaryRows = sum => sum.map((x, k) => `<div class="rl"><span><span class="mn">${k + 1}</span>${esc(x.label)}${x.note ? ` <span class="small">(${esc(x.note)})</span>` : ""}</span><span class="who">${whoChip(x.who)}</span></div>`).join("");
 const inCharge = sum => sum.filter(x => x.who === "you").length;
 function drawReceipt(id) {
@@ -377,6 +376,7 @@ function drawToolkit() {
   show(`<section class="stage rise">
     <p class="kick">My Toolkit</p><h1>Your AI Operating Manual</h1>
     <p class="lede">The way you work with AI, in your own words. It grows with every workday, and you can use it with any AI tool.</p>
+    ${wwKit().length ? `<div class="card"><h3>Saved from your week</h3>${wwKit().map(k => `<div class="mi"><div class="tx"><b>${esc(k.title)}</b><span style="display:block">${esc(k.text)}</span><span class="src">From: ${esc(WW.days.find(d => d.id === k.day)?.day || "")} · <a href="#/week/${k.day}">Back to the day</a></span></div><div class="ac"><button class="link" data-kc="${k.id}">Copy</button><button class="link" data-kf="${k.id}" aria-pressed="${!!k.fav}">${k.fav ? "★ Favourite" : "☆ Favourite"}</button></div></div>`).join("")}</div>` : ""}
     <div class="card"><h3>My working principles</h3>
       <div id="ml">${s.manual.length ? s.manual.map(m => `<div class="mi" data-id="${m.id}"><div class="tx">${esc(m.text)}${m.instruction ? `<span class="src">Say to AI: “${esc(m.instruction)}”</span>` : ""}<span class="src">From: ${esc(m.source)}</span></div><div class="ac">${m.instruction ? `<button class="ibtn" data-cp aria-label="Copy instruction">Copy</button>` : ""}<button class="ibtn" data-ed aria-label="Edit">Edit</button><button class="ibtn" data-rm aria-label="Remove">Remove</button></div></div>`).join("") : `<p class="muted" style="margin:8px 0">Nothing here yet. Save a lesson from your result, or write your own below.</p>`}</div>
       <form id="af" style="margin-top:14px"><label class="lab" for="nt">Add your own principle</label><input type="text" id="nt" maxlength="200" placeholder="For example: I decide what good looks like before I ask AI."><div class="actions" style="margin-top:10px"><button class="btn sm" type="submit">Add</button></div></form>
@@ -386,8 +386,10 @@ function drawToolkit() {
       ${AGREEMENTS.map(a => `<label class="toggle"><input type="checkbox" data-ag="${a.id}" ${s.agreements[a.id] ? "checked" : ""}><span>${esc(fill(a.text))}</span></label>`).join("")}</div>
     <div class="actions"><button class="btn" id="cpall">Copy my manual</button><button class="btn ghost" id="dl">Download as text</button></div>
   </section>`, "toolkit");
+  $$("[data-kc]").forEach(b => b.addEventListener("click", () => copy(wwKit().find(k => k.id === b.dataset.kc).text)));
+  $$("[data-kf]").forEach(b => b.addEventListener("click", () => { toggleFav(b.dataset.kf); drawToolkit() }));
   $("#af").addEventListener("submit", e => { e.preventDefault(); const v = $("#nt").value.trim(); if (!v) return $("#nt").focus(); S.update(s => s.manual.push({ id: S.uid(), cap: "own_" + S.uid(), text: v, source: "You", at: new Date().toISOString() })); track("sim_manual_add"); drawToolkit() });
-  $$(".mi").forEach(el => { const id = el.dataset.id, m = S.get().manual.find(x => x.id === id);
+  $$(".mi[data-id]").forEach(el => { const id = el.dataset.id, m = S.get().manual.find(x => x.id === id);
     el.querySelector("[data-cp]")?.addEventListener("click", () => copy(m.instruction));
     el.querySelector("[data-rm]").addEventListener("click", () => { S.update(s => s.manual = s.manual.filter(x => x.id !== id)); toast("Removed"); drawToolkit() });
     el.querySelector("[data-ed]").addEventListener("click", () => { el.querySelector(".tx").innerHTML = `<label class="sr" for="ed${id}">Edit principle</label><textarea id="ed${id}" rows="2" maxlength="200">${esc(m.text)}</textarea><div class="actions" style="margin-top:8px"><button class="btn sm" data-ok>Save</button><button class="link" data-cn>Cancel</button></div>`;
@@ -495,11 +497,15 @@ function route() {
   const [r, id] = location.hash.replace(/^#\/?/, "").split("/");
   if (r === "receipt") return drawReceipt(id);
   if (r === "result") return drawResult(id);
-  if (r === "today") return drawToday();
+  if (r === "today") return profile() ? drawWeek() : (done() ? drawSetup() : go(""));
+  if (r === "setup") return drawSetup();
+  if (r === "week") return drawWeek(id);
+  if (r === "round") return playRound(id, location.hash.split("/")[3]);
+  if (r === "done") return drawDayDone(id);
+  if (r === "unlock") return drawUnlock();
   if (r === "growth") return drawGrowth();
   if (r === "toolkit") return drawToolkit();
-  if (r === "think") return drawThink();
-  if (r === "play") return startDay(id);
+  if (r === "think" || r === "play") return go(profile() ? "week" : "setup");
   if (r === "day") return drawDayReceipt(id);
   if (r === "checker") return drawChecker();
   if (r === "create-preview") return drawCreatePreview();
@@ -511,7 +517,7 @@ function route() {
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-about]")) aboutSam() });
 S.load(); if (/[?&]preview=1\b/.test(location.search)) S.update(s => s.preview = true);
-initWeek({ show, track, go }); wireMenu();
+initWeek({ show, track, go }); initWW({ show, track, go, buy }); wireMenu();
 $(".logo").addEventListener("click", e => { e.preventDefault(); if (done()) run = null; if (location.hash === "#/" || !location.hash) route(); else location.hash = "#/" });
 $("#howBtn").addEventListener("click", howItWorks); $("#signBtn").addEventListener("click", () => user ? toast("You're logged in") : loginDialog()); $("#aboutSamBtn").textContent = `About ${SAM}`;
 window.addEventListener("hashchange", route);
