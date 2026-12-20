@@ -160,3 +160,14 @@ Menno agreed (20 Dec) to drop the one hour promise until it is measured with rea
    - The previous Operating Manual and working agreements moved to #/manual, linked from the toolkit.
 2. Storage: s.tk in the browser (unlocked, favs, own), separate from the lesson templates. Not yet synced to an account: the page says it is saved in this browser on this device.
 3. Tested (Playwright, 59 checks, desktop 1440 and phone 390): first visit, Monday unlock through the completion screen, repeat visits, full week totals (5 guides, 15 prompts, 16 with one saved copy), search questions and synonyms, favourites, cross links, clipboard success and failure, print (one page PDF), Make it mine with manual edits, edit copy, save changes, cancel, unsaved changes guard, failed save, reload, delete and undo, role change, a second browser profile, tab keyboard navigation, no console errors and no horizontal scroll. The full week bot still passes.
+
+## My Growth: AI Skills Passport and the Foundations certificate (20 Dec 2026)
+
+1. Implemented:
+   - My Growth (#/growth) is now the AI Skills Passport: role, classification (Checker, only after the assessed week), points, badges, workweeks completed; "What you can do now that you couldn't before" with one line per badge, the date and whether Prove it passed first time; certificate progress; strengths and areas worth practising taken from the actual Prove it attempts and points; what's next; learning history; the free check receipts and Meet your former self kept at the bottom.
+   - Certificate (#/certificate), unlocked only when all five badges are earned and Friday's final challenge passed: "Certificate of Applied AI Literacy: Foundations", the learner's name (typed by them, stored in this browser), completion date, the five demonstrated capabilities, the simulation, learning as "5 simulated workdays, 20 rounds" plus points (no unmeasured hours), classification, a unique ID (ICAI-F-XXXX-XXXX, created once), and a clear note that it is not an accredited qualification and has no online verification yet.
+   - Download PDF through the print window (one A4 landscape page, requires a name), Add to LinkedIn profile (prefilled certification name, issuer, date and ID) and Share on LinkedIn.
+   - Friday's complete screen and the journey's certificate card link to the certificate once earned.
+   - Growth, toolkit and certificate also open for people who started the week without the free check.
+2. Not yet: online certificate verification (needs a Supabase table and a public lookup page), account sync of the passport.
+3. Tested: the week bot plays the full week and then checks the Passport (Checker, 500 of 500, 5 badges, 5 capabilities), the certificate (PDF blocked until a name is added, then prints; ID stays the same after reload; LinkedIn link prefilled), the PDF fits one landscape page, and desktop and phone have no horizontal scroll or console errors.

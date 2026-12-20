@@ -3,10 +3,11 @@ import { CONFIG, PRODUCT_ORDER, price } from "./config.js";
 import { CONTEXTS } from "./content/contexts.js";
 import { DISCOVERY, LEARN } from "./content/discovery.js";
 import { AGREEMENTS } from "./content/toolkit.js";
+import { initPassport, drawPassport, drawCertificate } from "./passport.js";
 import { initTK, drawToolkit as drawTK, tkGuard, setArt } from "./toolkit.js";
 import { initWeek, startDay, drawDayReceipt, drawChecker, drawCreatePreview, dayState, nextDay, checker, owns, previewAccess, WEEK } from "./week.js";
 import { CHECKLIST } from "./content/think.js";
-import { initWW, drawSetup, drawWeek, playRound, drawDayDone, drawUnlock, profile, currentDay, dayStatus, dayDoneWW, badgeCount, owned, wwKit, toggleFav, WW, badgeArt } from "./ww.js";
+import { initWW, drawSetup, drawWeek, playRound, drawDayDone, drawUnlock, profile, currentDay, dayStatus, dayDoneWW, badgeCount, owned, wwKit, toggleFav, WW, badgeArt, dayPts, totalPts } from "./ww.js";
 import { resolveMoment, buildReceipt, momentSummary, fill } from "./engine.js";
 import * as S from "./store.js";
 import { $, $$, esc, samCard, samIcon, ICONS, tableHTML, steps, whoChip, toast, copy, download, openDialog, closeDialog } from "./ui.js";
@@ -70,11 +71,12 @@ async function drawPaid(product) {
 }
 
 const done = () => !!S.lastAttempt("discovery");
+const inside = () => done() || !!profile();   // has played the free moments or started the week
 const greet = () => { const h = new Date().getHours(); return h < 12 ? "Good morning." : h < 18 ? "Good afternoon." : "Good evening." };
 
 /* ---------- Shell ---------- */
 function shell(route) {
-  const nav = done();
+  const nav = inside();
   document.body.classList.toggle("has-nav", nav);
   const tab = (r, l) => `<a href="#/${r}" ${route === r ? 'aria-current="page"' : ""}>${l}</a>`;
   $("#tabs").innerHTML = nav ? tab("today", "Today") + tab("growth", "My Growth") + tab("toolkit", "My Toolkit") : "";
@@ -356,20 +358,12 @@ function formerSelf(atts) {
     <p style="font-weight:700;margin:12px 0 0">${better ? (same ? "Same situation. Same AI. A different you." : "A similar situation. Same AI. A different you.") : sameAll ? "Same choices as last time. That's honest data: try again after a week of real work in between." : "Your choices changed, though not clearly for the better here. Compare the two receipts to see why."}</p></div>`;
 }
 function drawGrowth() {
-  if (!done()) return go("");
+  if (!inside()) return go("");
   const atts = S.get().attempts.filter(a => a.kind === "discovery" && a.done);
-  show(`<section class="stage wide rise">
-    <p class="kick">My Growth</p><h1>Where you are, honestly</h1>
-    ${checker() ? `<a class="card" style="display:block;text-decoration:none" href="#/checker"><p class="lab">Earned achievement</p><p style="font-weight:800;font-size:20px;margin:0"><span class="badge ok">✓</span> ${esc(CONFIG.products.think.achievement)}</p><p class="small" style="margin:4px 0 0">Earned ${new Date(checker().at).toLocaleDateString()} by passing the ${esc(CONFIG.products.think.verb)} test${checker().preview ? " (preview, saved in this browser)" : ""}. Next: ${esc(CONFIG.products.create.achievement)}.</p></a>`
-      : `<div class="card"><p class="lab">Earned achievement</p><p style="font-weight:800;font-size:20px;margin:0">None yet</p><p class="small" style="margin:4px 0 0">Achievements are earned by passing a simulator, never by the free discovery. Your first one is ${esc(CONFIG.products.think.achievement)}.</p></div>`}
-    <h2 style="margin-top:30px">Your journey</h2>
-    <div class="journey">${PRODUCT_ORDER.map((k, i) => { const p = CONFIG.products[k]; return `<div class="jstep ${(i === 0 && !checker()) || (i === 1 && checker()) ? "next" : ""}">${i === 0 && checker() ? `<span class="badge ok" style="float:right">✓</span>` : ""}<div class="v">${esc(p.verb)}</div><div class="t">${esc(p.title)}</div><div class="a">${esc(p.achievement)} · ${price(k)}</div></div>` }).join("")}</div>
-    <p class="small">From answers, to tasks, to workflows, to outcomes: the work you can lead with AI grows at every step. Coming later: a free placement challenge, so experienced people can start further along.</p>
-    <h2 style="margin-top:30px">Decision Receipts</h2>
+  drawPassport(`<article class="pcard"><h2>Your free check and Decision Receipts</h2><p class="muted">How you worked with ${esc(SAM)} in the four free moments. These describe habits; they never award a level.</p>
     ${[...atts].reverse().map(a => { const r = buildReceipt(a.decisions); return `<a class="card" style="display:block;text-decoration:none" href="#/receipt/${a.id}"><span class="small">${new Date(a.finishedAt).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span><br><b>Discovery workday</b> · You ${r.you}, ${esc(SAM)} ${r.ai}<br><span class="muted">${esc(r.hidden.lead)}</span></a>` }).join("")}
     ${WEEK.filter(d => S.get().week?.days?.[d.id]?.done && d.id !== "fri").reverse().map(d => `<a class="card" style="display:block;text-decoration:none" href="#/day/${d.id}"><span class="small">${new Date(S.get().week.days[d.id].at).toLocaleDateString()}</span><br><b>${esc(CONFIG.products.think.verb)} · ${esc(d.day)}</b> · ${esc(d.title)}</a>`).join("")}
-    ${formerSelf(atts)}
-  </section>`, "growth");
+    ${formerSelf(atts)}</article>`);
 }
 
 /* ---------- My Toolkit ---------- */
@@ -514,7 +508,8 @@ function route() {
   if (r === "done") return drawDayDone(id);
   if (r === "unlock") return drawUnlock();
   if (r === "growth") return drawGrowth();
-  if (r === "toolkit") return done() ? drawTK(parts.slice(1)) : go("");
+  if (r === "certificate") return inside() ? drawCertificate() : go("");
+  if (r === "toolkit") return inside() ? drawTK(parts.slice(1)) : go("");
   if (r === "manual") return drawToolkit();
   if (r === "think" || r === "play") return go(profile() ? "week" : "setup");
   if (r === "day") return drawDayReceipt(id);
@@ -528,7 +523,7 @@ function route() {
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-about]")) aboutSam() });
 S.load(); if (/[?&]preview=1\b/.test(location.search)) S.update(s => s.preview = true);
-initWeek({ show, track, go }); initWW({ show, track, go, buy }); initTK({ show, track, go }); setArt(b => badgeArt(b, 150)); wireMenu();
+initWeek({ show, track, go }); initWW({ show, track, go, buy }); initTK({ show, track, go }); initPassport({ show, track, go }, { dayPts, totalPts, badgeArt, currentDay, checker, badgeCount }); setArt(b => badgeArt(b, 150)); wireMenu();
 $(".logo").addEventListener("click", e => { e.preventDefault(); if (done()) run = null; if (location.hash === "#/" || !location.hash) route(); else location.hash = "#/" });
 $("#howBtn").addEventListener("click", howItWorks); $("#signBtn").addEventListener("click", () => user ? logOut() : loginDialog()); $("#aboutSamBtn").textContent = `About ${SAM}`;
 window.addEventListener("hashchange", route);
