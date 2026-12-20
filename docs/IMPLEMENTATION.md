@@ -23,6 +23,7 @@ Status per phase of [SPEC.md](SPEC.md). [x] done, [~] partly, [ ] not started. U
 - [x] Anonymous funnel events into the existing `events` table (sim_view, sim_start, sim_choice, sim_ctx, sim_done, ...)
 - [x] Data model draft for Phase 2 (`supabase/07_simulator.sql`, not run)
 - [x] Homepage is the simulator (Menno, 20 Dec): landing = first moment "Meet Sam. Your AI colleague." with the delivery promise dilemma; previous homepage kept at `classic.html`, old `#module`, `#admin`, `#privacy` links forwarded there; `/simulator/` forwards to `/`
+- [x] "Why this site?" page (`#/why`, menu): why we launched, what is changing (WEF 2027, Yan 2026, AI Act Art. 4), Menno's definition and the five questions, why a simulator, the person behind it
 
 ## Phase 2: Think, the first paid product (€9)
 - [x] Five connected workdays (Mon to Fri) with Sam, about 5 minutes each (`simulator/js/content/think.js`, runner `simulator/js/week.js`)

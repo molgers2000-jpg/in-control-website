@@ -263,3 +263,20 @@ footer a{color:var(--ink3)}
 .receipt.flat{box-shadow:none;border:0;padding:0;margin:8px 0 18px;background:none}
 .receipt.flat::after{display:none}
 .lchoices .btn{width:100%}
+/* Why this site? */
+.why h2{margin-top:44px}
+.why p{max-width:66ch}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 18px}
+@media (max-width:760px){.facts{grid-template-columns:1fr}}
+.facts .card{margin:0;display:flex;flex-direction:column}
+.facts .big{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:0 0 6px}
+.facts .src{margin:auto 0 0;padding-top:10px;font-size:13px;color:var(--ink3)}
+.defn{margin:14px 0 18px;padding:18px 22px;background:var(--y-soft);border-radius:var(--r);font-size:clamp(19px,2.2vw,23px);font-weight:700;line-height:1.45}
+.test{list-style:none;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px}
+.test li{background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:700}
+.person{display:grid;grid-template-columns:160px 1fr;gap:24px;align-items:start;margin-top:12px}
+@media (max-width:600px){.person{grid-template-columns:1fr}.person img{width:120px;height:120px}}
+.person img{border-radius:50%;object-fit:cover;background:var(--paper)}
+.proof{padding-left:18px;margin:8px 0 0}.proof li{margin:0 0 8px}
+.quote2{margin:24px 0 0;padding:0 0 0 18px;border-left:4px solid var(--y);font-size:19px;font-weight:600;line-height:1.5}
+.quote2 cite{display:block;font-style:normal;font-weight:700;font-size:15px;color:var(--ink3);margin-top:8px}

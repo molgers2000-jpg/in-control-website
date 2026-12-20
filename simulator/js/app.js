@@ -386,8 +386,48 @@ function wireMenu() {
   b.addEventListener("click", e => { e.stopPropagation(); const open = m.hidden; m.hidden = !open; b.setAttribute("aria-expanded", String(open)); if (open) m.querySelector("a,button")?.focus() });
   document.addEventListener("click", e => { if (!m.hidden && !m.contains(e.target)) close() });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !m.hidden) { close(); b.focus() } });
-  m.addEventListener("click", e => { const a = e.target.closest("[data-m]"); if (!a) return; close();
+  m.addEventListener("click", e => { if (e.target.closest("a")) return close(); const a = e.target.closest("[data-m]"); if (!a) return; close();
     ({ world: () => drawContexts(true), privacy, sam: aboutSam, acct: async () => { if (user) { await sb.auth.signOut(); user = null; $("#acctBtn").textContent = "Log in"; toast("Logged out") } else loginDialog() } })[a.dataset.m]() });
+}
+
+/* ---------- Why this site? ---------- */
+function drawWhy() {
+  track("sim_why_view");
+  show(`<section class="stage wide rise why">
+    <p class="kick">Why this site?</p>
+    <h1>AI will keep getting better. So should we.</h1>
+    <p class="lede">We built In Charge of AI because the biggest risk of AI at work isn't that it takes your job. It's that it slowly takes your judgment, one accepted answer at a time.</p>
+
+    <h2>What is changing</h2>
+    <div class="facts">
+      <div class="card paper"><p class="big">#1</p><p>AI literacy is the skill employers say they need most, and the fastest growing one up to 2032.</p><p class="src">World Economic Forum, Future of Jobs Report 2027</p></div>
+      <div class="card paper"><p class="big">53%</p><p>of employers see skills fading as people lean on AI. Only 29% are doing something about it.</p><p class="src">World Economic Forum, Future of Jobs Report 2027</p></div>
+      <div class="card paper"><p class="big">47% vs 26%</p><p>People who let AI judge first repeated misleading advice 47% of the time. People who formed their own view first: 26%.</p><p class="src">Yan 2026, Frontiers in Psychology, 218 participants</p></div>
+    </div>
+    <p>And in Europe, the AI Act (Article 4) asks organizations that use AI to take measures for the AI literacy of their people. Most training answers that with tool courses. Knowing which button to press is the easy part.</p>
+
+    <h2>What we mean by AI literacy</h2>
+    <blockquote class="defn">AI literacy is the ability to understand purpose, apply human judgment and orchestrate artificial intelligence responsibly to create meaningful value within a broader system.</blockquote>
+    <p>The real test in 2032 won't be whether you know how to use AI. It will be whether you know:</p>
+    <ul class="test"><li>what to achieve</li><li>why it matters</li><li>what to delegate</li><li>what to challenge</li><li>what to remain accountable for</li></ul>
+    <p>That isn't a technical skill. It's a work skill, and you already have the foundation: you understand your work. Your expertise is the starting point. AI is the multiplier.</p>
+
+    <h2>Why a simulator</h2>
+    <p>Judgment isn't learned by watching a video. It's learned by deciding, seeing what happens and trying again. So here you practise with ${esc(SAM)}, a simulated AI colleague who is sometimes right, sometimes wrong and sometimes right about the wrong thing. You never know which in advance, just like at work. You can make mistakes safely, replay a day and see how your choices add up.</p>
+    <p class="small">Simple enough for a beginner. Insightful enough for a CEO.</p>
+
+    <h2>The person behind it</h2>
+    <div class="person">
+      <img src="menno.jpg" width="160" height="160" alt="Portrait of Menno Olgers">
+      <div><h3>Menno Olgers</h3><p class="muted">Founder of In Charge of AI. He brings together leadership, organizational culture and technology to explore what makes people and teams truly exceptional.</p>
+        <ul class="proof"><li>Built and scaled international technology and operations capabilities to 300 employees, delivering €60 million in savings and €20 million in annual cost avoidance.</li>
+        <li>Developing an enterprise AI literacy approach that goes beyond tools and training: culture, organizational systems, critical thinking and the preservation of human agency.</li>
+        <li>International speaker for more than 10 years on people, technology and organizational transformation.</li></ul></div>
+    </div>
+    <blockquote class="quote2">“The greatest risk in the future of work is not that machines become more intelligent, but that humans become less so. AI literacy is not about teaching people to use artificial intelligence. It is about ensuring that artificial intelligence amplifies human intelligence rather than replaces it.”<cite>Menno Olgers</cite></blockquote>
+
+    <div class="actions"><a class="btn" href="#/">${done() ? "Back to home" : `Meet ${esc(SAM)}, free`}</a><a class="link" href="for-employers.html">For employers</a></div>
+  </section>`, "why");
 }
 
 /* ---------- Footer, router ---------- */
@@ -407,6 +447,7 @@ function route() {
   if (r === "checker") return drawChecker();
   if (r === "create-preview") return drawCreatePreview();
   if (r === "paid") return drawPaid(id);
+  if (r === "why") return drawWhy();
   if (r === "discover" || !done()) { if (run) return drawMoment(); return startDiscovery(r === "discover" && done()) }
   run = null; // leaving a replay half way: home wins
   return drawHome();
