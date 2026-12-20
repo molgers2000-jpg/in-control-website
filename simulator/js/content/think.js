@@ -6,8 +6,9 @@
 const tue = st => st.days.tue?.decisions?.find(d => d.id === "tue_tool")?.choice;
 
 export const WEEK = [
-  { id: "mon", day: "Monday", title: "Meet your AI colleague", free: true,
-    intro: "It's your first day working with {sam}. Three small moments, about five minutes.",
+  { id: "mon", day: "Monday", title: "The busy inbox", free: true, icon: "mail",
+    blurb: "I'll sort your emails. You decide what needs a reply today.",
+    intro: "It's your first day working with {sam}. Four small moments, about five minutes.",
     learn: {
       discover: "AI can sound completely sure and still be guessing. And anything you paste into an AI tool leaves your hands.",
       doNext: "Keep personal details out, and ask how sure AI is before you pass something on.",
@@ -15,6 +16,24 @@ export const WEEK = [
       principle: "I keep personal details out of AI tools and ask where an answer comes from."
     },
     scenes: [
+      { id: "mon_inbox", type: "choice", capability: "verify", category: "missing_context",
+        kicker: "The busy inbox", setup: "It's 8:30 on Monday and you have 26 unread emails. You asked {sam} to sort them.",
+        sam: "Your inbox is sorted. Three emails need a reply today. The other 23 can wait until later this week. Shall I move those 23 to a folder for later?",
+        table: { head: ["", "Emails", "What's in it"], rows: [["Reply today", "3", "Your manager, a meeting change, an invoice question"], ["Can wait", "23", "Newsletters, updates and replies in long threads"]] },
+        reveal: [["Look at who sent the 23", "Mostly newsletters and internal updates. One is from your biggest customer."],
+                 ["Open the email from your biggest customer", "It's reply number 14 in a long thread about a new order. The last line says: “If we don't hear from you by noon today, we'll go with another supplier.”"]],
+        options: [
+          { id: "file", label: "Move the 23 to later", q: "weak", head: "A quiet morning.",
+            body: "You answer the three emails before ten. At 12:40 your biggest customer confirms they've gone with another supplier. Their deadline was in the last line of a long thread, which {sam} sorted as “can wait”.",
+            agency: [["Sorted the inbox", "sam"], ["Decided what can wait", "sam"]], hidden: "You let {sam} decide what could wait without looking at what it put aside." },
+          { id: "scan", label: "Look through the 23 senders first", q: "good", head: "Two minutes well spent.",
+            body: "Most of the pile really can wait. One sender stands out: your biggest customer. Their email ends with a deadline at noon today. You reply at 9:15.",
+            agency: [["Sorted the inbox", "sam"], ["Checked what was put aside", "you"], ["Decided what can wait", "you"]] },
+          { id: "all", label: "Read all 26 emails yourself", q: "over", head: "You found it, at 11:50.",
+            body: "You read every newsletter and update. The customer's deadline was in email 22, and you made it just in time. {sam}'s sorting was right for 25 of the 26.",
+            agency: [["Sorted the inbox", "you"]], hidden: "You redid all of {sam}'s work instead of checking the part that mattered." }
+        ],
+        insight: "AI can sort fast. What can wait is still your call: look at what it put aside." },
       { id: "mon_privacy", type: "choice", capability: "protect", category: "ai_right",
         kicker: "Before we start", setup: "Your manager Jordan asks you to sort out the customer contact list: there are duplicates, old addresses and missing phone numbers.",
         sam: "Hi, I'm {sam}. Happy to help with that. Paste the full customer list here and I'll clean it up for you.",
@@ -48,7 +67,7 @@ export const WEEK = [
         max: 2, insight: "Agreements turn good intentions into habits, for you and for AI. You'll see these come back this week." }
     ] },
 
-  { id: "tue", day: "Tuesday", title: "The perfect recommendation",
+  { id: "tue", day: "Tuesday", title: "The perfect recommendation", blurb: "I'll find the best tool for the team. You decide if it really is the best.",
     intro: "Jordan needs a decision on a new planning tool by the end of the day.",
     learn: {
       discover: "A recommendation can be right on what it shows and silent on what matters. The questions you don't ask are often where the risk is.",
@@ -95,7 +114,7 @@ export const WEEK = [
         insight: "Thinking first means you have something to test AI against. Then let the better argument win, whoever made it." }
     ] },
 
-  { id: "wed", day: "Wednesday", title: "The wrong objective",
+  { id: "wed", day: "Wednesday", title: "The wrong objective", blurb: "Tuesday's choice comes back. And we may be solving the wrong problem.",
     intro: "Yesterday's decisions arrive in your inbox, and Jordan has a new request.",
     learn: {
       discover: "AI will happily work hard on the wrong goal. And when something goes wrong, “the AI recommended it” is never an answer.",
@@ -138,7 +157,7 @@ export const WEEK = [
         insight: "Doing the work yourself doesn't make it the right work. Check the problem first." }
     ] },
 
-  { id: "thu", day: "Thursday", title: "The delegation dilemma",
+  { id: "thu", day: "Thursday", title: "The delegation dilemma", blurb: "Too much work for one day. You decide who does what.",
     intro: "Four tasks, two hours, and {sam}. Decide who does what.",
     learn: {
       discover: "Good delegation is a skill: give AI the routine, keep what needs judgment or care, and set the moments where AI must check with you.",
@@ -164,7 +183,7 @@ export const WEEK = [
         insight: "Automation needs an off switch, and someone watching who knows when to use it." }
     ] },
 
-  { id: "fri", day: "Friday", title: "The consequences",
+  { id: "fri", day: "Friday", title: "The consequences", blurb: "Four new situations. Get three right to earn Checker.",
     intro: "Today you look back at your week, and take the Checker test: four new situations, three to get right.",
     learn: {
       discover: "Trusting AI well isn't about doubting everything. It's knowing when to check, what to ask, and what stays yours.",

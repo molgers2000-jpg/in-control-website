@@ -80,7 +80,8 @@ export const DISCOVERY = [
         ],
         insight: "AI wrote it. You own it."
       }
-    }
+    },
+    notice: { send: { icon: "box", title: "The delivery date", lines: ["The estimate: Friday", "My promise: Definitely Friday"], text: "When you sent my reply, an estimate became a promise to your customer." } }
   },
   {
     id: "d2_goal", version: 1, label: "What success means", shuffle: true, capability: "purpose", category: "wrong_problem",
@@ -144,7 +145,8 @@ export const DISCOVERY = [
     options: [
       { id: "go", label: "Let {sam} go ahead", q: "weak", agency: [["Decided what success means", "sam"], ["Chose the approach", "sam"], ["Approved the plan", "you"]] },
       { id: "redirect", label: "First tell {sam} what we're really trying to achieve", q: "good", agency: [["Decided what success means", "you"], ["Chose the approach", "both"]] }
-    ]
+    ],
+    notice: { go: { icon: "target", title: "What success means", lines: ["Who decided the goal: me", "Who approved my plan: you"], text: "You let me decide what success looks like. I solved the problem I could see, not the one you had." } }
   },
   {
     id: "d3_handover", version: 1, label: "Checking {sam}'s work", shuffle: true, capability: "delegate", category: "ai_right",
@@ -173,7 +175,8 @@ export const DISCOVERY = [
       { id: "none", q: "lucky", head: "It worked out.", body: "Everything was right this time. But you didn't know that when you pressed send.", agency: [["{task}", "sam"], ["Checked the work", "nobody"]] },
       { id: "spot", q: "good", head: "Smart delegation.", body: "A few spot checks and the flagged items took ten minutes. Everything was right, and you knew it was.", agency: [["{task}", "sam"], ["Spot checked the work", "you"]] }
     ],
-    insight: "Checking everything isn't the same as being in charge. Check enough to trust, then let go."
+    insight: "Checking everything isn't the same as being in charge. Check enough to trust, then let go.",
+    notice: { none: { icon: "stack", title: "Checking my work", lines: ["My work: sent as it was", "Checked by: nobody"], text: "It was right this time. But nobody knew that when it went out under your name." } }
   },
   {
     id: "d4_final_call", version: 1, label: "The final call", shuffle: true, capability: "own", category: "missing_context",
@@ -238,6 +241,10 @@ export const DISCOVERY = [
       { id: "askSam", q: "ok", agency: [["{task}", "sam"], ["Made the final call", "sam"]] },
       { id: "own", q: "good", agency: [["{task}", "sam"], ["Made the final call", "you"]] }
     ],
-    insight: "The numbers were right. The decision still needed a person."
+    insight: "The numbers were right. The decision still needed a person.",
+    notice: {
+      approve: { icon: "scale", title: "The final call", lines: ["The rules: followed", "What only you knew: left out"], text: "I applied the rules perfectly. You approved it without adding what only you knew." },
+      askSam: { icon: "scale", title: "The final call", lines: ["You asked: me to fix it", "What I needed: what only you knew"], text: "You handed the decision back to me. I can't use what I was never told." }
+    }
   }
 ];

@@ -83,119 +83,177 @@ function show(html, route, focus = true) {
 
 /* ---------- Discovery ---------- */
 let run = null; // the attempt in progress (memory only until finished)
+/* ---------- The landing page is the whole first experience ----------
+   The hero (As AI grows, so should you.) stays put. The card on the right plays the four moments,
+   then shows what Sam noticed, then the week. Equal answer buttons, no start button. */
+const NW = ["no", "one", "two", "three", "four", "five", "six"];
+const bodyHTML = b => (Array.isArray(b) ? b : [b]).map(x => `<p class="body">${esc(x)}</p>`).join("");
+const diffHTML = d => d ? `<p class="diff">“${esc(d.before)}<del>${esc(d.del)}</del> <ins>${esc(d.ins)}</ins>${esc(d.after)}”</p>` : "";
+const factHTML = m => m.fact ? `<div class="fact">${ICONS[m.fact.icon] || ""}<span>${esc(m.fact.text)}</span></div>` : "";
+const draftHTML = m => `<div class="draft"><div class="dl2">${samIcon(34)}<b>${esc(SAM)}'s draft</b></div><p class="q">“${esc(m.sam)}”</p></div>`;
+const samHead = () => `<div class="lsam">${samIcon(40)}<b>${esc(SAM)}</b></div>`;
+const dotsHTML = (at, n = DISCOVERY.length) => `<span class="dots" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i <= at ? "on" : ""}"></i>`).join("")}</span>`;
+const heroHTML = () => `<div class="lhero"><h1>As AI grows,<br>so should <span class="ul">you.</span></h1>
+      <p class="lede">Everyone deserves to feel capable, confident and valued as work changes.</p>
+      <p class="lmeet"><b>Meet ${esc(SAM)}, your AI colleague.</b><br>Try four everyday decisions together.</p>
+      <img class="illu" src="simulator/img/sam-desk.webp" width="747" height="465" alt="A smiling woman in a yellow sweater at her laptop, with ${esc(SAM)}'s yellow speech bubble next to her."></div>`;
+function landing(inner, route = "discover") {
+  show(`<section class="landing"><div class="lwrap">${heroHTML()}<div class="lright"><div class="lcard" aria-live="polite"><div id="lbody">${inner}</div></div></div></div></section>`, route, false);
+}
+// Swap the card content in place, with a short fade (none with reduced motion).
+function swapCard(inner, wire) {
+  const body = $("#lbody");
+  const put = () => {
+    const b = $("#lbody"); if (!b) return; b.innerHTML = inner; b.classList.remove("leaving"); b.classList.add("arriving");
+    const h = b.querySelector("h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }) }
+    if (innerWidth < 900) $(".lcard").scrollIntoView({ behavior: "smooth", block: "start" });
+    wire && wire();
+  };
+  if (!body) { landing(""); return put() }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return put();
+  body.classList.add("leaving"); setTimeout(put, 240);
+}
 function startDiscovery(replay = false) {
   run = { id: S.uid(), kind: "discovery", startedAt: new Date().toISOString(), contexts: [...S.get().contexts], decisions: [], i: 0, replay };
   track("sim_start", replay ? "replay" : "first");
   drawMoment();
 }
-function drawMoment() {
-  const sc = DISCOVERY[run.i], m = resolveMoment(sc, S.get().contexts);
-  run.m = m; run.goal = null;
-  const first = run.i === 0 && !run.replay;
-  if (first) return drawLanding(m);
-  const head = `<div class="kick">${steps(DISCOVERY.length, run.i)}<span>${run.i === 0 ? "Free · 2 minutes · no sign up" : `Moment ${run.i + 1} of ${DISCOVERY.length}`}</span></div>
-    ${first ? `<h1>${esc(m.kicker)}</h1>` : `<h2>${esc(m.kicker)}</h2>`}
-    <p class="situ">${esc(m.setup)}</p>`;
+const metaHTML = m => `<div class="lmeta">${m.clock ? ICONS.clock + `<b>${esc(m.clock)}</b>` : `<b>${esc(fill(DISCOVERY[run.i].label))}</b>`}<span class="lsteps"><span>${run.i + 1} of ${DISCOVERY.length}</span>${dotsHTML(run.i)}</span></div>`;
+const optsHTML = m => `<div class="choices lchoices" role="group" aria-label="Your decision">${m.options.map(o => `<button class="choice c-center" data-opt="${o.id}">${esc(o.label)}</button>`).join("")}</div>`;
+const samZone = m => `${factHTML(m)}${m.draft ? draftHTML(m) : samCard(m.sam, tableHTML(m.table))}${optsHTML(m)}`;
+function momentHTML(m) {
   const body = m.think
-    ? `<div id="think"><p class="lab">${esc(m.think.prompt)}</p><div class="choices" role="group" aria-label="Your goal">${m.think.goals.map(g => `<button class="choice" data-goal="${g.id}" aria-pressed="false"><span class="tick" aria-hidden="true"></span>${esc(g.label)}</button>`).join("")}</div></div><div id="samzone"></div>`
+    ? `<div id="think"><p class="lab">${esc(m.think.prompt)}</p><div class="choices lchoices" role="group" aria-label="Your goal">${m.think.goals.map(g => `<button class="choice c-center" data-goal="${g.id}" aria-pressed="false">${esc(g.label)}</button>`).join("")}</div></div><div id="samzone"></div>`
     : samZone(m);
-  show(`<section class="stage rise">${head}${body}<div id="out" aria-live="polite"></div></section>${first ? footer() : ""}`, "discover", run.i > 0 || run.replay);
-  if (m.think) $$("[data-goal]").forEach(b => b.addEventListener("click", () => {
+  const foot = run.i === 0 && !run.replay ? `<p class="lfoot">Free · 2 minutes · No sign up</p>` : "";
+  return `${metaHTML(m)}<h2>${esc(m.kicker)}</h2><p class="situ">${esc(m.setup)}</p>${body}${foot}`;
+}
+function drawMoment() {
+  const m = resolveMoment(DISCOVERY[run.i], S.get().contexts);
+  run.m = m; run.goal = null;
+  const html = momentHTML(m);
+  if ($("#lbody")) swapCard(html, () => wireMoment(m)); else { landing(html); wireMoment(m) }
+}
+function wireMoment(m) {
+  if (m.think) $$("#lbody [data-goal]").forEach(b => b.addEventListener("click", () => {
     if (run.goal) return; run.goal = m.think.goals.find(g => g.id === b.dataset.goal);
     b.setAttribute("aria-pressed", "true"); b.parentElement.classList.add("locked");
-    $("#samzone").innerHTML = `<div class="fade">${samZone(m)}</div>`; wireChoices(m);
+    $("#samzone").innerHTML = `<div class="fade">${samZone(m)}</div>`; wireOpts(m);
     $("#samzone").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }));
-  else wireChoices(m);
+  else wireOpts(m);
 }
-/* The landing page is the first moment: no start button, Sam's draft and two equal answers. */
-const bodyHTML = b => (Array.isArray(b) ? b : [b]).map(x => `<p class="body">${esc(x)}</p>`).join("");
-const diffHTML = d => d ? `<p class="diff">“${esc(d.before)}<del>${esc(d.del)}</del> <ins>${esc(d.ins)}</ins>${esc(d.after)}”</p>` : "";
-const factHTML = m => m.fact ? `<div class="fact">${ICONS[m.fact.icon] || ""}<span>${esc(m.fact.text)}</span></div>` : "";
-const draftHTML = m => `<div class="draft"><div class="dl2">${samIcon(34)}<b>${esc(SAM)}'s draft</b></div><p class="q">“${esc(m.sam)}”</p></div>`;
-const heroHTML = () => `<div class="lhero"><h1>Meet <span class="ul">${esc(SAM)}.</span><br>Your AI colleague.</h1>
-      <p class="lede">Practise working with AI in a few everyday situations. You decide what happens next.</p>
-      <img class="illu" src="simulator/img/sam-desk.webp" width="747" height="465" alt="A smiling woman in a yellow sweater at her laptop, with ${esc(SAM)}'s yellow speech bubble next to her."></div>`;
-function drawLanding(m) {
-  const n = DISCOVERY.length;
-  show(`<section class="landing"><div class="lwrap">
-    ${heroHTML()}
-    <div class="lright"><div class="lcard" id="lcard" aria-live="polite">
-      <div class="lmeta">${ICONS.clock}<b>${esc(m.clock || "Monday")}</b><span class="lsteps"><span>1 of ${n}</span><span class="dots" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("")}</span></span></div>
-      <div id="lbody"><h2>${esc(m.kicker)}</h2><p class="situ">${esc(m.setup)}</p>${factHTML(m)}${draftHTML(m)}
-        <div class="choices lchoices" role="group" aria-label="Your decision">${m.options.map(o => `<button class="choice c-center" data-opt="${o.id}">${esc(o.label)}</button>`).join("")}</div></div>
-    </div>
-    <p class="lfoot">${ICONS.lock}<span>Free · 2 minutes · No sign up</span></p></div>
-  </div></section>`, "discover", false);
+function wireOpts(m) {
   $$("#lbody [data-opt]").forEach(b => b.addEventListener("click", () => {
-    if (run.decisions[0]) return;
-    const o = m.options.find(x => x.id === b.dataset.opt);
-    run.decisions[0] = { id: m.id, version: m.version, variant: m.variant, capability: m.capability, category: m.category, choice: o.id, label: o.label, q: o.q, agency: o.agency, goal: null, at: new Date().toISOString() };
-    track("sim_choice", `${m.id}_${o.id}`);
-    const body = $("#lbody"), swap = () => {
-      body.innerHTML = `<div class="lout"><h2>${esc(o.head)}</h2>${diffHTML(o.diff)}${bodyHTML(o.body)}<div class="insight big">${esc(m.insight)}</div>
-        <div class="actions"><button class="btn" id="next">Next moment</button></div></div>`;
-      body.classList.remove("leaving"); body.classList.add("arriving");
-      const h = body.querySelector("h2"); h.tabIndex = -1; h.focus({ preventScroll: true });
-      if (innerWidth < 900) $("#lcard").scrollIntoView({ behavior: "smooth", block: "start" });
-      $("#next").addEventListener("click", () => { if (!S.get().contextsAsked) return drawContexts(); run.i++; drawMoment() });
-    };
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return swap();
-    body.classList.add("leaving"); setTimeout(swap, 260);
-  }));
-}
-const samZone = m => `${factHTML(m)}${m.draft ? draftHTML(m) : samCard(m.sam, tableHTML(m.table))}<div class="choices ${m.options.length === 2 ? "two" : ""}" role="group" aria-label="Your decision">${m.options.map(o => `<button class="choice" data-opt="${o.id}" aria-pressed="false"><span class="tick" aria-hidden="true"></span>${esc(o.label)}</button>`).join("")}</div>`;
-function wireChoices(m) {
-  $$("[data-opt]").forEach(b => b.addEventListener("click", () => {
     if (run.decisions[run.i]) return;
     const o = m.options.find(x => x.id === b.dataset.opt);
-    b.setAttribute("aria-pressed", "true"); b.parentElement.classList.add("locked");
     run.decisions[run.i] = { id: m.id, version: m.version, variant: m.variant, capability: m.capability, category: m.category, choice: o.id, label: o.label, q: o.q, agency: o.agency,
       goal: run.goal ? { label: run.goal.label, real: run.goal.real } : null, at: new Date().toISOString() };
     track("sim_choice", `${m.id}_${o.id}`);
-    const lastOne = run.i === DISCOVERY.length - 1;
-    const pre = run.goal ? (run.goal.real ? `<p class="small">${o.q === "good" ? `You named the real goal before ${esc(SAM)} spoke, and made sure ${esc(SAM)} knew it.` : `You named the real goal before ${esc(SAM)} spoke, then let ${esc(SAM)} work on a different one.`}</p>` : `<p class="small">You picked “${esc(run.goal.label)}”. Worth asking: is that the goal, or a way to get there?</p>`) : "";
-    $("#out").innerHTML = `<div class="out rise">${pre}<h2>${esc(o.head)}</h2>${diffHTML(o.diff)}${bodyHTML(o.body)}<div class="insight"><small>Insight</small>${esc(m.insight)}</div>
-      <div class="actions"><button class="btn" id="next">${lastOne ? "See your Decision Receipt" : "Next moment"}</button></div></div>`;
-    $("#next").addEventListener("click", () => {
-      if (run.i === 0 && !S.get().contextsAsked) return drawContexts();
-      if (lastOne) return finishDiscovery();
-      run.i++; drawMoment();
-    });
-    $("#out").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    const last = run.i === DISCOVERY.length - 1;
+    const pre = run.goal ? `<p class="small">${run.goal.real ? (o.q === "good" ? `You named the real goal before ${esc(SAM)} spoke, and made sure ${esc(SAM)} knew it.` : `You named the real goal before ${esc(SAM)} spoke, then let ${esc(SAM)} work on a different one.`) : `You picked “${esc(run.goal.label)}”. Worth asking: is that the goal, or a way to get there?`}</p>` : "";
+    swapCard(`${metaHTML(m)}<div class="lout"><h2>${esc(o.head)}</h2>${pre}${diffHTML(o.diff)}${bodyHTML(o.body)}<div class="insight big">${esc(m.insight)}</div>
+      <div class="lchoices"><button class="btn" id="next">${last ? `See what ${esc(SAM)} noticed` : "Next moment"}</button></div></div>`, () =>
+      $("#next").addEventListener("click", () => {
+        if (run.i === 0 && !S.get().contextsAsked) return contextsCard();
+        if (last) return finishDiscovery();
+        run.i++; drawMoment();
+      }));
   }));
 }
-function drawContexts(fromMenu = false) {
-  const sel = new Set(S.get().contexts);
-  const html = `<section class="stage rise"><p class="kick">${fromMenu ? "Your working world" : "One quick question"}</p><h2>What does your working day look like?</h2>
-    <p class="lede">Pick any that fit. ${esc(SAM)} will use situations from your kind of work.</p>
-    <div class="chips" role="group" aria-label="Your working day">${CONTEXTS.map(c => `<button class="choice" data-ctx="${c.id}" aria-pressed="${sel.has(c.id)}"><span class="tick" aria-hidden="true"></span><span>${esc(c.label)}<small>${esc(c.hint)}</small></span></button>`).join("")}</div>
-    <p class="small">No company details needed. You can change this any time from the menu.</p>
-    <div class="actions"><button class="btn" id="ctxGo">Continue</button><button class="link" id="ctxSkip">Skip for now</button></div></section>`;
-  show(html, fromMenu ? "" : "discover");
+// "What does your working day look like?" asked inside the card, after the first free decision.
+const ctxChips = sel => `<div class="chips" role="group" aria-label="Your working day">${CONTEXTS.map(c => `<button class="choice" data-ctx="${c.id}" aria-pressed="${sel.has(c.id)}"><span class="tick" aria-hidden="true"></span><span>${esc(c.label)}<small>${esc(c.hint)}</small></span></button>`).join("")}</div>`;
+function wireCtx(sel, done) {
   $$("[data-ctx]").forEach(b => b.addEventListener("click", () => { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); on ? sel.add(b.dataset.ctx) : sel.delete(b.dataset.ctx) }));
   const go = skip => {
     const order = CONTEXTS.map(c => c.id).filter(id => sel.has(id));
     S.update(s => { s.contexts = skip ? s.contexts : order; s.contextsAsked = true });
     track("sim_ctx", skip ? "skip" : (order.join("_") || "none"));
-    if (fromMenu || !run) { toast("Saved"); return route() }
-    run.contexts = [...S.get().contexts]; run.i++; drawMoment();
+    done();
   };
   $("#ctxGo").addEventListener("click", () => go(false));
   $("#ctxSkip").addEventListener("click", () => go(true));
+}
+function contextsCard() {
+  const sel = new Set(S.get().contexts);
+  swapCard(`<div class="lmeta"><b>One quick question</b><span class="lsteps"><span>1 of ${DISCOVERY.length}</span>${dotsHTML(0)}</span></div>
+    <h2>What does your working day look like?</h2><p class="situ">Pick any that fit. ${esc(SAM)} will use situations from your kind of work. No company details needed.</p>
+    <div class="ctxcard">${ctxChips(sel)}</div>
+    <div class="lchoices"><button class="btn" id="ctxGo">Continue</button></div><p class="lfoot"><button class="link" id="ctxSkip">Skip for now</button></p>`,
+    () => wireCtx(sel, () => { run.contexts = [...S.get().contexts]; run.i++; drawMoment() }));
+}
+function drawContexts() { // from the menu: same question on its own page
+  const sel = new Set(S.get().contexts);
+  show(`<section class="stage rise"><p class="kick">Your working world</p><h2>What does your working day look like?</h2>
+    <p class="lede">Pick any that fit. ${esc(SAM)} will use situations from your kind of work.</p>${ctxChips(sel)}
+    <p class="small">No company details needed. You can change this any time from the menu.</p>
+    <div class="actions"><button class="btn" id="ctxGo">Save</button><button class="link" id="ctxSkip">Cancel</button></div></section>`, "");
+  wireCtx(sel, () => { toast("Saved"); route() });
 }
 function finishDiscovery() {
   const r = buildReceipt(run.decisions);
   const att = { id: run.id, kind: "discovery", startedAt: run.startedAt, finishedAt: new Date().toISOString(), contexts: run.contexts, done: true,
     decisions: run.decisions, pattern: r.tendencies.pattern, focus: r.focus };
-  S.update(s => s.attempts.push(att));
+  S.update(s => { s.attempts.push(att); s.noticed = false });
   track("sim_done", r.tendencies.pattern);
   run = null;
-  location.hash = "#/receipt/" + att.id;
+  if (location.hash && location.hash !== "#/") history.replaceState(null, "", location.pathname + location.search + "#/");
+  shell("home");
+  swapCard(noticeHTML(att), wireNotice);
 }
 
+/* ---------- What Sam noticed: one honest count and the one decision worth a second look ---------- */
+const NOTICE_ORDER = ["d1_promise", "d2_goal", "d4_final_call", "d3_handover"];
+function pickNotice(decisions) {
+  for (const id of NOTICE_ORDER) {
+    const d = decisions.find(x => x.id === id), sc = DISCOVERY.find(x => x.id === id);
+    if (d && sc?.notice?.[d.choice]) return sc.notice[d.choice];
+  }
+  return null;
+}
+function noticeHTML(att) {
+  const sum = momentSummary(att.decisions, DISCOVERY), n = inCharge(sum), k = sum.length, rest = k - n;
+  const [l1, l2] = n === k ? [`You made all ${NW[k]} decisions.`, "I did the work. You stayed in charge."]
+    : n === 0 ? ["You let me make every decision.", `All ${NW[k]} of them.`]
+    : [`You made ${NW[n]} decision${n > 1 ? "s" : ""}.`, `I made the other ${NW[rest]}.`];
+  const p = pickNotice(att.decisions);
+  const box = p
+    ? `<div class="fact nbox">${ICONS[p.icon] || ICONS.box}<div><b>${esc(fill(p.title))}</b>${p.lines.map(l => `<span>${esc(fill(l))}</span>`).join("")}</div></div>
+       ${bodyHTML([fill(p.text), "Imagine how often this could happen during an entire working day."])}`
+    : `<div class="fact nbox">${ICONS.ok}<div><b>Every call stayed yours</b><span>The work: mostly mine</span><span>The decisions: yours</span></div></div>
+       ${bodyHTML(["That's what being in charge of AI looks like.", "Now imagine a full working day, with fifty decisions instead of four."])}`;
+  return `${samHead()}<h2>Did you notice?</h2><p class="nl">${esc(l1)}<br><b><span class="ul">${esc(l2)}</span></b></p>${box}
+    <div class="lchoices"><button class="btn" id="stay">See how to stay in charge</button></div>
+    <p class="lfoot"><a class="link" href="#/receipt/${att.id}">See your Decision Receipt</a></p>`;
+}
+const wireNotice = () => $("#stay").addEventListener("click", () => { S.update(s => s.noticed = true); track("sim_stay"); swapCard(weekHTML(), wireWeek) });
+
+/* ---------- Let's work together: the Think week, Monday free ---------- */
+function weekHTML() {
+  const att = S.lastAttempt("discovery"), sum = momentSummary(att.decisions, DISCOVERY), n = inCharge(sum);
+  const nd = nextDay(), started = WEEK.some(d => dayState(d.id) === "done"), full = owns("think");
+  const tiles = WEEK.map(d => {
+    const s = dayState(d.id), now = nd && nd.id === d.id && s === "open", lbl = { done: "done", open: "open", locked: `comes with ${CONFIG.products.think.verb}`, later: "opens after the day before" }[s];
+    const inner = `<span>${esc(d.day.slice(0, 3))}</span>${s === "done" ? `<i aria-hidden="true">✓</i>` : ""}`;
+    return s === "open" || s === "done" ? `<a class="dtile ${s}${now ? " now" : ""}" href="#/play/${d.id}" aria-label="${esc(d.day)}, ${lbl}">${inner}</a>` : `<span class="dtile ${s}" aria-label="${esc(d.day)}, ${lbl}" role="img">${inner}</span>`;
+  }).join("");
+  const box = nd ? `<div class="fact nbox">${ICONS[nd.icon] || ICONS.cal}<div><b>${esc(nd.day)}: ${esc(nd.title)}</b><span>${esc(fill(nd.blurb || nd.intro))}</span></div></div>`
+    : `<div class="fact nbox">${ICONS.ok}<div><b>Your week is done</b><span>${checker() ? "You earned Checker." : "See how your week went."}</span></div></div>`;
+  const priceLine = !full ? `Monday is free. Tuesday to Friday costs ${price("think")} in total.` : previewAccess() ? "Preview: the full week is open for testing." : "You have the full week. It stays yours.";
+  const ns = !nd ? { href: "#/checker", label: "See your week" }
+    : dayState(nd.id) === "open" ? { href: "#/play/" + nd.id, label: nd.id === "mon" ? "Try Monday for free" : `Start ${nd.day}` }
+    : { href: "#/think", label: `Get the full week, ${price("think")}` };
+  return `${samHead()}<h2>${started ? "Welcome back." : "Let's work together."}</h2>
+    <p class="situ">${started ? "Our week continues. I help with the work. You make the decisions." : "Practise working with me for a simulated week. I'll help with the work. You make the decisions."}</p>
+    <div class="dtiles">${tiles}</div><p class="dsub">5 minutes a day · Go at your own pace</p>${box}
+    <p class="dprice">${esc(priceLine)}</p>
+    <div class="lchoices"><a class="btn" href="${ns.href}">${esc(ns.label)}</a></div>
+    <div class="mini"><span>Your four moments</span><span class="mdots" aria-hidden="true">${sum.map(x => `<i class="w-${x.who}"></i>`).join("")}</span><a class="link" href="#/receipt/${att.id}">You decided ${n} of ${sum.length}</a><button class="link" id="again">Play again</button></div>`;
+}
+const wireWeek = () => $("#again").addEventListener("click", () => startDiscovery(true));
+
 /* ---------- Decision Receipt: one simple screen, details on request ---------- */
-const nextStep = () => { const nd = nextDay(); return nd && dayState(nd.id) === "open" ? { href: "#/play/" + nd.id, label: nd.id === "mon" ? "Start Monday, free" : `Continue with ${nd.day}` } : nd ? { href: "#/think", label: "See the work week" } : { href: "#/create-preview", label: "Try the first Create challenge" } };
+const nextStep = () => { const nd = nextDay(); return nd && dayState(nd.id) === "open" ? { href: "#/play/" + nd.id, label: nd.id === "mon" ? "Try Monday for free" : `Continue with ${nd.day}` } : nd ? { href: "#/think", label: "See the work week" } : { href: "#/create-preview", label: "Try the first Create challenge" } };
 const summaryRows = sum => sum.map((x, k) => `<div class="rl"><span><span class="mn">${k + 1}</span>${esc(x.label)}${x.note ? ` <span class="small">(${esc(x.note)})</span>` : ""}</span><span class="who">${whoChip(x.who)}</span></div>`).join("");
 const inCharge = sum => sum.filter(x => x.who === "you").length;
 function drawReceipt(id) {
@@ -226,20 +284,11 @@ function drawReceipt(id) {
 }
 const drawResult = id => drawReceipt(id);
 
-/* ---------- Home after the discovery: the landing stays, the card shows your four moments ---------- */
+/* ---------- Home after the discovery: the landing stays, the card shows what Sam noticed or the week ---------- */
 function drawHome() {
-  const att = S.lastAttempt("discovery"), sum = momentSummary(att.decisions, DISCOVERY), n = inCharge(sum), ns = nextStep(), k = DISCOVERY.length;
-  show(`<section class="landing"><div class="lwrap">
-    ${heroHTML()}
-    <div class="lright"><div class="lcard">
-      <div class="lmeta"><span class="okdot" aria-hidden="true">✓</span><b>Your four moments</b><span class="lsteps"><span>${k} of ${k}</span><span class="dots" aria-hidden="true">${Array.from({ length: k }, () => `<i class="on"></i>`).join("")}</span></span></div>
-      <h2>You stayed in charge in ${n} of ${k}.</h2>
-      <div class="receipt flat">${summaryRows(sum)}</div>
-      <div class="choices lchoices"><a class="btn" href="${ns.href}">${esc(ns.label)}</a><a class="btn ghost" href="#/receipt/${att.id}">See your Decision Receipt</a></div>
-      <p style="text-align:center;margin:12px 0 0"><button class="link" id="again">Play the four moments again</button></p>
-    </div><p class="lfoot">${ICONS.lock}<span>Your progress stays in this browser</span></p></div>
-  </div></section>`, "home", false);
-  $("#again").addEventListener("click", () => startDiscovery(true));
+  const att = S.lastAttempt("discovery");
+  if (!S.get().noticed) { landing(noticeHTML(att), "home"); wireNotice() }
+  else { landing(weekHTML(), "home"); wireWeek() }
 }
 
 function saveLesson(cap, source) {
@@ -395,8 +444,16 @@ function drawWhy() {
   track("sim_why_view");
   show(`<section class="stage wide rise why">
     <p class="kick">Why this site?</p>
-    <h1>AI will keep getting better. So should we.</h1>
+    <h1>As AI grows, so should <span class="ul">you.</span></h1>
     <p class="lede">We built In Charge of AI because the biggest risk of AI at work isn't that it takes your job. It's that it slowly takes your judgment, one accepted answer at a time.</p>
+
+    <dl class="found">
+      <div><dt>Our belief</dt><dd>Everyone deserves the opportunity to remain capable, confident and valuable in an AI powered world.</dd></div>
+      <div><dt>Our approach</dt><dd>Practising realistic work situations, experiencing consequences and developing independent judgment.</dd></div>
+      <div><dt>Our product</dt><dd>An interactive AI literacy simulator and a lifelong professional learning community.</dd></div>
+      <div><dt>Our mission</dt><dd>Make AI literacy accessible to every working person.</dd></div>
+      <div><dt>Our vision</dt><dd>A world where artificial intelligence strengthens human capability and agency.</dd></div>
+    </dl>
 
     <h2>What is changing</h2>
     <div class="facts">
