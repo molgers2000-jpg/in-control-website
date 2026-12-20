@@ -6,6 +6,8 @@ import { $, $$, esc, samIcon, toast, copy, shuffle } from "./ui.js";
 import { WW, ROUND_XP, ROUND_KIND, ROUND_MIN, dayDef } from "./content/ww/week.js";
 import { FIELDS, fieldOf, roleOf, actsFor, packFor, roleLabel } from "./content/ww/professions.js";
 import { PACKS } from "./content/ww/packs/index.js";
+import { syncKit, dayGuideId } from "./toolkit.js";
+import { kitItem } from "./content/ww/kit.js";
 
 let X; // { show, track, go, buy }
 export const initWW = ctx => { X = ctx };
@@ -151,7 +153,7 @@ function journey(sel) {
   const n = badgeCount();
   return `<aside class="wkj"><details id="jdet" open><summary><span><b>Your week</b> · ${WW.days.filter(d => dayDoneWW(d.id)).length} of 5 days · ${n} of 5 badges</span><span class="link">Show</span></summary>
     <h1 class="jh">${esc(WW.title).replace("Sam", esc(SAM))}</h1>
-    <p class="jr">${esc(roleLabel(p))} · <a href="#/setup">Edit</a></p><p class="jm">5 days · 1 hour a day</p>
+    <p class="jr">${esc(roleLabel(p))} · <a href="#/setup">Edit</a></p><p class="jm">5 days · 4 rounds a day</p>
     <ol class="jl">${items}</ol>
     <a class="jcert" href="#/growth"><img src="simulator/img/certificate.webp" width="120" height="96" alt=""><span><b>Week certificate</b><span>${n} of 5 badges earned</span></span></a>
   </details></aside>`;
@@ -161,7 +163,7 @@ function roundRows(id, list) {
   const st = dayStatus(id), canPlay = st !== "purchase" && st !== "upcoming" && built(id);
   return `<ol class="rounds">${list.map((t, k) => {
     const n = k + 1, done = roundDone(id, n), open = canPlay && (n === 1 || roundDone(id, n - 1));
-    const right = done ? `<span class="rdone">${DI.check}<span>${roundPts(id, n)} of ${ROUND_XP[k]}</span></span>` : `<span class="rmin">${ROUND_MIN} min</span>`;
+    const right = done ? `<span class="rdone">${DI.check}<span>${roundPts(id, n)} of ${ROUND_XP[k]}</span></span>` : `<span class="rmin">${ROUND_XP[k]} points</span>`;
     const inner = `<span class="rn">${n}</span><span class="rtt">${esc(t)}<small>${ROUND_KIND[k]}</small></span>${right}${open ? DI.chev : ""}`;
     return `<li>${open ? `<a class="rrow${done ? " done" : ""}" href="#/round/${id}/${n}">${inner}</a>` : `<span class="rrow off">${inner}</span>`}</li>`;
   }).join("")}</ol>`;
@@ -182,7 +184,7 @@ export function drawWeek(sel) {
   if (sel === "mon" && st !== "done" && !owned()) note = `Monday is free. Tuesday to Friday: ${price(WW.product)} in total.`;
   X.show(`<section class="wwpage"><div class="wwwrap">${journey(sel)}
     <article class="wwcard">
-      <div class="wwmeta"><span><b>${esc(d.day)}</b> · 4 rounds of ${ROUND_MIN} min</span>${got ? pts(got, 100) : pts("100", null).replace("100 points", "100 points available")}</div>
+      <div class="wwmeta"><span><b>${esc(d.day)}</b> · 4 rounds</span>${got ? pts(got, 100) : pts("100", null).replace("100 points", "100 points available")}</div>
       <div class="wwhead"><div><h2>${esc(c.title)}</h2><p class="situ">${esc(c.intro)}</p></div>${c.img ? `<img class="wwimg" src="${c.img}" width="350" height="210" alt="">` : ""}</div>
       <div class="samnote big">${samIcon(48)}<p><b>By the end of today</b>${esc(c.end)}</p></div>
       <h3 class="rh3">Today's four rounds</h3>${roundRows(sel, titles)}
@@ -240,6 +242,12 @@ function award(sc, p, extra = {}) {
   const el = $(".playtop .pts span"); if (el) el.textContent = `${roundPts(R.id, R.n)} of ${ROUND_XP[R.n - 1]} points`;
   return gained;
 }
+const gatePass = sc => up(w => { const d = w.days[R.id]; d.gates = d.gates || {}; d.gates[sc.id] = new Date().toISOString() });
+const gated = sc => sc.gate || sc.prove;
+function retryBtn(sc, fn) {
+  $("#fb").insertAdjacentHTML("beforeend", `<div class="lchoices"><button class="btn ghost" id="rt">Try again</button></div>`);
+  $("#rt").addEventListener("click", () => fn(sc));
+}
 const gainTag = g => g > 0 ? `<span class="gain">+${g} points</span>` : "";
 function nextBtn(label = "Continue") {
   $("#fb").insertAdjacentHTML("beforeend", `<div class="lchoices"><button class="btn" id="nx">${label} ${DI.arrow}</button></div>`);
@@ -252,7 +260,8 @@ function step() {
   const list = visible();
   if (R.i >= list.length) return endRound();
   const sc = list[R.i];
-  ({ msg: stMsg, choice: stChoice, spot: stSpot, concept: stConcept, write: stWrite, compare: stCompare, reflect: stReflect, rewind: stRewind })[sc.type](sc);
+  if (/^(localhost|127\.)/.test(location.hostname)) window.__ww = { sc, msg: sc.msg ? val(sc.msg) : null };   // test hook, local only
+  ({ msg: stMsg, choice: stChoice, spot: stSpot, concept: stConcept, write: stWrite, compare: stCompare, reflect: stReflect, rewind: stRewind, sort: stSort, stream: stStream, replay: stReplay })[sc.type](sc);
 }
 function stMsg(sc) { frame(`${sc.lead ? `<p class="situ">${esc(sc.lead)}</p>` : ""}${mailHTML(val(sc.msg))}`); award(sc, null); nextBtn() }
 function stConcept(sc) {
@@ -274,26 +283,33 @@ function stChoice(sc) {
     if (o.flag) up(w => Object.assign(w.flags, o.flag));
     const g = award(sc, Math.round(sc.xp * o.score), { choice: o.id });
     X.track("ww_choice", `${sc.id}_${o.id}`);
-    feedback(o.head, o.body, g); nextBtn();
+    feedback(o.head, o.body, g);
+    if (gated(sc) && o.score < 1) return retryBtn(sc, stChoice);
+    if (gated(sc)) gatePass(sc);
+    nextBtn();
   }));
 }
 function stSpot(sc) {
-  const segs = sc.msg.segs, priv = segs.map((s, k) => [s, k]).filter(([s]) => typeof s !== "string" && s.k === "private");
-  frame(`<p class="q">${esc(sc.prompt)}</p>${mailHTML(sc.msg, true)}<div class="lchoices"><button class="btn" id="chk">Check</button></div>`);
+  const msg = val(sc.msg), segs = msg.segs, priv = segs.map((s, k) => [s, k]).filter(([s]) => typeof s !== "string" && s.k === "private");
+  const L = { found: "Found", missed: "Missed", need: `${SAM} needs this`, fine: "Fine to share", ...(sc.labels || {}) };
+  frame(`${sc.lead ? `<p class="situ">${esc(sc.lead)}</p>` : ""}<p class="q">${esc(sc.prompt)}</p>${mailHTML(msg, true)}<div class="lchoices"><button class="btn" id="chk">Check</button></div>`);
   $$(".tok").forEach(t => t.addEventListener("click", () => { if (!t.disabled) t.setAttribute("aria-pressed", t.getAttribute("aria-pressed") !== "true") }));
   $("#chk").addEventListener("click", () => {
     const on = new Set($$(".tok").filter(t => t.getAttribute("aria-pressed") === "true").map(t => +t.dataset.tok));
-    if (!on.size) return toast("Tap the parts Sam doesn't need first");
+    if (!on.size) return toast(sc.empty || "Tap something first");
     let found = 0, wrong = 0; const notes = [];
     $$(".tok").forEach(t => { const k = +t.dataset.tok, s = segs[k]; t.disabled = true;
-      if (s.k === "private") { if (on.has(k)) { found++; t.classList.add("ok") } else t.classList.add("miss"); notes.push([on.has(k) ? "Found" : "Missed", s]) }
-      else if (on.has(k)) { if (s.k === "need") wrong++; t.classList.add(s.k === "need" ? "need" : "fine"); notes.push([s.k === "need" ? `${SAM} needs this` : "Fine to share", s]) } });
+      if (s.k === "private") { if (on.has(k)) { found++; t.classList.add("ok") } else t.classList.add("miss"); notes.push([on.has(k) ? L.found : L.missed, s]) }
+      else if (on.has(k)) { if (s.k === "need") wrong++; t.classList.add(s.k === "need" ? "need" : "fine"); notes.push([s.k === "need" ? L.need : L.fine, s]) } });
     const score = Math.max(0, (found - wrong) / priv.length);
     const g = award(sc, Math.round(sc.xp * score), { found, wrong });
     X.track("ww_spot", `${found}_${wrong}`);
     $("#chk").parentElement.remove();
     feedback(found === priv.length && !wrong ? "You found them all." : `You found ${found} of ${priv.length}.`, null, g,
-      `<ul class="notes">${notes.map(([l, s]) => `<li><b class="${l === "Found" ? "okc" : l === "Missed" ? "missc" : ""}">${esc(l)}:</b> “${esc(s.t)}”. ${esc(s.why)}</li>`).join("")}</ul>`);
+      `<ul class="notes">${notes.map(([l, s]) => `<li><b class="${l === L.found ? "okc" : l === L.missed ? "missc" : ""}">${esc(l)}:</b> “${esc(s.t)}”. ${esc(s.why)}</li>`).join("")}</ul>`);
+    const pass = found === priv.length && !wrong;
+    if (gated(sc) && !pass) return retryBtn(sc, stSpot);
+    if (gated(sc)) gatePass(sc);
     nextBtn();
   });
 }
@@ -302,13 +318,13 @@ function check(sc, text) {
   return { bad, miss, pass: !bad.length && !miss.length };
 }
 function stWrite(sc) {
-  const crit = sc.criteriaFirst ? `<div class="crit"><p class="lab">You pass when</p><ul><li>Nothing in it points to a person: no names, ID numbers or contact details.</li><li>${esc(SAM)} gets everything needed to do the task.</li></ul><p class="small" style="margin:0">Retry as often as you like. Your best attempt counts.</p></div>` : "";
+  const crit = sc.criteriaFirst ? `<div class="crit"><p class="lab">You pass when</p><ul>${(sc.criteria || ["Nothing in it points to a person: no names, ID numbers or contact details.", `${SAM} gets everything needed to do the task.`]).map(c => `<li>${esc(c)}</li>`).join("")}</ul><p class="small" style="margin:0">Retry as often as you like. Your best attempt counts.</p></div>` : "";
   frame(`${crit}<p class="q">${esc(sc.prompt)}</p>${sc.hint ? `<p class="small">${esc(sc.hint)}</p>` : ""}
     <label class="sr" for="wt">Your request to ${esc(SAM)}</label><textarea id="wt" rows="${sc.prove ? 6 : 7}" placeholder="${sc.prove ? `Write to ${esc(SAM)} in your own words` : ""}">${esc(sc.prefill)}</textarea>
     ${sc.live ? `<p class="live small" id="live" aria-live="polite"></p>` : ""}
     <div class="lchoices"><button class="btn" id="send">Send to ${esc(SAM)}</button></div>`);
   const ta = $("#wt"), lbl = id => sc.forbid.find(f => f.id === id)?.label || sc.require.find(f => f.id === id)?.label;
-  const live = () => { if (!sc.live) return; const c = check(sc, ta.value); $("#live").innerHTML = c.bad.length ? `Still in it: ${c.bad.map(lbl).map(esc).join(", ")}.` : `<span class="okc">Nothing private left.</span>` };
+  const live = () => { if (!sc.live) return; const c = check(sc, ta.value); $("#live").innerHTML = c.bad.length ? `${esc(sc.badLead || "Still in it")}: ${c.bad.map(lbl).map(esc).join(", ")}.` : `<span class="okc">${esc(sc.liveOk || "Nothing private left.")}</span>` };
   ta.addEventListener("input", live); live();
   let tries = 0;
   $("#send").addEventListener("click", () => {
@@ -319,11 +335,12 @@ function stWrite(sc) {
     const score = c.pass ? 1 : .5 * (1 - (c.bad.length + c.miss.length) / (sc.forbid.length + sc.require.length));
     const g = award(sc, Math.round(sc.xp * score), { pass: c.pass, bad: c.bad, miss: c.miss, tries });
     if (sc.prove) up(w => { const d = w.days[R.id]; d.prove = { pass: c.pass || !!d.prove?.pass, left: sc.forbid.filter(f => !c.bad.includes(f.id)).map(f => f.label) } });
+    if (c.pass && gated(sc)) gatePass(sc);
     X.track("ww_write", `${sc.id}_${c.pass ? "pass" : "retry"}`);
-    const list = [...c.bad.map(id => `<li><b class="missc">Still in it:</b> ${esc(lbl(id))}. ${esc(SAM)} copied it straight into the reply.</li>`), ...c.miss.map(id => `<li><b class="missc">Missing:</b> ${esc(lbl(id))}. ${esc(SAM)} can't guess it.</li>`)].join("");
+    const list = [...c.bad.map(id => `<li><b class="missc">${esc(sc.badLead || "Still in it")}:</b> ${esc(lbl(id))}. ${esc(sc.badWhy || `${SAM} copied it straight into the reply.`)}</li>`), ...c.miss.map(id => `<li><b class="missc">Missing:</b> ${esc(lbl(id))}. ${esc(sc.missWhy || `${SAM} can't guess it.`)}</li>`)].join("");
     feedback(c.pass ? (sc.prove ? "You did it on your own." : "Clean and useful.") : "Not yet. Edit and send again.",
-      c.pass ? `${SAM} could help without anything private.` : null, g, `${samSays(reply, true)}${list ? `<ul class="notes">${list}</ul>` : ""}`);
-    if (c.pass || (!sc.prove && tries >= 2)) nextBtn(c.pass ? "Continue" : "Continue anyway");
+      c.pass ? (sc.passText || `${SAM} could help without anything private.`) : null, g, `${samSays(reply, true)}${list ? `<ul class="notes">${list}</ul>` : ""}`);
+    if (c.pass || (!gated(sc) && tries >= 2)) nextBtn(c.pass ? "Continue" : "Continue anyway");
     $("#fb").scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
 }
@@ -344,9 +361,58 @@ function stReflect(sc) {
     feedback("Saved to My Toolkit.", "Your own words stick better than ours.", g); nextBtn();
   });
 }
+// sort: who does each task (me, Sam, Sam and I check)
+function stSort(sc) {
+  const ch = sc.choices || [["me", "Me"], ["sam", SAM], ["check", `${SAM}, I check`]];
+  frame(`${sc.lead ? `<p class="situ">${esc(sc.lead)}</p>` : ""}<p class="q">${esc(sc.prompt)}</p><div class="assign">${sc.items.map((t, k) => `<fieldset class="task"><legend>${esc(t.t)}</legend><div class="seg">${ch.map(([v, l]) => `<label><input type="radio" name="so${k}" value="${v}"><span>${esc(l)}</span></label>`).join("")}</div><p class="small tfb" id="sf${k}" hidden></p></fieldset>`).join("")}</div><div class="lchoices"><button class="btn" id="sok">Hand out the work</button></div>`);
+  $("#sok").addEventListener("click", () => {
+    const picks = sc.items.map((t, k) => $(`input[name="so${k}"]:checked`)?.value);
+    if (picks.some(p => !p)) return toast("Choose who does each task");
+    let right = 0;
+    sc.items.forEach((t, k) => { const ok = t.best.includes(picks[k]); if (ok) right++; const f = $("#sf" + k); f.hidden = false; f.innerHTML = `<b class="${ok ? "okc" : "missc"}">${ok ? "Good call." : "Think again."}</b> ${esc(t.why)}` });
+    $$(".assign input").forEach(i => i.disabled = true); $("#sok").parentElement.remove();
+    const pass = right >= sc.items.length - (sc.slack ?? 1), g = award(sc, Math.round(sc.xp * right / sc.items.length), { right });
+    feedback(`${right} of ${sc.items.length} well placed.`, sc.insight, g);
+    if (gated(sc) && !pass) return retryBtn(sc, stSort);
+    if (gated(sc)) gatePass(sc);
+    nextBtn();
+  });
+}
+// stream: an automated run you can pause
+function stStream(sc) {
+  frame(`${sc.lead ? `<p class="situ">${esc(sc.lead)}</p>` : ""}<p class="q">${esc(sc.prompt)}</p><div class="feed" id="feed" aria-live="polite"></div><div class="lchoices" id="sc"><button class="btn" id="sgo">Let ${esc(SAM)} send them</button></div>`);
+  let k = 0, timer = null, stopped = false;
+  const add = () => {
+    const it = sc.items[k]; $("#feed").insertAdjacentHTML("beforeend", `<div class="fi rise ${sc.risky.includes(k) ? "risky" : ""}"><span>${esc(it)}</span><span class="small">Sent</span></div>`); k++;
+    if (k >= sc.items.length) finish(false);
+  };
+  const finish = paused => {
+    clearInterval(timer); if (stopped) return; stopped = true;
+    const at = k - 1, caught = paused && sc.risky.some(r => r <= at && r >= at - 1);
+    const g = award(sc, caught ? sc.xp : 0, { caught, at });
+    $("#sc").remove();
+    feedback(caught ? "You stopped it in time." : paused ? "You paused, but not at the risky one." : "It all went out.", caught ? sc.okText : sc.missText, g);
+    if (gated(sc) && !caught) return retryBtn(sc, stStream);
+    if (gated(sc)) gatePass(sc);
+    nextBtn();
+  };
+  $("#sgo").addEventListener("click", () => {
+    $("#sc").innerHTML = `<button class="btn ink" id="sp">Pause</button>`; $("#sp").focus();
+    $("#sp").addEventListener("click", () => finish(true));
+    add(); timer = setInterval(add, matchMedia("(prefers-reduced-motion: reduce)").matches ? 2200 : 1500);
+  });
+}
+// replay: your week's key decisions next to what else could have happened
+function stReplay(sc) {
+  const rows = val(sc.rows);
+  frame(`<p class="situ">${esc(sc.lead)}</p><ol class="replay">${rows.map(r => `<li><p class="lab">${esc(r.day)}</p><p><b>You:</b> ${esc(r.you)}</p><p class="small"><b>Other path:</b> ${esc(r.other)}</p></li>`).join("")}</ol>`);
+  award(sc, null); nextBtn();
+}
 function endRound() {
+  window.__ww = null;
   const id = R.id, n = R.n, last = n === 4;
-  if (last && !D(id).prove?.pass) return X.go("week/" + id);
+  const need = R.round.steps.filter(x => gated(x) && (!x.when || x.when(flags()))).map(x => x.id), have = D(id).gates || {};
+  if (last && need.some(g => !have[g])) return X.go("week/" + id);
   up(w => { const r = w.days[id].rounds[n]; r.done = true; r.pos = 0; r.at = r.at || new Date().toISOString() });
   X.track("ww_round_done", `${id}_${n}`);
   if (last && !dayDoneWW(id)) {
@@ -354,13 +420,14 @@ function endRound() {
     up(w => { w.days[id].done = new Date().toISOString(); w.badges[b.id] = w.days[id].done;
       kit.forEach(k => { if (!w.kit.some(x => x.id === k.id)) w.kit.push({ ...k, day: id, at: w.days[id].done }) }) });
     X.track("ww_day_done", id);
+    syncKit();
     return X.go("done/" + id);
   }
   if (last) return X.go("done/" + id);
   X.show(`<section class="wwpage play"><div class="playwrap"><article class="wwcard playcard center rise">
     <p class="kick">${esc(dayDef(id).day)} · Round ${n} of 4</p><h2>Round ${n} done.</h2>
     <p class="bigpts">${DI.star}<span>${roundPts(id, n)} of ${ROUND_XP[n - 1]} points</span></p>
-    <p class="situ">Next: ${esc(dayData(id).rounds[n].title)}. About ${ROUND_MIN} minutes. You can stop here and come back later; your progress is saved.</p>
+    <p class="situ">Next: ${esc(dayData(id).rounds[n].title)}. You can stop here and come back later; your progress is saved.</p>
     <div class="lchoices"><a class="btn" href="#/round/${id}/${n + 1}">Start round ${n + 1} ${DI.arrow}</a></div><p class="lfoot"><a class="link" href="#/week/${id}">Back to my week</a></p>
   </article></div></section>`, "today");
 }
@@ -376,13 +443,18 @@ export function drawDayDone(id) {
     <article class="wwcard donecard">
       <div class="wwmeta"><span class="dh"><span class="okc2">${DI.check}</span><b>${esc(d.day)} complete</b></span><span class="pts big">${DI.star}<span>+${dayPts(id)} points</span></span></div>
       <div class="bgrow"><div class="bwrap pop">${badgeArt(d.badge, 210)}</div><div><span class="bpill">${esc(d.badge.name)} badge earned</span><h2 class="donehead">${esc(data.complete.head)}</h2></div></div>
-      <div class="samnote big">${samIcon(48)}<p>${esc(data.complete.feedback(left))}</p></div>
-      <div class="kitbox">${DI.bookmark}<div><b>Saved to My Toolkit</b><p>${esc(kit.text)}</p></div><button class="link" id="kc">Copy</button></div>
+      <div class="samnote big">${samIcon(48)}<p>${esc(data.complete.feedback(left, D(id), flags()))}</p></div>
+      ${newKit(id)}
       ${nx ? `<div class="upnext"><h3>Up next · ${esc(nx.day)}</h3><p>${esc(nc.next || nc.intro)}</p></div>` : ""}
       <div class="lchoices">${cta}</div>
     </article></div></section>`, "today");
   fitJourney();
-  $("#kc").addEventListener("click", () => copy(kit.text));
+}
+function newKit(id) {
+  syncKit();
+  const gid = dayGuideId(id), g = kitItem(gid); if (!g) return "";
+  const ps = [g.prompt, ...g.related].map(kitItem).filter(Boolean);
+  return `<div class="kitbox">${DI.bookmark}<div><b>New in My Toolkit</b><p>A quick guide, “${esc(g.title)}”, and three prompts: ${ps.map(p => esc(p.title)).join(", ").replace(/, ([^,]*)$/, " and $1")}.</p><a class="link" href="#/toolkit/guides/${encodeURIComponent(gid)}">Open in My Toolkit</a></div></div>`;
 }
 
 /* ---------- 5. unlock: preview Tuesday, then buy ---------- */
@@ -392,7 +464,7 @@ export function drawUnlock() {
   X.track("ww_unlock_view");
   X.show(`<section class="wwpage"><div class="wwwrap">${journey(t.id)}
     <article class="wwcard">
-      <div class="wwmeta"><span><b>Preview · ${esc(t.day)}</b> · 4 rounds of ${ROUND_MIN} min</span>${pts("100", null).replace("100 points", "100 points available")}</div>
+      <div class="wwmeta"><span><b>Preview · ${esc(t.day)}</b> · 4 rounds</span>${pts("100", null).replace("100 points", "100 points available")}</div>
       <h2>${esc(c.title)}</h2><p class="situ">${esc(c.intro)}</p>
       <div class="samnote big">${samIcon(48)}<p><b>By the end of ${esc(t.day)}</b>${esc(c.end)}</p></div>
       <h3 class="rh3">${esc(t.day)}'s four rounds</h3>${roundRows(t.id, c.rounds)}

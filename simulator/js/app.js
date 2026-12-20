@@ -3,9 +3,10 @@ import { CONFIG, PRODUCT_ORDER, price } from "./config.js";
 import { CONTEXTS } from "./content/contexts.js";
 import { DISCOVERY, LEARN } from "./content/discovery.js";
 import { AGREEMENTS } from "./content/toolkit.js";
+import { initTK, drawToolkit as drawTK, tkGuard, setArt } from "./toolkit.js";
 import { initWeek, startDay, drawDayReceipt, drawChecker, drawCreatePreview, dayState, nextDay, checker, owns, previewAccess, WEEK } from "./week.js";
 import { CHECKLIST } from "./content/think.js";
-import { initWW, drawSetup, drawWeek, playRound, drawDayDone, drawUnlock, profile, currentDay, dayStatus, dayDoneWW, badgeCount, owned, wwKit, toggleFav, WW } from "./ww.js";
+import { initWW, drawSetup, drawWeek, playRound, drawDayDone, drawUnlock, profile, currentDay, dayStatus, dayDoneWW, badgeCount, owned, wwKit, toggleFav, WW, badgeArt } from "./ww.js";
 import { resolveMoment, buildReceipt, momentSummary, fill } from "./engine.js";
 import * as S from "./store.js";
 import { $, $$, esc, samCard, samIcon, ICONS, tableHTML, steps, whoChip, toast, copy, download, openDialog, closeDialog } from "./ui.js";
@@ -20,10 +21,16 @@ export function track(ev, detail) { try { if (sb) sb.from("events").insert({ eve
 
 /* ---------- Account and access (Supabase magic link, Stripe via edge functions) ---------- */
 let user = null;
+function acctLabels() {
+  $("#acctBtn").textContent = user ? "Log out" : "Log in";
+  const b = $("#signBtn"); b.textContent = user ? "Log out" : "Sign in";
+  b.title = user ? `Logged in as ${user.email || ""}` : "";
+}
+async function logOut() { await sb.auth.signOut(); user = null; acctLabels(); toast("Logged out. Your progress stays saved in this browser.") }
 async function refreshAccess() {
   if (!sb) return;
   const { data: { session } } = await sb.auth.getSession(); user = session?.user || null;
-  $("#acctBtn").textContent = user ? "Log out" : "Log in";
+  acctLabels();
   if (!user) return;
   const { data, error } = await sb.from("entitlements").select("product_id");
   if (error) return console.warn("entitlements", error.message);
@@ -244,7 +251,7 @@ function weekHTML() {
   const ns = !profile() ? { href: "#/setup", label: "Try Monday for free" } : !cur ? { href: "#/growth", label: "See my growth" } : { href: "#/week", label: dayDoneWW("mon") || cur.id !== "mon" ? `Continue with ${cur.day}` : "Continue my Monday" };
   return `${samHead()}<h2>${started ? "Welcome back." : "Let's work together."}</h2>
     <p class="situ">${started ? "Our week continues. I help with the work. You make the decisions." : "Practise working with me for a simulated week. I'll help with the work. You make the decisions."}</p>
-    <div class="dtiles">${tiles}</div><p class="dsub">1 hour a day · 4 rounds · Go at your own pace</p>${box}
+    <div class="dtiles">${tiles}</div><p class="dsub">5 days · 4 rounds a day · Go at your own pace</p>${box}
     <p class="dprice">${esc(priceLine)}</p>
     <div class="lchoices"><a class="btn" href="${ns.href}">${esc(ns.label)}</a></div>
     <div class="mini"><span>Your four moments</span><span class="mdots" aria-hidden="true">${sum.map(x => `<i class="w-${x.who}"></i>`).join("")}</span><a class="link" href="#/receipt/${att.id}">You decided ${n} of ${sum.length}</a><button class="link" id="again">Play again</button></div>`;
@@ -374,7 +381,7 @@ function drawToolkit() {
   if (!done()) return go("");
   const s = S.get();
   show(`<section class="stage rise">
-    <p class="kick">My Toolkit</p><h1>Your AI Operating Manual</h1>
+    <p class="kick"><a class="link" href="#/toolkit">← My Toolkit</a></p><h1>Your AI Operating Manual</h1>
     <p class="lede">The way you work with AI, in your own words. It grows with every workday, and you can use it with any AI tool.</p>
     ${wwKit().length ? `<div class="card"><h3>Saved from your week</h3>${wwKit().map(k => `<div class="mi"><div class="tx"><b>${esc(k.title)}</b><span style="display:block">${esc(k.text)}</span><span class="src">From: ${esc(WW.days.find(d => d.id === k.day)?.day || "")} · <a href="#/week/${k.day}">Back to the day</a></span></div><div class="ac"><button class="link" data-kc="${k.id}">Copy</button><button class="link" data-kf="${k.id}" aria-pressed="${!!k.fav}">${k.fav ? "★ Favourite" : "☆ Favourite"}</button></div></div>`).join("")}</div>` : ""}
     <div class="card"><h3>My working principles</h3>
@@ -438,7 +445,7 @@ function wireMenu() {
   document.addEventListener("click", e => { if (!m.hidden && !m.contains(e.target)) close() });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !m.hidden) { close(); b.focus() } });
   m.addEventListener("click", e => { if (e.target.closest("a")) return close(); const a = e.target.closest("[data-m]"); if (!a) return; close();
-    ({ world: () => drawContexts(true), privacy, sam: aboutSam, acct: async () => { if (user) { await sb.auth.signOut(); user = null; $("#acctBtn").textContent = "Log in"; toast("Logged out") } else loginDialog() } })[a.dataset.m]() });
+    ({ world: () => drawContexts(true), privacy, sam: aboutSam, acct: () => user ? logOut() : loginDialog() })[a.dataset.m]() });
 }
 
 /* ---------- Why this site? ---------- */
@@ -492,9 +499,12 @@ function drawWhy() {
 /* ---------- Footer, router ---------- */
 const footer = () => `<footer>You don't need to understand technology. You already understand your work. · <button class="link" style="font-size:13px" data-about>About ${esc(SAM)}</button></footer>`;
 function go(h) { if (location.hash === "#/" + h || (!h && !location.hash)) route(); else location.hash = "#/" + h }
+let lastR = "";
 function route() {
+  const parts = location.hash.replace(/^#\/?/, "").split("/"), [r, id] = parts;
+  if (lastR === "toolkit" && r !== "toolkit" && tkGuard(location.hash)) return;
+  lastR = r;
   closeDialog();
-  const [r, id] = location.hash.replace(/^#\/?/, "").split("/");
   if (r === "receipt") return drawReceipt(id);
   if (r === "result") return drawResult(id);
   if (r === "today") return profile() ? drawWeek() : (done() ? drawSetup() : go(""));
@@ -504,7 +514,8 @@ function route() {
   if (r === "done") return drawDayDone(id);
   if (r === "unlock") return drawUnlock();
   if (r === "growth") return drawGrowth();
-  if (r === "toolkit") return drawToolkit();
+  if (r === "toolkit") return done() ? drawTK(parts.slice(1)) : go("");
+  if (r === "manual") return drawToolkit();
   if (r === "think" || r === "play") return go(profile() ? "week" : "setup");
   if (r === "day") return drawDayReceipt(id);
   if (r === "checker") return drawChecker();
@@ -517,10 +528,10 @@ function route() {
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-about]")) aboutSam() });
 S.load(); if (/[?&]preview=1\b/.test(location.search)) S.update(s => s.preview = true);
-initWeek({ show, track, go }); initWW({ show, track, go, buy }); wireMenu();
+initWeek({ show, track, go }); initWW({ show, track, go, buy }); initTK({ show, track, go }); setArt(b => badgeArt(b, 150)); wireMenu();
 $(".logo").addEventListener("click", e => { e.preventDefault(); if (done()) run = null; if (location.hash === "#/" || !location.hash) route(); else location.hash = "#/" });
-$("#howBtn").addEventListener("click", howItWorks); $("#signBtn").addEventListener("click", () => user ? toast("You're logged in") : loginDialog()); $("#aboutSamBtn").textContent = `About ${SAM}`;
+$("#howBtn").addEventListener("click", howItWorks); $("#signBtn").addEventListener("click", () => user ? logOut() : loginDialog()); $("#aboutSamBtn").textContent = `About ${SAM}`;
 window.addEventListener("hashchange", route);
 track("sim_view");
 route();
-if (sb) { refreshAccess().then(() => { if (S.get().entitlements && Object.keys(S.get().entitlements).length) route() }); sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN") refreshAccess() }) }
+if (sb) { refreshAccess().then(() => { if (S.get().entitlements && Object.keys(S.get().entitlements).length) route() }); sb.auth.onAuthStateChange((ev, session) => { if (ev === "SIGNED_IN") refreshAccess(); if (ev === "SIGNED_OUT") { user = null; acctLabels() } }) }

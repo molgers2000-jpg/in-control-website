@@ -27,7 +27,7 @@ button{font:inherit;color:inherit}
 .sw::after{content:"";position:absolute;right:2px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--ink)}
 .tabs{display:flex;gap:4px}
 .tabs a{text-decoration:none;font-weight:700;font-size:15px;color:var(--ink2);padding:8px 14px;border-radius:999px}
-.tabs a[aria-current=page]{background:var(--paper);color:var(--ink)}
+.tabs a[aria-current=page]{background:var(--y-soft);color:var(--ink)}
 .menu-btn{border:0;background:none;padding:8px;border-radius:999px;cursor:pointer;display:grid;place-items:center;min-width:44px;min-height:44px}
 .menu-btn:hover{background:var(--paper)}
 .menu{position:absolute;right:16px;top:58px;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:8px;min-width:240px}
@@ -472,3 +472,128 @@ a.rrow:hover{border-color:var(--ink)}a.rrow:focus-visible{outline:3px solid var(
   .kitbox{gap:12px;padding:12px 14px;align-items:flex-start}.kitbox>svg{border:0;padding:0;width:22px}
   .samnote p,.kitbox p{font-size:16px}
 }
+/* Friday: the week replayed */
+.replay{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px;counter-reset:d}
+.replay li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.replay li .lab{margin:0 0 4px}
+.replay li p{margin:0 0 4px}
+.replay li .small{color:var(--ink2);margin:0}
+.fi.caught{outline:2px solid var(--y);background:var(--y-soft)}
+
+/* ---------- My Toolkit ---------- */
+.tkpage{background:var(--ivory);min-height:calc(100vh - 64px);padding:36px 20px 80px}
+.tkwrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(300px,440px) minmax(0,1fr);gap:40px;align-items:start}
+.tklist{position:sticky;top:84px}
+.tkh1{font-size:clamp(40px,4.4vw,60px);line-height:1;letter-spacing:-.03em;margin:0 0 10px;display:inline-block;position:relative;padding-bottom:10px}
+.tkh1::after{content:"";position:absolute;left:4px;bottom:0;width:58%;height:7px;border-radius:6px;background:var(--y);transform:rotate(-1.5deg)}
+.tksub{font-size:19px;margin:6px 0 20px;color:var(--ink)}
+.tksearch{position:relative;display:flex;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:0 12px 0 16px;min-height:58px;gap:10px}
+.tksearch:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px var(--y-soft)}
+.tksearch input{flex:1;border:0;outline:0;background:transparent;font:inherit;font-size:18px;min-height:54px;color:var(--ink)}
+.tksearch input::-webkit-search-cancel-button{display:none}
+.tkclr{border:0;background:none;min-width:40px;min-height:40px;border-radius:10px;cursor:pointer;color:var(--ink2)}
+.tktabs{display:flex;gap:6px;border-bottom:1.5px solid var(--line);margin:18px 0 0}
+.tktabs button{border:0;background:none;font:inherit;font-size:17px;font-weight:600;color:var(--ink2);padding:14px 10px 12px;min-height:48px;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-1.5px}
+.tktabs button[aria-selected=true]{color:var(--ink);font-weight:800;border-color:var(--ink)}
+.tktabs button:focus-visible{outline:3px solid var(--y);outline-offset:-3px;border-radius:8px}
+.tkcount{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 8px;font-size:17px}
+.tknew{min-height:44px;border-color:var(--ink)}
+.tkul{list-style:none;margin:0;padding:0}
+.tkul li+li .tkrow{border-top:1px solid var(--line)}
+.tkrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:0;padding:12px 12px;min-height:64px;border-radius:14px;cursor:pointer;font:inherit;color:var(--ink)}
+.tkrow:hover{background:#fff}
+.tkrow[aria-current=true]{background:var(--y-soft);border-top-color:transparent!important}
+.tkrow[aria-current=true]+*,.tkul li:has(.tkrow[aria-current=true])+li .tkrow{border-top-color:transparent}
+.tkrow:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+.tkrow .tkico{flex:none}
+.tkrt{flex:1;min-width:0}.tkrt b{display:block;font-size:17px;font-weight:800;line-height:1.25}.tkrt small{display:block;color:var(--ink2);font-size:13px;margin-top:2px}
+.tkrow>svg:last-child{flex:none;color:var(--ink)}
+.tkstar{flex:none;display:inline-flex}
+.tkgrp{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);margin:14px 4px 4px}
+.tkall{margin-top:10px;font-size:16px;color:var(--ink)}
+.tkfoot{margin-top:22px;color:var(--ink2)}
+.tkfoot .link{font-size:14px}
+.tkempty{background:#fff;border:1px dashed var(--line2,#cfcabf);border-radius:16px;padding:18px 18px 6px;margin-top:8px}
+.tkempty p{margin:0 0 6px}
+.tkdetail{background:#fff;border:1px solid var(--line);border-radius:24px;padding:28px 32px 30px;box-shadow:0 1px 2px rgba(21,22,26,.04),0 10px 30px rgba(21,22,26,.05);min-height:420px}
+.tkmeta{display:flex;align-items:center;gap:12px;font-size:17px;margin-bottom:6px}
+.tkmeta b{font-weight:800}
+.tkacts{margin-left:auto;display:flex;gap:6px}
+.tkacts .ibtn{min-width:48px;min-height:48px;display:inline-flex;align-items:center;justify-content:center}
+.tkacts .ibtn:focus-visible,.tkx:focus-visible{outline:3px solid var(--ink)}
+.tkhead{display:flex;gap:20px;align-items:flex-start;justify-content:space-between}
+.tkhead h2{font-size:clamp(30px,3.2vw,44px);line-height:1.05;letter-spacing:-.025em;margin:6px 0 8px}
+.tkrule{font-size:19px;margin:0 0 6px;color:var(--ink)}
+.tkart{flex:none;margin-top:-8px}.tkart .bart{width:150px;height:auto}
+.tkh3{font-size:24px;margin:22px 0 10px;letter-spacing:-.01em}
+.tkchecks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tkchecks li{display:flex;gap:12px;align-items:flex-start;font-size:17px;line-height:1.45}
+.tktick{flex:none;width:30px;height:30px;border-radius:50%;background:var(--y-soft);display:inline-flex;align-items:center;justify-content:center;margin-top:-2px}
+.tkprompt{display:flex;gap:18px;background:var(--ai-bg);border-radius:20px;padding:22px 24px;margin:22px 0 0}
+.tkprompt>.sam-ico{flex:none}
+.tkpb{flex:1;min-width:0;border-left:1.5px solid rgba(21,22,26,.18);padding-left:18px}
+.tkprompt>.tkpb:only-child{border-left:0;padding-left:0}
+.tkph{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tkpb h3{font-size:24px;margin:0 0 6px}
+.tkptext{font-size:17px;line-height:1.55;margin:0;user-select:text}
+.tkedit{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-size:16px}
+.tkprompt.try .tkcopy{width:100%;margin-top:16px}
+.tkbtns{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:22px}
+.tkbtns .btn{flex:1 1 220px;min-height:60px;font-size:19px}
+.tkbtns .btn.ghost{border-color:var(--ink)}
+.tkbtns .link{flex:none;font-size:17px;color:var(--ink)}
+.tkcopy.ok{background:#E3F4E6;border-color:#9FD3A9}
+.tkfall{margin-top:12px}.tkfall textarea{width:100%;font:inherit;font-size:15px;border:1.5px solid var(--ink);border-radius:10px;padding:10px;background:#fff}
+.tklinks{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px}
+.tklinks .link,.tkrev .link{color:var(--ink);font-size:16px;display:inline-flex;align-items:center;gap:8px}
+.tkrev{margin:14px 0 0}
+.tkown{display:flex;gap:18px;margin-top:14px}.tkown .link{color:var(--ink)}.tkown .danger{color:#A3261B}
+.tkback{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-size:16px;margin:-6px 0 10px;min-height:44px}
+.tkminehead{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+.tkminehead h2{font-size:clamp(30px,3.2vw,44px);margin:0;letter-spacing:-.025em;line-height:1.05}
+.tkminehead p{margin:4px 0 0;font-size:17px}
+.tkx{margin-left:auto;align-self:flex-start;min-width:48px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
+.tkform{display:grid;gap:6px}
+.tkform label{font-weight:800;font-size:17px;margin-top:10px}
+.tkform .opt{font-weight:500;color:var(--ink2)}
+.tkform input,.tkform textarea{font:inherit;font-size:17px;border:1.5px solid #B9B6AE;border-radius:12px;padding:12px 16px;background:#fff;color:var(--ink);min-height:50px;width:100%}
+.tkform input:focus,.tkform textarea:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 3px var(--y-soft)}
+.tkform .tkprompt textarea{background:transparent;border:1.5px dashed rgba(21,22,26,.25);font-size:17px;line-height:1.5;resize:vertical}
+.tkform .tkprompt label{margin:0;font-weight:inherit;font-size:inherit}
+.tkregen{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:15px}
+.tkregen span{flex:1 1 100%;font-weight:700}
+.tkerr{color:#A3261B;font-weight:700;margin:8px 0 0}
+.tkwelcome{text-align:center;padding:40px 10px}.tkwelcome h2{font-size:30px;margin:14px 0 8px}
+.tkundo{display:flex;gap:12px;align-items:center}.tkundo .link{color:#fff;padding:4px}
+@media (max-width:899px){
+  .tkpage{padding:18px 16px 110px}
+  .tkwrap{display:block}
+  .tklist{position:static}
+  .tksub{font-size:17px}
+  .tktabs button{font-size:16px;padding:12px 6px}
+  .tkdetail{padding:20px 18px 24px;border-radius:20px;min-height:0}
+  .tkhead{flex-direction:column-reverse;gap:0}
+  .tkart{align-self:flex-end;margin:-46px 0 -6px}.tkart .bart{width:96px}
+  .tkprompt{padding:18px;gap:12px}.tkprompt>.sam-ico{width:40px;height:32px}
+  .tkpb{padding-left:12px}
+  .tkbtns{position:sticky;bottom:72px;background:#fff;padding:10px 0;margin-bottom:-10px}
+  .tkbtns .btn{flex:1 1 140px;font-size:17px;min-height:56px}
+  .tkminehead>.sam-ico{width:44px;height:35px}
+}
+@media print{
+  body.tkprinting header.top,body.tkprinting .btabs,body.tkprinting .tklist,body.tkprinting .tkacts,body.tkprinting .tkcopy,body.tkprinting .tklinks,body.tkprinting .tkrev,body.tkprinting .tkback,body.tkprinting .tkfall,body.tkprinting footer,body.tkprinting .toast{display:none!important}
+  body.tkprinting .tkpage{background:#fff;padding:0;min-height:0}
+  body.tkprinting .tkwrap{display:block}
+  body.tkprinting .tkdetail{border:0;box-shadow:none;padding:0}
+  body.tkprinting .tkprompt{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{margin:16mm}
+}
+.tkregen[hidden],.tkfall[hidden],.tkerr[hidden]{display:none}
+@media (max-width:899px){
+  .tkbtns{gap:10px;box-shadow:0 -10px 14px -12px rgba(21,22,26,.25)}
+  .tkbtns .btn{flex:1 1 0;white-space:nowrap;font-size:16px;padding:10px 12px;gap:6px}
+  .tkprompt>.sam-ico{display:none}
+  .tkpb{border-left:0;padding-left:0}
+  .tkph h3{font-size:21px}
+}
+.tkform .tkbtns{position:static;box-shadow:none}
