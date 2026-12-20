@@ -115,3 +115,19 @@ Status per phase of [SPEC.md](SPEC.md). [x] done, [~] partly, [ ] not started. U
 3. Preserved: Decision Receipt page, Today, My Growth, My Toolkit, the full Think week, Checker test, payments switch.
 4. Assumptions: the day tiles show Tue to Fri as available to buy, not greyed; returning visitors see "Did you notice?" until they press "See how to stay in charge", then the week card.
 5. Tested: Playwright, desktop 1440 and phone 390, the full flow, the full week with Checker, no console errors, no horizontal overflow; the first decision fits on a phone screen.
+
+## The one hour workweek, part A (20 Dec 2026, Menno's second master prompt and three mockups)
+
+Menno's new prompt replaces the five minute Think week with a five day workweek of four 15 minute rounds a day (Discover, Experiment, Consequences, Prove it), five capabilities and badges, points (100 a day), a certificate, and a personalised story. Build order follows his section 21.
+
+1. Implemented in part A:
+   - Personalisation survey "Make it feel like your job" (#/setup): searchable field, roles per field, up to two activities, Sam's live preview, "Use general examples instead". Saved in the browser and editable from the week.
+   - Week overview (#/week): left journey with five days and states (done, active, available, upcoming, part of the paid week), role with Edit, certificate progress; right panel with storyline, outcome, four rounds, badge line and one CTA. Pricing is shown before Monday starts.
+   - Monday fully playable for the hotel receptionist and for the general journey: spot private details in a real looking email, rewrite a request with a live privacy check, compare two Sam replies, a Tuesday morning that differs by your Monday choice (colleague reuses the reply, manager asks what happened, or the guest asks if you used AI), Sam's offer to store card numbers (remembered for Friday), a rewind, your own rule saved to the toolkit, and a Prove it round with no hints and transparent criteria. Retries are free; the best attempt counts, repeats never add points.
+   - Points, Privacy Guardian badge, Monday complete screen (badge animation, Sam's feedback from your own attempt, toolkit item, Up next), unlock screen with Tuesday preview and the conversion copy.
+   - My Toolkit shows "Saved from your week" with copy, favourite and a link back to the day.
+2. Files: simulator/js/ww.js (new runtime), simulator/js/content/ww/ (week.js, professions.js, packs/monday.js, receptionist.js, general.js), app.js (routes, landing week card, toolkit), app.css (palette from the prompt, new components), images cropped from the mockups (receptionist, reservation, certificate, privacy badge).
+3. Preserved: landing, four moments, Decision Receipt, payments switch, existing toolkit. The old five minute Think week code (week.js, think.js) is no longer routed; old links go to the new week.
+4. Assumptions: Tuesday to Friday show their story, outcome and rounds but say "being built" until part B. Checker stays the classification awarded with the week certificate (part C). The mockup says "Guest Privacy" badge; the prompt's table says Privacy Guardian, which we use.
+5. Honest note on time: a fast player finishes Monday in about 15 to 20 minutes, not 60. The rounds are labelled 15 minutes as asked; reaching a real hour needs more situations per round, which part B adds pattern by pattern. This must be measured with real users before we promise "1 hour".
+6. Tested: Playwright desktop 1440 and phone 390, first visit through survey, all four Monday rounds (including a failed and a passed Prove it), day complete, Tuesday, toolkit. No console errors, no horizontal overflow.
