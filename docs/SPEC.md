@@ -2,6 +2,22 @@
 
 Master product specification. Source: Menno's master implementation prompt of 19 December 2026, which supersedes earlier design and commercial concepts where they conflict. This file is the persistent source of truth; update it when Menno decides something new. Progress lives in [IMPLEMENTATION.md](IMPLEMENTATION.md).
 
+## 0. Strategic foundation (Menno, 20 Dec 2026)
+
+This is the source of truth. Every design decision, learning experience, commercial offering and communication should reinforce it.
+
+**In Charge of AI. As AI grows, so should you.**
+
+| | |
+|---|---|
+| WHY, our belief | Everyone deserves the opportunity to remain capable, confident and valuable in an AI powered world. |
+| HOW, our approach | By practising realistic work situations, experiencing consequences and developing independent judgment. |
+| WHAT, our product | An interactive AI literacy simulator and lifelong professional learning community. |
+| MISSION, our purpose | Make AI literacy accessible to every working person. |
+| VISION, our ambition | A world where artificial intelligence strengthens human capability and agency. |
+
+Design rule from the same day's mockups: the landing page is one screen. The hero ("As AI grows, so should you.", the belief, "Meet Sam, your AI colleague", the illustration) stays put. The card on the right moves through three states: the four moments (1 of 4), "Did you notice?" (an honest count of who decided, and the one decision handed over), and "Let's work together" (the Think week, Monday free, Tuesday to Friday €9).
+
 ## 1. Vision
 A professional flight simulator for working with AI. The more capable AI becomes, the more human judgment, direction and accountability matter. People discover how they work with AI, experience consequences, practise safely, prove mastery, build a personal AI Operating Manual and keep growing with a community. The game is the learning.
 

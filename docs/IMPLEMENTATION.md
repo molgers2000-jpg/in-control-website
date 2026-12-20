@@ -107,3 +107,11 @@ Status per phase of [SPEC.md](SPEC.md). [x] done, [~] partly, [ ] not started. U
 **Not tested end to end.** This container can't reach Supabase or Stripe. Tested here: the closed and open payment screens, locked days, and the full week in preview. The live flow needs Menno's setup, then one test purchase with card 4242.
 
 **Needs Menno.** SETUP.md section 9: run 08, create a Stripe test account, deploy two functions, add two secrets and the webhook, and add the simulator redirect URL.
+
+## Foundation landing (20 Dec 2026, Menno's three mockups)
+
+1. Implemented: hero "As AI grows, so should you." with the belief line and "Meet Sam"; all four moments and the working day question now play inside the landing card; new "Did you notice?" card (count of decisions you made vs Sam, plus the most important handed over decision from `notice` data per scenario); new "Let's work together" week card (day tiles with real day states, next day box, price line from config, one CTA, compact overview of the four moments with replay); Monday starts with a new moment "The busy inbox"; Why this site? opens with the tagline and the five foundation lines.
+2. Files: index.html unchanged; simulator/js/app.js (landing flow), content/discovery.js (notice), content/think.js (mon_inbox, day blurbs, icon), ui.js (icons), app.css, docs/SPEC.md (section 0).
+3. Preserved: Decision Receipt page, Today, My Growth, My Toolkit, the full Think week, Checker test, payments switch.
+4. Assumptions: the day tiles show Tue to Fri as available to buy, not greyed; returning visitors see "Did you notice?" until they press "See how to stay in charge", then the week card.
+5. Tested: Playwright, desktop 1440 and phone 390, the full flow, the full week with Checker, no console errors, no horizontal overflow; the first decision fits on a phone screen.

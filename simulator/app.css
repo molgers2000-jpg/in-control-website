@@ -280,3 +280,51 @@ footer a{color:var(--ink3)}
 .proof{padding-left:18px;margin:8px 0 0}.proof li{margin:0 0 8px}
 .quote2{margin:24px 0 0;padding:0 0 0 18px;border-left:4px solid var(--y);font-size:19px;font-weight:600;line-height:1.5}
 .quote2 cite{display:block;font-style:normal;font-weight:700;font-size:15px;color:var(--ink3);margin-top:8px}
+/* Foundation landing (Dec 20): hero stays, the card moves through moments, notice and week */
+.lmeet{font-size:clamp(18px,1.8vw,21px);margin:16px 0 0;max-width:34ch;line-height:1.45}
+.lhero .lede{margin:0}
+.lsam{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;margin:0 0 6px}
+.nl{font-size:clamp(20px,2.2vw,24px);line-height:1.35;margin:4px 0 16px}
+.nl b{font-weight:800}
+.nbox{align-items:center}
+.nbox>div{display:flex;flex-direction:column;gap:3px}
+.nbox b{font-size:19px}
+.nbox span{font-weight:500;font-size:16px;line-height:1.4}
+.lout .body,.lcard .body{font-size:17px;color:var(--ink);margin:0 0 10px}
+.lchoices .btn{width:100%;justify-content:center;min-height:56px;font-size:18px}
+.dtiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:22px 0 8px}
+.dtile{position:relative;display:grid;place-items:center;height:62px;border:1.5px solid var(--ink);border-radius:12px;background:#fff;font-weight:800;font-size:19px;color:var(--ink);text-decoration:none}
+.dtile::before{content:"";position:absolute;top:-8px;left:26%;right:26%;height:13px;border-left:3px solid currentColor;border-right:3px solid currentColor;border-radius:2px}
+.dtile.now{background:var(--y)}
+.dtile.done{background:var(--ok-bg)}
+.dtile.locked,.dtile.later{color:var(--ink)}
+.dtile i{position:absolute;bottom:4px;right:7px;font-style:normal;font-size:12px;color:var(--ok)}
+a.dtile:hover{box-shadow:0 0 0 3px var(--y-soft)}
+a.dtile:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.dsub{text-align:center;color:var(--ink2);font-size:16px;margin:8px 0 14px}
+.dprice{text-align:center;font-size:16px;margin:14px 0}
+.mini{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--ink2)}
+.mini .link{font-size:14px;padding:2px}
+.mdots{display:inline-flex;gap:4px}.mdots i{width:11px;height:11px;border-radius:50%;background:var(--line2)}
+.mdots .w-you{background:var(--y);box-shadow:inset 0 0 0 1.5px var(--ink)}.mdots .w-sam{background:var(--ai)}.mdots .w-both{background:var(--ok)}.mdots .w-nobody{background:#fff;box-shadow:inset 0 0 0 1.5px var(--line2)}
+.ctxcard .chips{margin:12px 0 14px;gap:8px}
+.ctxcard .choice{min-height:52px;padding:10px 12px;font-size:15px}
+.ctxcard .choice small{font-size:13px}
+@media (max-width:899px){
+  .lmeet{display:none}
+  .lhero .lede{grid-column:1;grid-row:2;font-size:15px}
+  .lhero .illu{grid-column:2;grid-row:2}
+  .lsam{font-size:18px}.lsam svg{width:32px}
+  .nl{font-size:19px}
+  .dtiles{gap:6px;margin-top:18px}.dtile{height:52px;font-size:16px}
+  .lchoices .btn{min-height:52px}
+}
+.lchoices{display:grid}
+.nl .ul{white-space:normal;background-size:100% .1em;background-position:0 88%}
+.found{margin:28px 0 8px;border-top:1px solid var(--line)}
+.found>div{display:grid;grid-template-columns:160px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.found dt{font-weight:800;font-size:15px;color:var(--ink)}
+.found dt::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--y);margin-right:8px;vertical-align:1px}
+.found dd{margin:0;font-size:17px}
+@media (max-width:560px){.found>div{grid-template-columns:1fr;gap:4px}}
+[tabindex="-1"]:focus{outline:none}
