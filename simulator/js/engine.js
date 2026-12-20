@@ -12,11 +12,11 @@ export function resolveMoment(sc, contexts) {
   const vk = pickVariant(sc, contexts);
   const v = sc.variants[vk];
   const vars = { task: v.task };
-  const m = { id: sc.id, version: sc.version, variant: vk, capability: sc.capability, category: sc.category,
+  const m = { id: sc.id, version: sc.version, variant: vk, capability: sc.capability, category: sc.category, clock: v.clock || null, fact: v.fact || null, draft: !!v.draft,
     kicker: v.kicker, setup: fill(v.setup), sam: fill(v.sam), table: v.table || null,
     think: sc.think ? { prompt: fill(sc.think), goals: v.goals.map(([label, real], i) => ({ id: "g" + i, label, real: !!real })) } : null,
     insight: fill(v.insight || sc.insight) };
-  if (v.options) m.options = v.options.map(o => ({ ...o, label: fill(o.label), body: fill(o.body), agency: o.agency.map(([t, w]) => [fill(t, vars), w]) }));
+  if (v.options) m.options = v.options.map(o => ({ ...o, label: fill(o.label), body: Array.isArray(o.body) ? o.body.map(x => fill(x)) : fill(o.body), agency: o.agency.map(([t, w]) => [fill(t, vars), w]) }));
   else m.options = sc.options.map(o => {
     const out = (v.out && v.out[o.id]) || v[o.id] || {};
     const head = Array.isArray(out) ? out[0] : out.head ?? o.head, body = Array.isArray(out) ? out[1] : out.body ?? o.body;
@@ -66,7 +66,7 @@ export function tendencies(decisions) {
   return { pattern: pat, headline, strengths, blind, focus };
 }
 
-const PRIORITY = ["d1_supplier", "d2_goal", "d4_final_call", "d3_handover"];
+const PRIORITY = ["d1_promise", "d2_goal", "d4_final_call", "d3_handover"];
 export function buildReceipt(decisions) {
   const lines = decisions.flatMap(d => d.agency.map(([task, who]) => ({ task, who, moment: d.id })));
   // The single most important hidden delegation: a decision AI made that the learner only approved.
@@ -75,7 +75,7 @@ export function buildReceipt(decisions) {
     const d = decisions.find(x => x.id === id);
     if (!d || d.q === "good") continue;
     hidden = {
-      d1_supplier: { lead: "There was a decision you may not have realized you delegated.", text: `${CONFIG.assistantName} chose the supplier. You sent the recommendation. Did you check the decision yourself?` },
+      d1_promise: { lead: "There was a decision you may not have realized you delegated.", text: `${CONFIG.assistantName} turned an estimate into a promise. You sent it under your name. AI wrote it. You own it.` },
       d2_goal: { lead: "There was a decision you may not have realized you delegated.", text: `${CONFIG.assistantName} decided what success meant. You approved the plan. Was it solving the problem you actually had?` },
       d4_final_call: { lead: "There was a decision you may not have realized you delegated.", text: `${CONFIG.assistantName} made the final call. You approved it. Who would answer for it if someone asked why?` },
       d3_handover: d.q === "over"

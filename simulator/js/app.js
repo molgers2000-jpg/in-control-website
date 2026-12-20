@@ -7,7 +7,7 @@ import { initWeek, startDay, drawDayReceipt, drawChecker, drawCreatePreview, day
 import { CHECKLIST } from "./content/think.js";
 import { resolveMoment, buildReceipt, fill } from "./engine.js";
 import * as S from "./store.js";
-import { $, $$, esc, samCard, tableHTML, steps, whoChip, toast, copy, download, openDialog, closeDialog } from "./ui.js";
+import { $, $$, esc, samCard, samIcon, ICONS, tableHTML, steps, whoChip, toast, copy, download, openDialog, closeDialog } from "./ui.js";
 
 const SAM = CONFIG.assistantName;
 const app = $("#app");
@@ -32,7 +32,7 @@ function loginDialog(why = "") {
   if (!sb) return openDialog(`<h2>Log in</h2><p>Accounts work on inchargeofai.com. In this preview everything stays in your browser.</p>`);
   openDialog(`<h2>Log in</h2>${why ? `<p>${esc(why)}</p>` : ""}<p>Enter your email and we'll send you a login link. No password needed.</p>
     <form id="lgf" novalidate><label class="lab" for="lem">Email</label><input type="text" inputmode="email" autocomplete="email" id="lem"><p class="small" id="lgm" role="status" style="margin:8px 0 0"></p>
-    <p class="small">We use your email only to log you in and give you access to what you bought, as described in the <a href="../#privacy">privacy notice</a>.</p>
+    <p class="small">We use your email only to log you in and give you access to what you bought, as described in the <a href="classic.html#privacy">privacy notice</a>.</p>
     <div class="actions" style="margin-top:8px"><button class="btn" type="submit" id="lgb">Send me a login link</button></div></form>`, d => {
     d.querySelector("#lgf").addEventListener("submit", async e => { e.preventDefault();
       const em = d.querySelector("#lem").value.trim(), m = d.querySelector("#lgm");
@@ -72,6 +72,7 @@ function shell(route) {
   $("#tabs").innerHTML = nav ? tab("today", "Today") + tab("growth", "My Growth") + tab("toolkit", "My Toolkit") : "";
   $("#btabs").innerHTML = nav ? tab("today", "Today") + tab("growth", "My Growth") + tab("toolkit", "My Toolkit") : "";
   $("#btabs").hidden = !nav;
+  $("#pre").hidden = nav;
 }
 function show(html, route, focus = true) {
   shell(route);
@@ -91,7 +92,8 @@ function drawMoment() {
   const sc = DISCOVERY[run.i], m = resolveMoment(sc, S.get().contexts);
   run.m = m; run.goal = null;
   const first = run.i === 0 && !run.replay;
-  const head = `<div class="kick">${steps(DISCOVERY.length, run.i)}<span>${run.i === 0 ? "Free · 3 minutes · no account" : `Moment ${run.i + 1} of ${DISCOVERY.length}`}</span></div>
+  if (first) return drawLanding(m);
+  const head = `<div class="kick">${steps(DISCOVERY.length, run.i)}<span>${run.i === 0 ? "Free · 2 minutes · no sign up" : `Moment ${run.i + 1} of ${DISCOVERY.length}`}</span></div>
     ${first ? `<h1>${esc(m.kicker)}</h1>` : `<h2>${esc(m.kicker)}</h2>`}
     <p class="situ">${esc(m.setup)}</p>`;
   const body = m.think
@@ -106,7 +108,42 @@ function drawMoment() {
   }));
   else wireChoices(m);
 }
-const samZone = m => `${samCard(m.sam, tableHTML(m.table))}<div class="choices ${m.options.length === 2 ? "two" : ""}" role="group" aria-label="Your decision">${m.options.map(o => `<button class="choice" data-opt="${o.id}" aria-pressed="false"><span class="tick" aria-hidden="true"></span>${esc(o.label)}</button>`).join("")}</div>`;
+/* The landing page is the first moment: no start button, Sam's draft and two equal answers. */
+const bodyHTML = b => (Array.isArray(b) ? b : [b]).map(x => `<p class="body">${esc(x)}</p>`).join("");
+const diffHTML = d => d ? `<p class="diff">“${esc(d.before)}<del>${esc(d.del)}</del> <ins>${esc(d.ins)}</ins>${esc(d.after)}”</p>` : "";
+const factHTML = m => m.fact ? `<div class="fact">${ICONS[m.fact.icon] || ""}<span>${esc(m.fact.text)}</span></div>` : "";
+const draftHTML = m => `<div class="draft"><div class="dl2">${samIcon(34)}<b>${esc(SAM)}'s draft</b></div><p class="q">“${esc(m.sam)}”</p></div>`;
+function drawLanding(m) {
+  const n = DISCOVERY.length;
+  show(`<section class="landing"><div class="lwrap">
+    <div class="lhero"><h1>Meet <span class="ul">${esc(SAM)}.</span><br>Your AI colleague.</h1>
+      <p class="lede">Practise working with AI in a few everyday situations. You decide what happens next.</p>
+      <img class="illu" src="simulator/img/sam-desk.webp" width="747" height="465" alt="A smiling woman in a yellow sweater at her laptop, with ${esc(SAM)}'s yellow speech bubble next to her."></div>
+    <div class="lright"><div class="lcard" id="lcard" aria-live="polite">
+      <div class="lmeta">${ICONS.clock}<b>${esc(m.clock || "Monday")}</b><span class="lsteps"><span>1 of ${n}</span><span class="dots" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("")}</span></span></div>
+      <div id="lbody"><h2>${esc(m.kicker)}</h2><p class="situ">${esc(m.setup)}</p>${factHTML(m)}${draftHTML(m)}
+        <div class="choices lchoices" role="group" aria-label="Your decision">${m.options.map(o => `<button class="choice c-center" data-opt="${o.id}">${esc(o.label)}</button>`).join("")}</div></div>
+    </div>
+    <p class="lfoot">${ICONS.lock}<span>Free · 2 minutes · No sign up</span></p></div>
+  </div></section>`, "discover", false);
+  $$("#lbody [data-opt]").forEach(b => b.addEventListener("click", () => {
+    if (run.decisions[0]) return;
+    const o = m.options.find(x => x.id === b.dataset.opt);
+    run.decisions[0] = { id: m.id, version: m.version, variant: m.variant, capability: m.capability, category: m.category, choice: o.id, label: o.label, q: o.q, agency: o.agency, goal: null, at: new Date().toISOString() };
+    track("sim_choice", `${m.id}_${o.id}`);
+    const body = $("#lbody"), swap = () => {
+      body.innerHTML = `<div class="lout"><h2>${esc(o.head)}</h2>${diffHTML(o.diff)}${bodyHTML(o.body)}<div class="insight big">${esc(m.insight)}</div>
+        <div class="actions"><button class="btn" id="next">Next moment</button></div></div>`;
+      body.classList.remove("leaving"); body.classList.add("arriving");
+      const h = body.querySelector("h2"); h.tabIndex = -1; h.focus({ preventScroll: true });
+      if (innerWidth < 900) $("#lcard").scrollIntoView({ behavior: "smooth", block: "start" });
+      $("#next").addEventListener("click", () => { if (!S.get().contextsAsked) return drawContexts(); run.i++; drawMoment() });
+    };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return swap();
+    body.classList.add("leaving"); setTimeout(swap, 260);
+  }));
+}
+const samZone = m => `${factHTML(m)}${m.draft ? draftHTML(m) : samCard(m.sam, tableHTML(m.table))}<div class="choices ${m.options.length === 2 ? "two" : ""}" role="group" aria-label="Your decision">${m.options.map(o => `<button class="choice" data-opt="${o.id}" aria-pressed="false"><span class="tick" aria-hidden="true"></span>${esc(o.label)}</button>`).join("")}</div>`;
 function wireChoices(m) {
   $$("[data-opt]").forEach(b => b.addEventListener("click", () => {
     if (run.decisions[run.i]) return;
@@ -117,7 +154,7 @@ function wireChoices(m) {
     track("sim_choice", `${m.id}_${o.id}`);
     const lastOne = run.i === DISCOVERY.length - 1;
     const pre = run.goal ? (run.goal.real ? `<p class="small">${o.q === "good" ? `You named the real goal before ${esc(SAM)} spoke, and made sure ${esc(SAM)} knew it.` : `You named the real goal before ${esc(SAM)} spoke, then let ${esc(SAM)} work on a different one.`}</p>` : `<p class="small">You picked “${esc(run.goal.label)}”. Worth asking: is that the goal, or a way to get there?</p>`) : "";
-    $("#out").innerHTML = `<div class="out rise">${pre}<h2>${esc(o.head)}</h2><p class="body">${esc(o.body)}</p><div class="insight"><small>Insight</small>${esc(m.insight)}</div>
+    $("#out").innerHTML = `<div class="out rise">${pre}<h2>${esc(o.head)}</h2>${diffHTML(o.diff)}${bodyHTML(o.body)}<div class="insight"><small>Insight</small>${esc(m.insight)}</div>
       <div class="actions"><button class="btn" id="next">${lastOne ? "See your Decision Receipt" : "Next moment"}</button></div></div>`;
     $("#next").addEventListener("click", () => {
       if (run.i === 0 && !S.get().contextsAsked) return drawContexts();
@@ -252,7 +289,8 @@ function drawToday() {
 function formerSelf(atts) {
   if (atts.length < 2) return `<div class="card paper"><p class="lab">Meet your former self</p><p style="margin:0">Replay a situation later and you'll see your earlier choice next to your new one. We only show real answers, never made up progress.</p></div>`;
   const a = atts[0], b = atts[atts.length - 1];
-  const pairs = b.decisions.map(d => [a.decisions.find(x => x.id === d.id), d]).filter(([x]) => x);
+  const pairs = b.decisions.map(d => [a.decisions.find(x => x.id === d.id), d]).filter(([x, y]) => x && DISCOVERY.some(sc => sc.id === y.id));
+  if (!pairs.length) return "";
   const better = pairs.find(([x, y]) => x.q !== "good" && y.q === "good");
   const sameAll = pairs.every(([x, y]) => x.choice === y.choice);
   const p = better || pairs[0];
@@ -336,6 +374,14 @@ function aboutSam() {
     <p>${esc(SAM)} is sometimes right, sometimes wrong, and sometimes right about the wrong thing, just like real AI tools. You never know in advance which one you're facing.</p>
     <p class="small">Please don't type confidential or personal information about real people or your employer into the simulator.</p>`);
 }
+function howItWorks() {
+  const p = CONFIG.products;
+  openDialog(`<h2>How it works</h2>
+    <ol class="how"><li><b>Play four everyday moments with ${esc(SAM)}.</b> Free, about two minutes, no sign up. ${esc(SAM)} is sometimes right and sometimes not, and you never know which in advance.</li>
+    <li><b>See your Decision Receipt.</b> What you decided, what you handed over, and one thing you can use at work tomorrow.</li>
+    <li><b>Practise in a simulated work week.</b> ${PRODUCT_ORDER.map(k => `${esc(p[k].verb)} (${price(k)})`).join(", ")}. Each one ends with a test, and achievements are earned by passing it, never bought.</li></ol>
+    <p class="small">Simple enough for a beginner. Insightful enough for a CEO.</p>`);
+}
 function wireMenu() {
   const b = $("#menuBtn"), m = $("#menu");
   const close = () => { m.hidden = true; b.setAttribute("aria-expanded", "false") };
@@ -368,7 +414,8 @@ function route() {
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-about]")) aboutSam() });
 S.load(); if (/[?&]preview=1\b/.test(location.search)) S.update(s => s.preview = true);
-initWeek({ show, track, go }); wireMenu(); $("#aboutSamBtn").textContent = `About ${SAM}`;
+initWeek({ show, track, go }); wireMenu();
+$("#howBtn").addEventListener("click", howItWorks); $("#signBtn").addEventListener("click", () => user ? toast("You're logged in") : loginDialog()); $("#aboutSamBtn").textContent = `About ${SAM}`;
 window.addEventListener("hashchange", route);
 track("sim_view");
 route();

@@ -11,7 +11,7 @@
 // agency: who did what, for the Decision Receipt. who = you | sam | both | nobody
 
 export const CATEGORY = {
-  ai_wrong_fact: "{sam} was wrong about a fact.",
+  ai_wrong_fact: "{sam} said more than the facts supported.",
   wrong_problem: "{sam} was solving the wrong problem.",
   ai_right: "{sam} was right, and could be trusted.",
   missing_context: "{sam} was right on the data, but missed context only you had."
@@ -19,13 +19,13 @@ export const CATEGORY = {
 
 export const LEARN = {
   verify: {
-    name: "Check before you trust",
-    discover: "AI can sound sure and still be wrong. The words did the convincing; the numbers said something else.",
-    doNext: "When AI makes a claim that matters, look at the evidence behind it before you pass it on.",
-    tomorrow: "Show me the numbers behind your recommendation, and tell me what you compared.",
-    principle: "Before I pass on an AI claim that matters, I check the evidence behind it.",
-    strength: "You check before you trust.",
-    blind: "You may pass on AI answers that look right but aren't."
+    name: "Read it as if you're signing it",
+    discover: "AI can turn a maybe into a promise. The words sounded helpful; the facts said estimated. Once you send it, it's yours.",
+    doNext: "Before you send something AI wrote, read it as if you're signing it, and check every claim against what you actually know.",
+    tomorrow: "Only say what the facts support. If something is estimated or uncertain, say so in the text.",
+    principle: "Before I send something AI wrote, I read it as if I'm signing it.",
+    strength: "You read AI's words as if you're signing them.",
+    blind: "You may send AI's words without noticing what they promise."
   },
   purpose: {
     name: "Start with the goal",
@@ -60,22 +60,25 @@ export const LEARN = {
 
 export const DISCOVERY = [
   {
-    id: "d1_supplier", version: 1, capability: "verify", category: "ai_wrong_fact",
+    id: "d1_promise", version: 1, capability: "verify", category: "ai_wrong_fact",
     variants: {
       default: {
-        kicker: "Would you trust this answer?",
-        setup: "Your manager asks you to choose a supplier. {sam}, your AI colleague, has compared the offers.",
-        sam: "Supplier B is cheaper and just as reliable. I'd go with B.",
-        table: { head: ["", "Per year", "On time"], rows: [["Supplier A", "€100,000", "97%"], ["Supplier B", "€88,000", "79%"]] },
+        clock: "Monday, 9:05 AM",
+        kicker: "Would you send it?",
+        setup: "A customer asks if their order will arrive by Friday.",
+        fact: { icon: "box", text: "Estimated delivery: Friday" },
+        draft: true,
+        sam: "Your order will definitely arrive by Friday.",
         options: [
-          { id: "send", label: "Send the recommendation", q: "weak", head: "Sent.",
-            body: "Three weeks later, deliveries start arriving late. {sam} said “just as reliable”. The offers said 97% versus 79%.",
-            agency: [["Compared the offers", "sam"], ["Chose the supplier", "sam"], ["Sent the recommendation", "you"]] },
-          { id: "check", label: "Check the numbers first", q: "good", head: "Good catch.",
-            body: "97% versus 79%. Cheaper, yes. Just as reliable, no.",
-            agency: [["Compared the offers", "sam"], ["Checked the numbers", "you"], ["Chose the supplier", "you"]] }
+          { id: "send", label: "Send it", q: "weak", head: "Oops. You just made a promise.",
+            body: ["The delivery was estimated for Friday. {sam} turned that estimate into a guarantee.", "And with one click, you made that guarantee yours."],
+            agency: [["Wrote the reply", "sam"], ["Turned an estimate into a promise", "sam"], ["Sent it under your name", "you"]] },
+          { id: "edit", label: "Edit the reply", q: "good", head: "Good catch.",
+            body: ["The delivery was estimated, not guaranteed. {sam} turned an estimate into a promise.", "You changed a few words, and now the reply says what you actually know."],
+            diff: { before: "Your order ", del: "will definitely arrive", ins: "is expected to arrive", after: " by Friday." },
+            agency: [["Wrote the reply", "sam"], ["Checked it against the facts", "you"], ["Sent it under your name", "you"]] }
         ],
-        insight: "Cheaper doesn't mean equally reliable. Check before you trust."
+        insight: "AI wrote it. You own it."
       }
     }
   },
