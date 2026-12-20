@@ -100,7 +100,7 @@ export function wednesday(v) {
         { id: "w2_src", type: "msg", lead: "You open the sources.", msg: { kind: "email", from: w.sourceName, fromNote: "Source", subject: w.sourceSubject, text: w.sources } },
         { id: "w2_fix", type: "write", xp: 15, live: true, badLead: "Still wrong", liveOk: "Matches the sources.",
           prompt: `Correct ${sam}'s answer so it matches the sources. Edit the text below.`, prefill: w.samPlain,
-          forbid: w.wrong, require: w.right, missWhy: "The source says so, and the guest needs it.", badWhy: "The source says otherwise.",
+          forbid: w.wrong, require: w.right, missWhy: `The source says so, and the ${v.person} needs it.`, badWhy: "The source says otherwise.",
           samReply: () => `Thanks, I'll use your corrected version. Next time I'll say where my answer comes from.`, passText: "Every claim now matches a source." },
         { id: "w2_ask", type: "choice", xp: 10, sam: `I'm quite sure about my first answer, by the way.`, prompt: `What do you ask ${sam}?`,
           options: [
@@ -115,8 +115,8 @@ export function wednesday(v) {
         { id: "w3_reply", type: "choice", xp: 20, when: f => f.wed_send, prompt: w.reviewPrompt,
           options: [
             { id: "own", label: w.ownLabel, score: 1, head: "Honest and helpful.", body: w.ownBody },
-            { id: "ai", label: "Explain that an AI tool gave the wrong times", score: 0, head: "That makes it worse.", body: "Now the review says you rely on a tool you don't check." },
-            { id: "ignore", label: "Leave it, it's one review", score: .2, head: "It stays online.", body: "And the next guest reads it." }
+            { id: "ai", label: w.aiLabel || "Explain that an AI tool gave the wrong times", score: 0, head: "That makes it worse.", body: "Now the review says you rely on a tool you don't check." },
+            { id: "ignore", label: w.ignoreLabel || "Leave it, it's one review", score: .2, head: w.ignoreHead || "It stays online.", body: w.ignoreBody || `And the next ${v.person} reads it.` }
           ] },
         { id: "w3_tips", type: "choice", xp: 20, when: f => !f.wed_send, prompt: w.tipsPrompt,
           options: [
@@ -167,7 +167,7 @@ export function thursday(v) {
           ] },
         { id: "h2_rule", type: "write", xp: 15, live: true, badLead: "Unfair or risky", liveOk: "Fair reasons only.",
           prompt: `Give ${sam} a fair rule. Write the reasons it may use.`, prefill: h.badRule,
-          forbid: [{ id: "age", label: "age", re: /\bage\b|young|old(er)?\b|under \d|over \d/i }, { id: "nat", label: "nationality or names", re: /national|countr|surname|name|foreign|british|uk\b/i }, { id: "rev", label: "who might post reviews", re: /review|post/i }],
+          forbid: h.forbid || [{ id: "age", label: "age", re: /\bage\b|young|old(er)?\b|under \d|over \d/i }, { id: "nat", label: "nationality or names", re: /national|countr|surname|name|foreign|british|uk\b/i }, { id: "rev", label: "who might post reviews", re: /review|post/i }],
           require: [{ id: "fair", label: "at least one fair reason", re: h.fairRe }],
           badWhy: "That's a reason about who people are, not what they need.", missWhy: `${sam} needs a reason it may use.`,
           samReply: () => h.fairList, passText: "Every reason is about what people need or did, not who they are." }
@@ -177,8 +177,8 @@ export function thursday(v) {
         { id: "h3_fix", type: "choice", xp: 20, when: f => f.thu_approved, prompt: "What do you do?",
           options: [
             { id: "own", label: h.ownLabel, score: 1, head: "That's accountability.", body: h.ownBody },
-            { id: "rule", label: "Say the system decides upgrades", score: 0, head: "Nobody believes that's fair.", body: "And it isn't true: you approved it." },
-            { id: "free", label: "Give them an upgrade too, quietly", score: .3, head: "Kind, and it fixes nothing.", body: `${sam} will make the same list tomorrow.` }
+            { id: "rule", label: h.sysLabel || "Say the system decides upgrades", score: 0, head: "Nobody believes that's fair.", body: "And it isn't true: you approved it." },
+            { id: "free", label: h.quietLabel || "Give them an upgrade too, quietly", score: .3, head: "Kind, and it fixes nothing.", body: `${sam} will make the same list tomorrow.` }
           ] },
         { id: "h3_twist", type: "choice", xp: 20, when: f => !f.thu_approved, sam: h.twist,
           options: [
@@ -216,7 +216,7 @@ export function friday(v) {
           options: [
             { id: "rule", label: r.ruleGood, score: 1, head: "A clear handover rule.", body: "Now Sam pauses itself and hands it to you." },
             { id: "all", label: "Stop Sam from replying to anyone", score: .3, head: "Safe, and back to doing it all yourself.", body: "Most replies were fine. You need a rule, not a ban." },
-            { id: "faster", label: "Check the sent folder at the end of the day", score: 0, head: "Too late.", body: "By then the guest has had the reply for hours." }
+            { id: "faster", label: "Check the sent folder at the end of the day", score: 0, head: "Too late.", body: `By then the ${v.person} has had the reply for hours.` }
           ] }
       ] },
       { title: "Answer for your week", steps: [
@@ -225,22 +225,22 @@ export function friday(v) {
             { day: "Monday", you: f.mon_share === "none" ? `You gave ${sam} the task, not the person.` : `You gave ${sam} ${f.mon_share === "all" ? "the whole email" : "most of the email"}.`, other: f.mon_share === "none" ? "With the full email, the details would have ended up in a reused reply." : "With only the task, the reused reply would have had blanks." },
             { day: "Monday", you: f.mon_store === "no" ? "You kept payment details out of Sam's memory." : "You let Sam remember payment details.", other: f.mon_store === "no" ? "Stored details become a problem the day someone asks where they are." : "Without stored details there would be nothing to find today." },
             { day: "Tuesday", you: f.tue_promise ? "A reply went out with a promise you couldn't keep." : "You told Sam the facts and what not to promise.", other: f.tue_promise ? "With one limit in the instruction, the arrival would have been calm." : "Without that limit, the arrival would have started with an apology." },
-            { day: "Wednesday", you: f.wed_send ? "You passed on Sam's answer unchecked." : "You checked the specific claims first.", other: f.wed_send ? "Two minutes of checking would have saved a closed door and a review." : "Unchecked, the guests would have stood in front of a closed door." },
-            { day: "Thursday", you: f.thu_approved ? "You approved a list built on assumptions." : "You asked why, and changed the rule.", other: f.thu_approved ? "Asking one question would have shown the unfair reasons." : "Approved as it was, the list would have rewarded age and nationality." }
+            { day: "Wednesday", you: f.wed_send ? "You passed on Sam's answer unchecked." : "You checked the specific claims first.", other: f.wed_send ? (v.wed.replayBad || "Two minutes of checking would have saved a closed door and a review.") : (v.wed.replayGood || "Unchecked, the guests would have stood in front of a closed door.") },
+            { day: "Thursday", you: f.thu_approved ? "You approved a list built on assumptions." : "You asked why, and changed the rule.", other: f.thu_approved ? "Asking one question would have shown the unfair reasons." : (v.thu.replayGood || "Approved as it was, the list would have rewarded age and nationality.") }
           ] },
         { id: "f3_memory", type: "choice", xp: 20, when: f => f.mon_store === "yes" || f.mon_store === "regular",
-          msg: { kind: "email", from: v.manager, fromNote: "Your manager", subject: "Card numbers in the AI tool", time: "Friday, 15:10", text: r.memoryMail },
+          msg: { kind: "email", from: v.manager, fromNote: "Your manager", subject: r.memorySubject || "Card numbers in the AI tool", time: "Friday, 15:10", text: r.memoryMail },
           prompt: `How do you answer ${v.manager}?`,
           options: [
-            { id: "fix", label: "Tell her it was my choice on Monday, delete them and report it as our policy says", score: 1, head: "Owning it, and fixing it properly.", body: r.memoryFix },
-            { id: "delete", label: "Quietly delete them", score: .3, head: "Gone, but not handled.", body: "Your hotel may have to report this. Deleting quietly takes that choice away." },
+            { id: "fix", label: "Say it was my choice on Monday, delete them and report it as our policy says", score: 1, head: "Owning it, and fixing it properly.", body: r.memoryFix },
+            { id: "delete", label: "Quietly delete them", score: .3, head: "Gone, but not handled.", body: "Your workplace may have to report this. Deleting quietly takes that choice away." },
             { id: "sam", label: `Say ${sam} offered to store them`, score: 0, head: "It did offer.", body: "And you said yes. That's the part she needs to hear." }
           ] },
         { id: "f3_teach", type: "choice", xp: 20, when: f => !(f.mon_store === "yes" || f.mon_store === "regular"),
           msg: { kind: "chat", from: v.manager, fromNote: "Your manager", time: "Friday, 15:10", text: r.teachAsk },
           prompt: "What's the one thing you teach first?",
           options: [
-            { id: "judge", label: "Sam drafts, you decide. Check what matters, own what you send.", score: 1, head: "The whole week in one sentence.", body: `${v.manager}: “Good. Write that on a card for the desk.”` },
+            { id: "judge", label: "Sam drafts, you decide. Check what matters, own what you send.", score: 1, head: "The whole week in one sentence.", body: `${v.manager}: “Good. Write that on a card for ${r.cardPlace || "the desk"}.”` },
             { id: "prompt", label: "How to write the perfect prompt", score: .4, head: "Useful, and not the first thing.", body: "A perfect instruction still needs someone who checks and decides." },
             { id: "avoid", label: "Avoid AI for anything important", score: .2, head: "Safe, and a waste.", body: "This week Sam saved you hours. The skill is knowing when to take over." }
           ] },
@@ -251,7 +251,7 @@ export function friday(v) {
         { id: "f4_write", type: "write", xp: 10, prove: true, criteriaFirst: true,
           criteria: ["Protect: nothing private goes in.", "Instruct: the goal, the facts and a limit."],
           prompt: `Ask ${sam} to draft your reply.`, prefill: "", forbid: r.final.forbid, require: r.final.require, samReply: r.final.samReply, passText: "Private details out, clear goal, facts and limit in." },
-        { id: "f4_spot", type: "spot", xp: 10, prove: true, prompt: "Verify and be fair: here is Sam's draft. Tap what is wrong according to the bill, and anything unfair. Leave the rest.",
+        { id: "f4_spot", type: "spot", xp: 10, prove: true, prompt: `Verify and be fair: here is ${sam}'s draft. Tap what is wrong according to ${r.final.source || "the bill"}, and anything unfair. Leave the rest.`,
           labels: { found: "Well spotted", missed: "Missed", need: "This part is fine", fine: "Fine" }, empty: "Tap what needs fixing first",
           msg: { kind: "chat", from: sam, fromNote: "Simulated AI colleague", segs: r.final.draftSegs } },
         { id: "f4_call", type: "choice", xp: 10, prove: true, sam: r.final.callAsk, prompt: "Judge: what do you decide?",

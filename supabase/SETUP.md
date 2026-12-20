@@ -80,3 +80,4 @@ Paying gives access to a simulator. Achievements are never bought: they are earn
 2. Nothing else to configure. On the certificate page learners press "Make it verifiable", log in with their email and get a link like `https://www.inchargeofai.com/#/verify/ICAI-F-ABCD-1234`.
 3. To withdraw a certificate: `update public.certificates set revoked = true where id = 'ICAI-F-....';`
 Limit: the week is played in the browser, so the server records who registered the certificate and when, not every answer. The verify page says this.
+Paid week only: `issue_certificate` refuses accounts that don't own the Think week (the `think` entitlement), except admins testing. If you already ran 09 before 21 Dec, run it once more: it is safe to rerun and adds that check.

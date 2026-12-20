@@ -35,6 +35,10 @@ returns text language plpgsql security definer set search_path = public as $$
 declare v_existing text;
 begin
   if auth.uid() is null then raise exception 'not signed in'; end if;
+  -- Tuesday to Friday are paid, so only people who own the full week (or an admin testing) can register.
+  if not public.is_admin() and not exists (select 1 from entitlements where user_id = auth.uid() and product_id = 'think') then
+    raise exception 'needs the full week';
+  end if;
   if p_completed > current_date + 1 or p_completed < date '2026-12-01' then raise exception 'bad date'; end if;
   select id into v_existing from certificates where user_id = auth.uid() and title = 'Certificate of Applied AI Literacy: Foundations';
   if v_existing is not null then
