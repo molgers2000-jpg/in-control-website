@@ -20,10 +20,16 @@ export function track(ev, detail) { try { if (sb) sb.from("events").insert({ eve
 
 /* ---------- Account and access (Supabase magic link, Stripe via edge functions) ---------- */
 let user = null;
+function acctLabels() {
+  $("#acctBtn").textContent = user ? "Log out" : "Log in";
+  const b = $("#signBtn"); b.textContent = user ? "Log out" : "Sign in";
+  b.title = user ? `Logged in as ${user.email || ""}` : "";
+}
+async function logOut() { await sb.auth.signOut(); user = null; acctLabels(); toast("Logged out. Your progress stays saved in this browser.") }
 async function refreshAccess() {
   if (!sb) return;
   const { data: { session } } = await sb.auth.getSession(); user = session?.user || null;
-  $("#acctBtn").textContent = user ? "Log out" : "Log in";
+  acctLabels();
   if (!user) return;
   const { data, error } = await sb.from("entitlements").select("product_id");
   if (error) return console.warn("entitlements", error.message);
@@ -438,7 +444,7 @@ function wireMenu() {
   document.addEventListener("click", e => { if (!m.hidden && !m.contains(e.target)) close() });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !m.hidden) { close(); b.focus() } });
   m.addEventListener("click", e => { if (e.target.closest("a")) return close(); const a = e.target.closest("[data-m]"); if (!a) return; close();
-    ({ world: () => drawContexts(true), privacy, sam: aboutSam, acct: async () => { if (user) { await sb.auth.signOut(); user = null; $("#acctBtn").textContent = "Log in"; toast("Logged out") } else loginDialog() } })[a.dataset.m]() });
+    ({ world: () => drawContexts(true), privacy, sam: aboutSam, acct: () => user ? logOut() : loginDialog() })[a.dataset.m]() });
 }
 
 /* ---------- Why this site? ---------- */
@@ -519,8 +525,8 @@ document.addEventListener("click", e => { if (e.target.closest("[data-about]")) 
 S.load(); if (/[?&]preview=1\b/.test(location.search)) S.update(s => s.preview = true);
 initWeek({ show, track, go }); initWW({ show, track, go, buy }); wireMenu();
 $(".logo").addEventListener("click", e => { e.preventDefault(); if (done()) run = null; if (location.hash === "#/" || !location.hash) route(); else location.hash = "#/" });
-$("#howBtn").addEventListener("click", howItWorks); $("#signBtn").addEventListener("click", () => user ? toast("You're logged in") : loginDialog()); $("#aboutSamBtn").textContent = `About ${SAM}`;
+$("#howBtn").addEventListener("click", howItWorks); $("#signBtn").addEventListener("click", () => user ? logOut() : loginDialog()); $("#aboutSamBtn").textContent = `About ${SAM}`;
 window.addEventListener("hashchange", route);
 track("sim_view");
 route();
-if (sb) { refreshAccess().then(() => { if (S.get().entitlements && Object.keys(S.get().entitlements).length) route() }); sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN") refreshAccess() }) }
+if (sb) { refreshAccess().then(() => { if (S.get().entitlements && Object.keys(S.get().entitlements).length) route() }); sb.auth.onAuthStateChange((ev, session) => { if (ev === "SIGNED_IN") refreshAccess(); if (ev === "SIGNED_OUT") { user = null; acctLabels() } }) }
