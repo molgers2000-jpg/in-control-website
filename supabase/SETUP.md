@@ -74,3 +74,9 @@ Paying gives access to a simulator. Achievements are never bought: they are earn
 7. **Login links:** Supabase > Authentication > URL Configuration > Redirect URLs, make sure `https://www.inchargeofai.com/` and `https://www.inchargeofai.com/classic.html` are both listed (the previous homepage now lives at classic.html).
 8. **Switch on:** tell Claude, or set `payments: { open: true, mode: "test" }` in `simulator/js/config.js`. Test with card 4242 4242 4242 4242, any future date, any code. Watch the payment in Stripe and the new row in the `entitlements` table.
 9. **Going live later:** in Stripe switch to live keys, replace both secrets, add the live webhook, then set `mode: "live"`. Optional: turn on Stripe Tax and set the secret `STRIPE_AUTOMATIC_TAX` to `on`. Invoices are created for every payment (Stripe charges a small fee for each invoice).
+
+## 10. Certificate verification
+1. In the Supabase SQL Editor, run `09_certificates.sql` once. It adds the `certificates` table and two functions: `issue_certificate` (signed-in learners register their own certificate, one per account) and `verify_certificate` (anyone can check one id; nobody can list them).
+2. Nothing else to configure. On the certificate page learners press "Make it verifiable", log in with their email and get a link like `https://www.inchargeofai.com/#/verify/ICAI-F-ABCD-1234`.
+3. To withdraw a certificate: `update public.certificates set revoked = true where id = 'ICAI-F-....';`
+Limit: the week is played in the browser, so the server records who registered the certificate and when, not every answer. The verify page says this.

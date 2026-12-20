@@ -673,3 +673,7 @@ a.rrow:hover{border-color:var(--ink)}a.rrow:focus-visible{outline:3px solid var(
 @page cert{size:A4 landscape;margin:10mm}
 .pcan img.bart,.ccaps img.bart,.tkart img.bart{mix-blend-mode:multiply}
 @media (max-width:899px){.ctop{flex-direction:column;align-items:flex-start;gap:6px}}
+.cver{background:#fff;border:1.5px dashed #cfcabf;border-radius:18px;padding:16px 20px;margin:18px 0 0}
+.cver.on{border:1.5px solid #9FD3A9;background:#EEF8F0}.cver.bad{border-color:#E7B3AC;background:#FDF3F1}
+.cver b{display:block;font-size:18px}.cver p{margin:6px 0}
+.cvd{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:12px 0 0}.cvd dt{color:var(--ink2)}.cvd dd{margin:0;font-weight:700}

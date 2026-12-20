@@ -3,7 +3,7 @@ import { CONFIG, PRODUCT_ORDER, price } from "./config.js";
 import { CONTEXTS } from "./content/contexts.js";
 import { DISCOVERY, LEARN } from "./content/discovery.js";
 import { AGREEMENTS } from "./content/toolkit.js";
-import { initPassport, drawPassport, drawCertificate } from "./passport.js";
+import { initPassport, drawPassport, drawCertificate, drawVerify } from "./passport.js";
 import { initTK, drawToolkit as drawTK, tkGuard, setArt } from "./toolkit.js";
 import { initWeek, startDay, drawDayReceipt, drawChecker, drawCreatePreview, dayState, nextDay, checker, owns, previewAccess, WEEK } from "./week.js";
 import { CHECKLIST } from "./content/think.js";
@@ -33,11 +33,13 @@ async function refreshAccess() {
   const { data: { session } } = await sb.auth.getSession(); user = session?.user || null;
   acctLabels();
   if (!user) return;
+  const back = S.get().returnTo; if (back) { S.update(s => delete s.returnTo); go(back) }
   const { data, error } = await sb.from("entitlements").select("product_id");
   if (error) return console.warn("entitlements", error.message);
   S.update(s => { s.entitlements = {}; (data || []).forEach(e => s.entitlements[e.product_id] = true) });
 }
-function loginDialog(why = "") {
+function loginDialog(why = "", back = "") {
+  if (back) S.update(s => s.returnTo = back);
   if (!sb) return openDialog(`<h2>Log in</h2><p>Accounts work on inchargeofai.com. In this preview everything stays in your browser.</p>`);
   openDialog(`<h2>Log in</h2>${why ? `<p>${esc(why)}</p>` : ""}<p>Enter your email and we'll send you a login link. No password needed.</p>
     <form id="lgf" novalidate><label class="lab" for="lem">Email</label><input type="text" inputmode="email" autocomplete="email" id="lem"><p class="small" id="lgm" role="status" style="margin:8px 0 0"></p>
@@ -499,6 +501,7 @@ function route() {
   if (lastR === "toolkit" && r !== "toolkit" && tkGuard(location.hash)) return;
   lastR = r;
   closeDialog();
+  if (r === "verify") return drawVerify(id ? decodeURIComponent(id) : "");
   if (r === "receipt") return drawReceipt(id);
   if (r === "result") return drawResult(id);
   if (r === "today") return profile() ? drawWeek() : (done() ? drawSetup() : go(""));
@@ -523,7 +526,7 @@ function route() {
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-about]")) aboutSam() });
 S.load(); if (/[?&]preview=1\b/.test(location.search)) S.update(s => s.preview = true);
-initWeek({ show, track, go }); initWW({ show, track, go, buy }); initTK({ show, track, go }); initPassport({ show, track, go }, { dayPts, totalPts, badgeArt, currentDay, checker, badgeCount }); setArt(b => badgeArt(b, 150)); wireMenu();
+initWeek({ show, track, go }); initWW({ show, track, go, buy }); initTK({ show, track, go }); initPassport({ show, track, go }, { dayPts, totalPts, badgeArt, currentDay, checker, badgeCount, sb, user: () => user, login: (why, back) => loginDialog(why, back) }); setArt(b => badgeArt(b, 150)); wireMenu();
 $(".logo").addEventListener("click", e => { e.preventDefault(); if (done()) run = null; if (location.hash === "#/" || !location.hash) route(); else location.hash = "#/" });
 $("#howBtn").addEventListener("click", howItWorks); $("#signBtn").addEventListener("click", () => user ? logOut() : loginDialog()); $("#aboutSamBtn").textContent = `About ${SAM}`;
 window.addEventListener("hashchange", route);
