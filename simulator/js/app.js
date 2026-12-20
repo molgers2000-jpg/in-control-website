@@ -3,9 +3,10 @@ import { CONFIG, PRODUCT_ORDER, price } from "./config.js";
 import { CONTEXTS } from "./content/contexts.js";
 import { DISCOVERY, LEARN } from "./content/discovery.js";
 import { AGREEMENTS } from "./content/toolkit.js";
+import { initTK, drawToolkit as drawTK, tkGuard, setArt } from "./toolkit.js";
 import { initWeek, startDay, drawDayReceipt, drawChecker, drawCreatePreview, dayState, nextDay, checker, owns, previewAccess, WEEK } from "./week.js";
 import { CHECKLIST } from "./content/think.js";
-import { initWW, drawSetup, drawWeek, playRound, drawDayDone, drawUnlock, profile, currentDay, dayStatus, dayDoneWW, badgeCount, owned, wwKit, toggleFav, WW } from "./ww.js";
+import { initWW, drawSetup, drawWeek, playRound, drawDayDone, drawUnlock, profile, currentDay, dayStatus, dayDoneWW, badgeCount, owned, wwKit, toggleFav, WW, badgeArt } from "./ww.js";
 import { resolveMoment, buildReceipt, momentSummary, fill } from "./engine.js";
 import * as S from "./store.js";
 import { $, $$, esc, samCard, samIcon, ICONS, tableHTML, steps, whoChip, toast, copy, download, openDialog, closeDialog } from "./ui.js";
@@ -380,7 +381,7 @@ function drawToolkit() {
   if (!done()) return go("");
   const s = S.get();
   show(`<section class="stage rise">
-    <p class="kick">My Toolkit</p><h1>Your AI Operating Manual</h1>
+    <p class="kick"><a class="link" href="#/toolkit">← My Toolkit</a></p><h1>Your AI Operating Manual</h1>
     <p class="lede">The way you work with AI, in your own words. It grows with every workday, and you can use it with any AI tool.</p>
     ${wwKit().length ? `<div class="card"><h3>Saved from your week</h3>${wwKit().map(k => `<div class="mi"><div class="tx"><b>${esc(k.title)}</b><span style="display:block">${esc(k.text)}</span><span class="src">From: ${esc(WW.days.find(d => d.id === k.day)?.day || "")} · <a href="#/week/${k.day}">Back to the day</a></span></div><div class="ac"><button class="link" data-kc="${k.id}">Copy</button><button class="link" data-kf="${k.id}" aria-pressed="${!!k.fav}">${k.fav ? "★ Favourite" : "☆ Favourite"}</button></div></div>`).join("")}</div>` : ""}
     <div class="card"><h3>My working principles</h3>
@@ -498,9 +499,12 @@ function drawWhy() {
 /* ---------- Footer, router ---------- */
 const footer = () => `<footer>You don't need to understand technology. You already understand your work. · <button class="link" style="font-size:13px" data-about>About ${esc(SAM)}</button></footer>`;
 function go(h) { if (location.hash === "#/" + h || (!h && !location.hash)) route(); else location.hash = "#/" + h }
+let lastR = "";
 function route() {
+  const parts = location.hash.replace(/^#\/?/, "").split("/"), [r, id] = parts;
+  if (lastR === "toolkit" && r !== "toolkit" && tkGuard(location.hash)) return;
+  lastR = r;
   closeDialog();
-  const [r, id] = location.hash.replace(/^#\/?/, "").split("/");
   if (r === "receipt") return drawReceipt(id);
   if (r === "result") return drawResult(id);
   if (r === "today") return profile() ? drawWeek() : (done() ? drawSetup() : go(""));
@@ -510,7 +514,8 @@ function route() {
   if (r === "done") return drawDayDone(id);
   if (r === "unlock") return drawUnlock();
   if (r === "growth") return drawGrowth();
-  if (r === "toolkit") return drawToolkit();
+  if (r === "toolkit") return done() ? drawTK(parts.slice(1)) : go("");
+  if (r === "manual") return drawToolkit();
   if (r === "think" || r === "play") return go(profile() ? "week" : "setup");
   if (r === "day") return drawDayReceipt(id);
   if (r === "checker") return drawChecker();
@@ -523,7 +528,7 @@ function route() {
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-about]")) aboutSam() });
 S.load(); if (/[?&]preview=1\b/.test(location.search)) S.update(s => s.preview = true);
-initWeek({ show, track, go }); initWW({ show, track, go, buy }); wireMenu();
+initWeek({ show, track, go }); initWW({ show, track, go, buy }); initTK({ show, track, go }); setArt(b => badgeArt(b, 150)); wireMenu();
 $(".logo").addEventListener("click", e => { e.preventDefault(); if (done()) run = null; if (location.hash === "#/" || !location.hash) route(); else location.hash = "#/" });
 $("#howBtn").addEventListener("click", howItWorks); $("#signBtn").addEventListener("click", () => user ? logOut() : loginDialog()); $("#aboutSamBtn").textContent = `About ${SAM}`;
 window.addEventListener("hashchange", route);

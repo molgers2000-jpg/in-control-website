@@ -146,3 +146,17 @@ Menno agreed (20 Dec) to drop the one hour promise until it is measured with rea
    - Content: packs/days.js (universal day templates), rec_days.js (Hotel Linde), gen_days.js (Brightline, general journey). All fictional.
 2. Tested: an automated player runs the full week for the receptionist and the general journey on desktop 1440 and phone 390 (500 of 500 points, all five badges, no console errors, no horizontal overflow), plus a careless path that flips every flag and still completes.
 3. Next (part C): My Toolkit search and download, My Growth / AI Skills Passport, certificate after five badges.
+
+## My Toolkit: Quick Guides, My Prompts, Favourites (20 Dec 2026, Menno's toolkit prompt and three references)
+
+1. Implemented:
+   - My Toolkit (#/toolkit) with three tabs, a searchable collection on the left and the selected item on the right; on phones the item opens full screen and Back restores the search, tab, selection and scroll. Five rows show first, with a working View all.
+   - Quick Guides: day and topic, a memorable rule, three checks, "Try this prompt" with Copy prompt, links to the related prompts, a favourite star, Print or save as PDF (one page) and a link to revisit the scenario without resetting progress.
+   - My Prompts: + New prompt for everyone (also before any lesson), origin labels, when to use it, the prompt, checks before you send, Copy prompt (only the text, "Copied", a selected manual fallback if the clipboard fails), Make it mine, Edit (a lesson prompt always saves a copy), rename, duplicate and delete with confirmation and Undo.
+   - Make it mine: four questions prefilled from the template, a live editable preview built locally (no AI service, nothing sent to analytics), keeps the template's safety line, skips blank answers, asks before overwriting manual edits, saves an independent copy with its source guide and checks, the original stays untouched.
+   - Search across unlocked guides and prompts, including personal copies, by title, task, text, keywords and common synonyms, with grouped results, a no results state and Clear. Favourites bring both types together; removing a star never deletes.
+   - Rewards: each completed day adds one guide and three prompts for the learner's role (stable ids, backfilled for days already done, never duplicated). The day complete screen names them and links to the guide. Earlier unlocks and own copies stay when the role changes.
+   - Content: content/ww/kit.js, 5 guides and 15 prompts written for the hotel receptionist and adapted for the general journey (other roles use the general set). All fictional.
+   - The previous Operating Manual and working agreements moved to #/manual, linked from the toolkit.
+2. Storage: s.tk in the browser (unlocked, favs, own), separate from the lesson templates. Not yet synced to an account: the page says it is saved in this browser on this device.
+3. Tested (Playwright, 59 checks, desktop 1440 and phone 390): first visit, Monday unlock through the completion screen, repeat visits, full week totals (5 guides, 15 prompts, 16 with one saved copy), search questions and synonyms, favourites, cross links, clipboard success and failure, print (one page PDF), Make it mine with manual edits, edit copy, save changes, cancel, unsaved changes guard, failed save, reload, delete and undo, role change, a second browser profile, tab keyboard navigation, no console errors and no horizontal scroll. The full week bot still passes.

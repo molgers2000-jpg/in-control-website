@@ -6,6 +6,8 @@ import { $, $$, esc, samIcon, toast, copy, shuffle } from "./ui.js";
 import { WW, ROUND_XP, ROUND_KIND, ROUND_MIN, dayDef } from "./content/ww/week.js";
 import { FIELDS, fieldOf, roleOf, actsFor, packFor, roleLabel } from "./content/ww/professions.js";
 import { PACKS } from "./content/ww/packs/index.js";
+import { syncKit, dayGuideId } from "./toolkit.js";
+import { kitItem } from "./content/ww/kit.js";
 
 let X; // { show, track, go, buy }
 export const initWW = ctx => { X = ctx };
@@ -418,6 +420,7 @@ function endRound() {
     up(w => { w.days[id].done = new Date().toISOString(); w.badges[b.id] = w.days[id].done;
       kit.forEach(k => { if (!w.kit.some(x => x.id === k.id)) w.kit.push({ ...k, day: id, at: w.days[id].done }) }) });
     X.track("ww_day_done", id);
+    syncKit();
     return X.go("done/" + id);
   }
   if (last) return X.go("done/" + id);
@@ -441,12 +444,17 @@ export function drawDayDone(id) {
       <div class="wwmeta"><span class="dh"><span class="okc2">${DI.check}</span><b>${esc(d.day)} complete</b></span><span class="pts big">${DI.star}<span>+${dayPts(id)} points</span></span></div>
       <div class="bgrow"><div class="bwrap pop">${badgeArt(d.badge, 210)}</div><div><span class="bpill">${esc(d.badge.name)} badge earned</span><h2 class="donehead">${esc(data.complete.head)}</h2></div></div>
       <div class="samnote big">${samIcon(48)}<p>${esc(data.complete.feedback(left, D(id), flags()))}</p></div>
-      <div class="kitbox">${DI.bookmark}<div><b>Saved to My Toolkit</b><p>${esc(kit.text)}</p></div><button class="link" id="kc">Copy</button></div>
+      ${newKit(id)}
       ${nx ? `<div class="upnext"><h3>Up next · ${esc(nx.day)}</h3><p>${esc(nc.next || nc.intro)}</p></div>` : ""}
       <div class="lchoices">${cta}</div>
     </article></div></section>`, "today");
   fitJourney();
-  $("#kc").addEventListener("click", () => copy(kit.text));
+}
+function newKit(id) {
+  syncKit();
+  const gid = dayGuideId(id), g = kitItem(gid); if (!g) return "";
+  const ps = [g.prompt, ...g.related].map(kitItem).filter(Boolean);
+  return `<div class="kitbox">${DI.bookmark}<div><b>New in My Toolkit</b><p>A quick guide, “${esc(g.title)}”, and three prompts: ${ps.map(p => esc(p.title)).join(", ").replace(/, ([^,]*)$/, " and $1")}.</p><a class="link" href="#/toolkit/guides/${encodeURIComponent(gid)}">Open in My Toolkit</a></div></div>`;
 }
 
 /* ---------- 5. unlock: preview Tuesday, then buy ---------- */
