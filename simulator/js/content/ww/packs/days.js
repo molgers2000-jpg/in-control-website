@@ -35,7 +35,7 @@ export function tuesday(v) {
             { id: "ctx", label: `the fact ${sam} can't know: ${t.factShort}`, re: t.factRe },
             { id: "lim", label: "a limit, like what not to promise", re: /(not|n't|never|without|no|avoid)\s*(\w+\s){0,2}(promis|guarant|commit)/i }],
           badWhy: "Monday's rule still counts.", missWhy: `${sam} can't guess it, so it fills the gap.`,
-          samReply: (text, bad) => /(not|n't|never|without|no|avoid)\s*(\w+\s){0,2}(promis|guarant|commit)/i.test(text) && t.factRe.test(text) ? t.goodReply : t.vagueReply },
+          samReply: (text, bad) => { const RX = window.IC_I18N ? window.IC_I18N.rx : (r => r); return RX(/(not|n't|never|without|no|avoid)\s*(\w+\s){0,2}(promis|guarant|commit)/i).test(text) && RX(t.factRe).test(text) ? t.goodReply : t.vagueReply } },
         { id: "t2_extra", type: "choice", xp: 10, sam: t.extraAsk,
           options: [
             { id: "no", label: t.extraNo, score: 1, head: "A clear limit.", body: t.extraNoBody },

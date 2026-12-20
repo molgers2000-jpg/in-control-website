@@ -65,11 +65,13 @@ const GROUPS = {
 };
 const CANON = {}; Object.entries(GROUPS).forEach(([g, ws]) => ws.split(" ").forEach(w => CANON[w] = g));
 const stem = w => w.length > 4 && w.endsWith("ies") ? w.slice(0, -3) + "y" : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w;
-const terms = txt => [...new Set(String(txt).toLowerCase().replace(/[’']/g, "").split(/[^a-z0-9€]+/).filter(w => w && !STOP.has(w)).map(w => CANON[w] || CANON[stem(w)] || stem(w)))];
-const fields = it => [it.title, it.use, it.rule, it.text, (it.checks || []).join(" "), it.keywords, it.topic].filter(Boolean).join(" ");
+const terms = txt => [...new Set(String(txt).toLowerCase().replace(/[’']/g, "").split(/[^a-z0-9€à-ÿ]+/).filter(w => w && !STOP.has(w)).map(w => CANON[w] || CANON[stem(w)] || stem(w)))];
+// In another language the search also matches the translated text, so people can search in their own words.
+const tr = s => window.IC_I18N && window.IC_I18N.lang !== "en" ? s + " " + window.IC_I18N.t(s) : s;
+const fields = it => [it.title, it.use, it.rule, it.text, ...(it.checks || []), it.keywords, it.topic].filter(Boolean).map(tr).join(" ");
 function search(q, pool) {
   const qt = terms(q); if (!qt.length) return pool;
-  const idx = pool.map(it => ({ it, all: new Set(terms(fields(it))), title: new Set(terms(it.title)) }));
+  const idx = pool.map(it => ({ it, all: new Set(terms(fields(it))), title: new Set(terms(tr(it.title))) }));
   const df = t => idx.filter(x => x.all.has(t)).length, N = idx.length;
   const scored = idx.map(x => ({ it: x.it, s: qt.reduce((a, t) => a + (x.all.has(t) ? Math.log(1 + N / df(t)) * (x.title.has(t) ? 1.6 : 1) : 0), 0) })).filter(x => x.s > 0);
   const top = Math.max(0, ...scored.map(x => x.s));
