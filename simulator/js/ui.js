@@ -10,8 +10,8 @@ export const tableHTML = t => t ? `<table><thead><tr>${t.head.map(h => `<th scop
 export const steps = (n, at) => `<div class="steps" role="img" aria-label="Moment ${at + 1} of ${n}">${Array.from({ length: n }, (_, i) => `<i class="${i < at ? "on" : i === at ? "now" : ""}"></i>`).join("")}</div>`;
 export const whoChip = w => `<span class="chip c-${w}">${{ you: "You", sam: esc(CONFIG.assistantName), both: "Together", nobody: "Nobody" }[w]}</span>`;
 export function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200) }
-export async function copy(text) { try { await navigator.clipboard.writeText(text); toast("Copied") } catch (e) { toast("Copy didn't work here. Select the text instead.") } }
-export function download(name, text, type = "text/plain") { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 500) }
+export async function copy(text) { text = window.IC_I18N ? window.IC_I18N.text(text) : text; try { await navigator.clipboard.writeText(text); toast("Copied") } catch (e) { toast("Copy didn't work here. Select the text instead.") } }
+export function download(name, text, type = "text/plain") { if (window.IC_I18N && /^text\//.test(type)) text = window.IC_I18N.text(text); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 500) }
 const dlg = () => $("#dlg");
 export function openDialog(html, onOpen) {
   const d = dlg(); d.innerHTML = `<div class="in">${html}<div class="actions" style="margin-top:20px"><button class="btn ghost sm" data-close>Close</button></div></div>`;

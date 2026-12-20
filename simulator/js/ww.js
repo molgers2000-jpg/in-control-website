@@ -201,7 +201,7 @@ const segText = m => m.segs ? m.segs.map(s => typeof s === "string" ? s : s.t).j
 const br = t => esc(t).replace(/\n/g, "<br>");
 function mailHTML(m, spot = false) {
   if (!m) return "";
-  const body = spot ? m.segs.map((s, k) => typeof s === "string" ? br(s) : `<button type="button" class="tok" data-tok="${k}" aria-pressed="false">${esc(s.t)}</button>`).join("") : br(segText(m));
+  const body = spot ? m.segs.map((s, k) => typeof s === "string" ? br(s) : `<button type="button" class="tok" data-tok="${k}" aria-pressed="false">${esc(s.t)}</button>`).join("") : m.segs ? m.segs.map(s => typeof s === "string" ? br(s) : `<span>${esc(s.t)}</span>`).join("") : br(segText(m)); // one span per part, so each part can be translated
   const av = esc((m.from || "?")[0]);
   return `<div class="mail ${m.kind || "email"}"><div class="mh"><span class="av" aria-hidden="true">${av}</span><div><b>${esc(m.from)}</b><small>${esc([m.fromNote, m.time].filter(Boolean).join(" · "))}</small></div></div>
     ${m.subject ? `<p class="msub">${esc(m.subject)}</p>` : ""}<div class="mb">${body}</div></div>`;
@@ -314,7 +314,8 @@ function stSpot(sc) {
   });
 }
 function check(sc, text) {
-  const bad = sc.forbid.filter(f => f.re.test(text)).map(f => f.id), miss = sc.require.filter(r => !r.re.test(text)).map(r => r.id);
+  const RX = window.IC_I18N ? window.IC_I18N.rx : (r => r); // adds the Dutch pattern when the page is in Dutch
+  const bad = sc.forbid.filter(f => RX(f.re).test(text)).map(f => f.id), miss = sc.require.filter(r => !RX(r.re).test(text)).map(r => r.id);
   return { bad, miss, pass: !bad.length && !miss.length };
 }
 function stWrite(sc) {
