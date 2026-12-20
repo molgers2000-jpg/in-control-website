@@ -38,8 +38,8 @@ Deno.serve(async (req) => {
     billing_address_collection: "required",          // country for the right VAT on the invoice
     "invoice_creation[enabled]": "true",
     "automatic_tax[enabled]": Deno.env.get("STRIPE_AUTOMATIC_TAX") === "on" ? "true" : "false",
-    success_url: `${site}simulator/#/paid/${p.id}`,
-    cancel_url: `${site}simulator/#/think`,
+    success_url: `${site}#/paid/${p.id}`,
+    cancel_url: `${site}#/think`,
   });
   const r = await fetch("https://api.stripe.com/v1/checkout/sessions", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/x-www-form-urlencoded" }, body: f });
   const s = await r.json();

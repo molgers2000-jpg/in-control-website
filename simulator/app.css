@@ -205,3 +205,55 @@ footer a{color:var(--ink3)}
 .tfb{margin:8px 0 0}
 .feed{display:grid;gap:6px;margin:16px 0}
 .fi{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:10px;background:var(--ai-bg);border:1px solid var(--ai-line);font-size:15px}
+/* Landing: the first moment is the homepage */
+.pre{display:flex;align-items:center;gap:14px}
+.pre[hidden]{display:none}
+.link.plain{text-decoration:none;color:var(--ink);font-size:15px}
+.landing{background:#FEFAF4;min-height:calc(100vh - 61px)}
+.lwrap{max-width:1180px;margin:0 auto;padding:clamp(28px,5vw,64px) 24px 40px;display:grid;grid-template-columns:1fr minmax(0,520px);gap:clamp(24px,4vw,56px);align-items:center}
+.lhero h1{font-size:clamp(38px,5.6vw,68px);line-height:1.02;letter-spacing:-.035em;margin-bottom:18px}
+.ul{white-space:nowrap;background:linear-gradient(var(--y),var(--y)) .04em 80%/88% .1em no-repeat}
+.lhero .lede{font-size:clamp(18px,1.8vw,21px);color:var(--ink);max-width:30ch}
+.illu{display:block;width:100%;max-width:620px;height:auto;margin-top:18px}
+.lcard{background:#fff;border:1px solid #ECE8DF;border-radius:22px;padding:clamp(20px,3vw,32px);box-shadow:0 1px 2px rgba(16,20,24,.04),0 18px 40px rgba(16,20,24,.06)}
+.lmeta{display:flex;align-items:center;gap:10px;font-size:16px;margin-bottom:18px}
+.lsteps{margin-left:auto;display:flex;align-items:center;gap:12px;font-weight:700;font-size:15px}
+.dots{display:flex;gap:7px}.dots i{width:13px;height:13px;border-radius:50%;background:#E3E3E0}.dots i.on{background:var(--y)}
+.lcard h2{font-size:clamp(28px,3.2vw,38px);margin-bottom:8px}
+.lcard .situ{font-size:18px}
+.fact{display:flex;align-items:center;gap:18px;background:#F4F3F0;border-radius:14px;padding:12px 18px;margin:16px 0 20px;font-weight:700;font-size:18px}
+.fact svg{flex:none;padding-right:16px;border-right:1.5px solid #DAD7CF;box-sizing:content-box}
+.draft{margin:0 0 20px}
+.dl2{display:flex;align-items:center;gap:10px;font-size:19px}
+.draft .q{font-size:clamp(18px,2vw,21px);margin:8px 0 0}
+.lchoices{gap:12px}
+.choice.c-center{justify-content:center;text-align:center;font-weight:800;font-size:19px;min-height:62px;border:1.5px solid var(--ink);border-radius:14px}
+.choice.c-center:hover{background:#FAFAF7}
+.lfoot{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ink2);font-size:16px;margin:18px 0 0}
+#lbody{transition:opacity .26s var(--ease),transform .26s var(--ease)}
+#lbody.leaving{opacity:0;transform:translateY(-6px)}
+#lbody.arriving{animation:rise .45s var(--ease) both}
+.lout h2{font-size:clamp(30px,3.6vw,42px)}
+.lout .body{font-size:18px;color:var(--ink2);margin-bottom:10px}
+.insight.big{font-size:clamp(20px,2.2vw,24px);font-weight:800;text-align:center;padding:18px}
+.diff{font-size:18px;background:#F4F3F0;border-radius:12px;padding:12px 16px}
+.diff del{color:#9A3B1E;text-decoration-thickness:2px}
+.diff ins{text-decoration:none;background:var(--y-soft);border-bottom:2px solid var(--y);font-weight:700}
+.sam .who .sam-ico{flex:none}
+.how{padding-left:20px;margin:0 0 12px}.how li{margin:0 0 12px}
+@media (max-width:899px){
+  .lwrap{grid-template-columns:1fr;gap:16px;padding:18px 18px 28px}
+  .lhero{display:grid;grid-template-columns:1fr 96px;align-items:center;column-gap:12px}
+  .lhero h1{grid-column:1/-1;font-size:clamp(32px,8.6vw,46px);margin-bottom:6px}
+  .lhero .lede{font-size:16px;margin:0}
+  .illu{width:96px;height:96px;margin:0;justify-self:end;object-fit:cover;object-position:24% 12%;border-radius:50%;max-width:none}
+  .lcard{border-radius:18px;padding:18px}
+  .lmeta{font-size:14px;margin-bottom:10px}.lmeta svg{width:22px;height:22px}.dots i{width:10px;height:10px}
+  .lcard h2{font-size:27px;margin-bottom:4px}.lcard .situ{font-size:17px;margin-bottom:10px}
+  .fact{font-size:16px;gap:12px;padding:8px 12px;margin:10px 0 12px}.fact svg{width:40px;padding-right:10px}
+  .draft{margin-bottom:14px}.dl2{font-size:16px}.draft .q{font-size:18px;margin-top:4px}
+  .choice.c-center{min-height:54px;font-size:18px}
+  .lfoot{font-size:14px;margin-top:12px}
+  .pre .link.plain{display:none}
+}
+}

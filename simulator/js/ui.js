@@ -2,8 +2,9 @@ import { CONFIG } from "./config.js";
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+export const samIcon = (w = 30) => `<svg class="sam-ico" width="${w}" height="${Math.round(w * .8)}" viewBox="0 0 40 32" aria-hidden="true"><path d="M8 2h24a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6H16l-8 6v-6H8a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6z" fill="#FFD84A" stroke="#101418" stroke-width="2.2" stroke-linejoin="round"/><circle cx="15" cy="13" r="2.6" fill="#101418"/><circle cx="25" cy="13" r="2.6" fill="#101418"/></svg>`;
 export const samCard = (text, extra = "") => `<div class="sam" role="group" aria-label="${esc(CONFIG.assistantName)}, simulated AI colleague">
-  <div class="who"><span class="sam-mark" aria-hidden="true"></span>${esc(CONFIG.assistantName)} <small>simulated AI colleague</small></div>
+  <div class="who">${samIcon(28)}${esc(CONFIG.assistantName)} <small>simulated AI colleague</small></div>
   <p>${esc(text)}</p>${extra}</div>`;
 export const tableHTML = t => t ? `<table><thead><tr>${t.head.map(h => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join("")}</tr>`).join("")}</tbody></table>` : "";
 export const steps = (n, at) => `<div class="steps" role="img" aria-label="Moment ${at + 1} of ${n}">${Array.from({ length: n }, (_, i) => `<i class="${i < at ? "on" : i === at ? "now" : ""}"></i>`).join("")}</div>`;
@@ -20,3 +21,8 @@ export function openDialog(html, onOpen) {
 }
 export const closeDialog = () => dlg().open && dlg().close();
 export const shuffle = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]] } return b };
+export const ICONS = {
+  box: `<svg width="58" height="50" viewBox="0 0 58 50" aria-hidden="true" fill="none" stroke="#101418" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 17l20-8 20 8-20 8z" fill="#fff"/><path d="M6 17v18l20 8V25z" fill="#fff"/><path d="M46 17v18l-20 8V25z" fill="#F4F1EA"/><path d="M14 13.8l20 8v6" stroke="#E0B21C" stroke-width="3.2"/><path d="M50 6l3-4M52 12h5M50 17l4 2"/></svg>`,
+  clock: `<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="#FFD84A" stroke="#101418" stroke-width="2"/><path d="M13 7v6l4 2" stroke="#101418" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+  lock: `<svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true" fill="none" stroke="#4A535C" stroke-width="1.8"><rect x="2" y="9" width="14" height="10" rx="2.5"/><path d="M5 9V6a4 4 0 0 1 8 0v3"/><circle cx="9" cy="14" r="1.2" fill="#4A535C"/></svg>`
+};
