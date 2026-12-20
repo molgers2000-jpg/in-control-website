@@ -257,3 +257,9 @@ footer a{color:var(--ink3)}
   .pre .link.plain{display:none}
 }
 }
+/* Home after the discovery and the simple receipt */
+.okdot{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ok-bg);color:var(--ok);font-weight:800;font-size:14px}
+.mn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--paper);font-size:13px;font-weight:800;margin-right:10px;vertical-align:1px}
+.receipt.flat{box-shadow:none;border:0;padding:0;margin:8px 0 18px;background:none}
+.receipt.flat::after{display:none}
+.lchoices .btn{width:100%}
